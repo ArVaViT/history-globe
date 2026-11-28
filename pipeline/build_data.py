@@ -1123,6 +1123,41 @@ MAX_SITES = 6
 # places disputed, now about 280).
 DISPUTED_MIN_SHARE = 20
 DISPUTED_MIN_KM = 5
+# A rival at this share makes a likely place's page list its candidates (scripts/candidates.ts).
+RIVAL_SHARE = 10
+
+
+def needs_fine_share(score: float, total: float) -> bool:
+    """A share shown with one decimal: within half a per cent of the disputed rule's threshold
+    or of RIVAL_SHARE (a rival at a tenth makes a place page list its candidates,
+    scripts/candidates.ts), or positive but under half a per cent, where a whole per cent
+    would round it to 0."""
+    if total <= 0:
+        return False
+    pct = 100 * max(score, 0) / total
+    return abs(pct - DISPUTED_MIN_SHARE) < 0.5 or abs(pct - RIVAL_SHARE) < 0.5 or 0 < pct < 0.5
+
+
+def whole_shares(scores: list[float]) -> list[int]:
+    """Whole per cent shares of the positive scores that add up to 100 (largest remainder:
+    each takes its floor, and the points left go to the largest fractions, ties in
+    OpenBible's order), so a list never reads 99 or 101. Empty of meaning, all 0, when no
+    score is positive."""
+    pos = [max(x, 0) for x in scores]
+    total = sum(pos)
+    if total <= 0:
+        return [0 for _ in scores]
+    exact = [100 * x / total for x in pos]
+    out = [int(e) for e in exact]
+    for i in sorted(range(len(exact)), key=lambda i: (-(exact[i] - out[i]), i))[: 100 - sum(out)]:
+        out[i] += 1
+    return out
+
+
+def fine_share(score: float, total: float) -> float:
+    """The share with one decimal, never 0.0 for a positive score (0.1 at the least)."""
+    pct = 100 * max(score, 0) / total
+    return max(round(pct, 1), 0.1) if pct > 0 else 0.0
 
 
 def is_disputed(cands: list[dict]) -> bool:
@@ -1193,6 +1228,19 @@ def identification_confidence(ident: dict) -> int | None:
     return max(0, min(1000, round(float(total))))
 
 
+def mark_map_candidates(sites: dict, at: dict[str, list[float]]) -> None:
+    """Every place's candidate list marks the one its point stands on (`map`). The candidate
+    the map shows was dropped where its point may not be redistributed and the place took a
+    Wikidata point that is another candidate's (Mount Nebo on Rujm Siyaghah): that candidate,
+    the first on the point, is marked instead."""
+    marked = {f["properties"]["place"] for f in sites["features"] if f["properties"].get("map")}
+    for f in sites["features"]:
+        p = f["properties"]["place"]
+        if p not in marked and f["geometry"]["coordinates"] == list(at[p]):
+            f["properties"]["map"] = True
+            marked.add(p)
+
+
 def build_sites(
     records: list[dict],
     modern: dict[str, dict],
@@ -1243,14 +1291,23 @@ def build_sites(
             else:
                 lon, lat = parse_lonlat(res["lonlat"])
             score = float((ident.get("score") or {}).get("time_total") or 0)
-            cands.append({"i": i, "lon": lon, "lat": lat, "score": score, **label})
+            votes = (ident.get("score") or {}).get("vote_count")
+            cands.append({
+                "i": i, "lon": lon, "lat": lat, "score": score, **label,
+                # The candidate the map's point stands on, and how many votes OpenBible counts
+                # for it (its `vote_count`: assessments of sources, not distinct sources), for
+                # the place pages' candidate list (scripts/candidates.ts).
+                **({"map": True} if shown is not None and ident is shown else {}),
+                **({"votes": int(votes)} if isinstance(votes, (int, float)) and votes > 0 else {}),
+            })
         cands = cands[:MAX_SITES]
         if len(cands) < 2:
             continue
         total = sum(max(c["score"], 0) for c in cands)
         disputed = is_disputed(cands)
         per_place[r["id"]] = (len(cands), disputed)
-        for c in cands:
+        shares = whole_shares([c["score"] for c in cands])
+        for c, whole in zip(cands, shares):
             feats.append({
                 "type": "Feature",
                 "geometry": {"type": "Point", "coordinates": [round(c["lon"], 5), round(c["lat"], 5)]},
@@ -1258,15 +1315,13 @@ def build_sites(
                     "place": r["id"],
                     "rank": c["i"],
                     "label": c["label"],
-                    **{k: c[k] for k in ("tpl", "ref", "ref_text", "n", "unit") if k in c},
-                    **({"share": round(100 * max(c["score"], 0) / total)} if total > 0 else {}),
+                    **{k: c[k] for k in ("tpl", "ref", "ref_text", "n", "unit", "map", "votes") if k in c},
+                    **({"share": whole} if total > 0 else {}),
                     # Near the disputed rule's 20 % a whole per cent hides which side a share is
-                    # on (Nimrim 19.7, Lo-debar's Debir 20.2): the card and the pages print this.
-                    **(
-                        {"share_fine": round(100 * max(c["score"], 0) / total, 1)}
-                        if total > 0 and abs(100 * max(c["score"], 0) / total - DISPUTED_MIN_SHARE) < 0.5
-                        else {}
-                    ),
+                    # on (Nimrim 19.7, Lo-debar's Debir 20.2), and a positive share under half a
+                    # per cent would read 0 % like a site OpenBible rates at nothing or less: the
+                    # card and the pages print this.
+                    **({"share_fine": fine_share(c["score"], total)} if needs_fine_share(c["score"], total) else {}),
                 },
             })
     stats = {"places_with_sites": len(per_place), "sites": len(feats)}
@@ -1325,6 +1380,7 @@ def main() -> None:
     off = sorted({p for p, _ in on if (p, tuple(at[p])) not in on})
     if off:
         raise SystemExit(f"sites: the map's point is none of the candidates of {', '.join(off)}")
+    mark_map_candidates(sites, at)
     assert_no_banned_points({"places.geojson": places, "sites.geojson": sites}, modern)
     polities, polity_labels, polity_stats = build_polities()
     water, coast = build_water()

@@ -492,7 +492,7 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
     "articles/mount-gilboa": "de nl",
     "articles/mount-halak": "fr tl",
     "articles/mount-horeb": "pt fr it",
-    "articles/mount-sinai": "de fr nl fi vi",
+    "articles/mount-sinai": "de fr nl fi",
     "articles/mount-tabor": "ro",
     "articles/mount-zion": "bg",
     "articles/nahor": "it tl",

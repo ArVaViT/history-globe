@@ -512,6 +512,65 @@ main > p:not(.note, .kicker, .actions) {
   font: 17.5px/1.75 var(--serif);
 }
 
+/* The candidate sites of an unsettled place (scripts/candidates.ts): the one the map's point
+   stands on first and marked, each with its share, its distance and its references. */
+.candidates {
+  margin: 20px 0 0;
+  padding: 14px 16px 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: 14px;
+  background: var(--card);
+}
+.candidates h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.candidates .why {
+  margin: 4px 0 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+ol.sites {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+ol.sites li {
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+ol.sites .site {
+  font-weight: 600;
+}
+ol.sites .share {
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+ol.sites .tag {
+  padding: 1px 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+ol.sites .dist {
+  color: var(--ink-soft);
+}
+ol.sites .ref {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.candidates .note {
+  margin: 6px 0 10px;
+}
+
 /* Events on a thread: the year, then what happened. */
 ol.events {
   margin: 0;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shareText, siteLabelIn } from "./sites.ts";
+import { candidateKm, shareText, siteLabelIn } from "./sites.ts";
 
 const ru = (id: string) => ({ a818a40: "Авила", a217d18: "Вавилон" })[id];
 
@@ -89,5 +89,22 @@ describe("shareText", () => {
     expect(shareText("en", { share: 20, share_fine: 19.7 })).toBe("19.7");
     expect(shareText("ru", { share: 20, share_fine: 20.2 })).toBe("20,2");
     expect(shareText("de", { share: 20, share_fine: 20 })).toBe("20,0");
+    // A positive share under half a per cent is not printed as 0 (pipeline, fine_share).
+    expect(shareText("en", { share: 0, share_fine: 0.3 })).toBe("0.3");
+    expect(shareText("en", { share: 0 })).toBe("0");
+  });
+});
+
+describe("candidateKm", () => {
+  it("rounds no finer than two proposed sites allow", () => {
+    expect(candidateKm(0.01)).toBe("same");
+    expect(candidateKm(0.4)).toBe("under1");
+    expect(candidateKm(0.99)).toBe("under1");
+    expect(candidateKm(1.04)).toBe(1);
+    expect(candidateKm(2.04)).toBe(2);
+    expect(candidateKm(9.96)).toBe(10);
+    expect(candidateKm(14.4)).toBe(14);
+    expect(candidateKm(306.2)).toBe(305);
+    expect(candidateKm(2468)).toBe(2470);
   });
 });

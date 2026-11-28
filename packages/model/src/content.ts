@@ -122,6 +122,11 @@ export const ModernNamesFile = z.strictObject({
    * Pisidia"): the town the ruins are by.
    */
   names_en: z.record(z.string().regex(/^m[0-9a-f]{6}$/), z.string().min(1)).optional(),
+  /**
+   * A modern name in English as the place's article writes it, where OpenBible's spelling
+   * differs ("et-Tell", not "At Tell"): the candidate lists and the today line use it.
+   */
+  written_en: z.record(z.string().regex(/^m[0-9a-f]{6}$/), z.string().min(1)).optional(),
 });
 
 export const PolityNamesFile = z.strictObject({

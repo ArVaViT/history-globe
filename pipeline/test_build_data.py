@@ -13,6 +13,10 @@ from pipeline.build_data import (
     build_coast,
     build_places,
     build_sites,
+    fine_share,
+    mark_map_candidates,
+    needs_fine_share,
+    whole_shares,
     load_aliases,
     load_place_points,
     merge_aliases,
@@ -268,6 +272,61 @@ class BuildSitesOnTheMapsPoints(unittest.TestCase):
         }
         points = {"cabbon": (35.11, 31.11), "machbenah": (35.5, 31.5)}
         self.assertEqual(self.sites(cabbon, points), [[35.11, 31.11], [35.6, 31.6]])
+
+
+class SitesForThePages(unittest.TestCase):
+    """What the place pages' candidate list reads: the map's candidate, votes, fine shares."""
+
+    @staticmethod
+    def ident(mid: str, lonlat: str, score: float, votes: int | None = None) -> dict:
+        sc: dict = {"time_total": score}
+        if votes is not None:
+            sc["vote_count"] = votes
+        return {"id": mid, "id_source": "modern", "description": f'<modern id="{mid}">{mid}</modern>',
+                "resolutions": [res("m_wd", lonlat)], "score": sc}
+
+    def test_the_maps_candidate_is_marked_and_votes_are_kept(self) -> None:
+        rec = {"id": "p", "friendly_id": "P", "identifications": [
+            self.ident("m_a", "35.3,31.3", 700, 18), self.ident("m_b", "35.4,31.4", 300, 21)]}
+        fc, _, _ = build_sites([rec], MODERN, {"p": (35.3, 31.3)})
+        props = [f["properties"] for f in fc["features"]]
+        self.assertEqual([x.get("map") for x in props], [True, None])
+        self.assertEqual([x.get("votes") for x in props], [18, 21])
+        # A choice by hand (content/place-points.json `site`) moves the mark with the point.
+        fc, _, _ = build_sites([rec], MODERN, {"p": (35.4, 31.4)}, None, {"p": "m_b"})
+        self.assertEqual([f["properties"].get("map") for f in fc["features"]], [None, True])
+        # The first pass, without the map's points, marks nothing.
+        fc, _, _ = build_sites([rec], MODERN)
+        self.assertFalse(any("map" in f["properties"] for f in fc["features"]))
+
+    def test_a_place_whose_shown_candidate_was_dropped_marks_the_one_on_its_point(self) -> None:
+        sites = {"features": [
+            {"geometry": {"coordinates": [35.7, 32.0]}, "properties": {"place": "nebo"}},
+            {"geometry": {"coordinates": [35.72, 31.76]}, "properties": {"place": "nebo"}},
+            {"geometry": {"coordinates": [35.0, 31.0]}, "properties": {"place": "x", "map": True}},
+            {"geometry": {"coordinates": [35.1, 31.1]}, "properties": {"place": "x"}},
+        ]}
+        mark_map_candidates(sites, {"nebo": [35.72, 31.76], "x": [35.1, 31.1]})
+        self.assertEqual([f["properties"].get("map") for f in sites["features"]], [None, True, True, None])
+
+    def test_whole_shares_add_up_to_a_hundred(self) -> None:
+        self.assertEqual(whole_shares([1, 1, 1]), [34, 33, 33])
+        self.assertEqual(whole_shares([466, 172, 53, 36]), [64, 24, 7, 5])
+        self.assertEqual(sum(whole_shares([197, 803, 0, -5])), 100)
+        self.assertEqual(whole_shares([197, 803, 0, -5])[2:], [0, 0])
+        self.assertEqual(whole_shares([0, -1]), [0, 0])
+
+    def test_a_small_positive_share_is_not_printed_as_zero(self) -> None:
+        self.assertTrue(needs_fine_share(3, 1000))
+        self.assertEqual(fine_share(3, 1000), 0.3)
+        self.assertEqual(fine_share(0.1, 1000), 0.1)  # 0.01 % still reads as more than nothing
+        self.assertFalse(needs_fine_share(0, 1000))
+        self.assertFalse(needs_fine_share(-50, 1000))
+        self.assertEqual(fine_share(-50, 1000), 0.0)
+        self.assertTrue(needs_fine_share(197, 1000))  # 19.7, beside the disputed rule's 20
+        self.assertFalse(needs_fine_share(100 - 6, 1000))
+        self.assertTrue(needs_fine_share(97, 1000))  # 9.7, beside the 10 % rival line
+        self.assertFalse(needs_fine_share(5, 0))
 
 
 class LoadPlacePoints(unittest.TestCase):
