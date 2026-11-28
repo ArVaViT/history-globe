@@ -6,6 +6,9 @@
  * (all but the last letter) is. A person counts only when first named in a book the tour's
  * stops are told from (King Saul is not Saul of Tarsus) and not called like a stop or a state
  * (Egypt the son of Ham); a name the language's file gives two forms for is left to the reader.
+ * A name the English gives only inside a quotation is not looked for: a verbatim quotation keeps
+ * its Bible's spelling (Габаон in the Ukrainian of Josh 10:12). Russian "ё" counts as "е"
+ * (Пётр is Петр).
  */
 import type { TourFile } from "../packages/model/src/content.ts";
 import type { Locale } from "../packages/model/src/locales.ts";
@@ -46,19 +49,33 @@ export function tourUnits(t: TourFile, l: Locale): { where: string; text: string
 export function stemsOf(form: string, l: string): string[] {
   // Of a name in several words (Гора Кармель, Потік Хораф) the longest, else the last, is
   // looked for.
-  const w = form
-    .toLocaleLowerCase(l)
+  const w = fold(form, l)
     .split(/[\s-]+/)
     .reduce((a, b) => (b.length >= a.length ? b : a), "");
   if (w.length < 4) return [w];
   // Сила in Силу, Róma in Rómába; Ahab stays whole.
   // Assos in Assu, Festus in Festa.
   if (/(us|os|es)$/.test(w)) return [w.slice(0, -2), w.slice(0, -1)];
-  if (w.length === 4) return [/[aeiouyáéíóúüöåäæøаеиоуыэюяіїєѣ]$/.test(w) ? w.slice(0, 3) : w];
+  // Эней in Энея: a final "й" drops like a vowel.
+  if (w.length === 4) return [/[aeiouyáéíóúüöåäæøаеиоуыэюяіїєѣй]$/.test(w) ? w.slice(0, 3) : w];
   return [
     w.slice(0, Math.max(4, w.length - (w.length >= 8 ? 3 : 2))),
     w.slice(0, -2) + w.slice(-1),
   ];
+}
+
+/** Lower case, with Russian "ё" as "е": the site writes Пётр, people-ru.json Петр. */
+export function fold(text: string, l: string): string {
+  const lower = text.toLocaleLowerCase(l);
+  return l === "ru" ? lower.replaceAll("ё", "е") : lower;
+}
+
+/**
+ * The text with its quotations taken out ("…", “…”, «…», „…“): a name inside one is the
+ * quoted Bible's, not the site's.
+ */
+export function unquoted(text: string): string {
+  return text.replace(/"[^"]*"|“[^”]*”|«[^»]*»|„[^“”]*[“”]/gu, " ");
 }
 
 /** TIPNR's book abbreviations, where they are not the OSIS book's first three letters. */
@@ -120,7 +137,7 @@ export function tourNameErrors(
   /** English names of the states, which people may share (Egypt, Judah). */
   polities: readonly string[] = [],
 ): string[] {
-  const enUnits = tourUnits(t, "en");
+  const enUnits = tourUnits(t, "en").map((u) => ({ ...u, text: unquoted(u.text) }));
   const units = new Map(tourUnits(t, l).map((u) => [u.where, u.text]));
   if (units.size === 0) return [];
   const en = enUnits.map((u) => u.text).join("\n");
@@ -166,7 +183,7 @@ export function tourNameErrors(
     for (const u of enUnits) {
       const text = units.get(u.where);
       if (!named.test(u.text) || text === undefined) continue;
-      const lower = text.toLocaleLowerCase(l);
+      const lower = fold(text, l);
       if (!stems.some((w) => lower.includes(w)))
         errors.push(`tours/${t.id}.yaml: ${l} ${u.where} names ${name}, not as ${form}`);
     }
