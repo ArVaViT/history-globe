@@ -45,7 +45,15 @@ import {
   licenceUrl,
 } from "../packages/model/src/photos.ts";
 import { LANDING, LISTS, T } from "./page-words.ts";
-import { shareText, siteCertainty } from "../packages/model/src/sites.ts";
+import {
+  candidateList,
+  candidatesHtml,
+  checkCandidateSources,
+  checkLabelsInArticles,
+  listsCandidates,
+  loadCandidateData,
+} from "./candidates.ts";
+import { siteCertainty } from "../packages/model/src/sites.ts";
 import { loadAllLocaleData } from "../packages/model/src/locale-data.ts";
 import { placeSlugs } from "../packages/model/src/slugs.ts";
 import { distanceKm, roundKm } from "../packages/model/src/distance.ts";
@@ -699,25 +707,84 @@ for (const [id, langs] of Object.entries(namesakes)) {
 }
 
 /**
- * The proposed sites of a disputed place, as chips under its facts, each with OpenBible's
- * share, and the card's note that the shares are OpenBible's estimate. Nothing for a place
- * that is not disputed, or with fewer than two sites to show.
+ * The candidate sites of a place whose location is not settled, listed under its facts with
+ * their shares, distances from the map's point, the one the map follows and why, and the works
+ * the article cites for each (scripts/candidates.ts). Nothing for a settled place.
  */
-function candidates(p: Props, l: Lang): string {
-  const versions = sitesOf.get(p.id) ?? [];
-  if (p.dup || siteCertainty(p) !== "disputed" || versions.length < 2) return "";
+const candidateData = loadCandidateData(
+  (f) => readFileSync(f, "utf8"),
+  data,
+  join(root, "content"),
+);
+const curatedOf = (id: string) => Object.keys(candidateData.sources[id] ?? {});
+const atOf = (id: string): readonly [number, number] | undefined => {
+  const g = byId.get(id)?.geometry.coordinates;
+  return g ? [g[0], g[1]] : undefined;
+};
+const listsOn = (id: string) => {
+  const f = byId.get(id);
+  const at = atOf(id);
+  return (
+    !!f &&
+    !!at &&
+    listsCandidates(
+      { ...f.properties, at },
+      candidateData.sitesOf.get(id) ?? [],
+      curatedOf(id).length > 0,
+    )
+  );
+};
+{
+  const problems = [
+    ...checkCandidateSources(
+      candidateData.sources,
+      (id) => candidateData.sitesOf.get(id)?.flatMap((s) => (s.ref ? [s.ref] : [])),
+      (id) => articles[id]?.sources,
+      listsOn,
+    ),
+    // The list names each candidate as the article on the same page does.
+    ...checkLabelsInArticles(
+      Object.values(articles)
+        .filter((a) => listsOn(a.place))
+        .map((a) => ({
+          id: a.place,
+          sites: candidateData.sitesOf.get(a.place) ?? [],
+          text: Object.fromEntries(LANGS.map((l) => [l, a.body[l].join(" ")])),
+          curated: curatedOf(a.place),
+        })),
+      new Set(Object.keys(candidateData.labelsKept)),
+    ),
+  ];
+  if (problems.length) throw new Error(`candidate sites:\n  ${problems.join("\n  ")}`);
+}
+function candidates(p: Props, l: Lang, at: readonly [number, number]): string {
+  const sites = candidateData.sitesOf.get(p.id) ?? [];
+  const place = { ...p, at };
+  if (!listsCandidates(place, sites, curatedOf(p.id).length > 0)) return "";
   const note = ui[l].place.sites_note;
   if (!note) throw new Error(`i18n ${l}: place.sites_note is missing`);
-  const items = versions.map((s) => {
-    // A site with no words in the page's language stands in English, as on the card: marked
-    // so, for a reader's voice and a translator.
-    const own = l === "en" ? undefined : s[`label_${l}`];
-    const english = own === undefined && l !== "en" ? ' lang="en"' : "";
-    return `<li${english}>${esc(own ?? s.label)}${s.share === undefined ? "" : ` <span>${shareText(l, { ...s, share: s.share })}%</span>`}</li>`;
+  const art = articles[p.id];
+  const cited = candidateData.sources[p.id] ?? {};
+  const list = candidateList(
+    place,
+    sites,
+    l,
+    candidateData.hand.get(p.id),
+    (ref) =>
+      art && ref
+        ? (cited[ref] ?? []).map((w) => sourcesOf(art, l)[art.sources.indexOf(w)] ?? w)
+        : [],
+    (id) => {
+      const q = byId.get(id)?.properties;
+      return q ? nameOf(q, l) : id;
+    },
+  );
+  return candidatesHtml(list, l, {
+    esc,
+    note,
+    record: `https://www.openbible.info/geo/ancient/${p.id}`,
+    methodology: `../../../${docsPath(l, "methodology")}#candidates`,
   });
-  return `
-      <ul class="facts">${items.join("")}</ul>
-      <p class="note">${esc(note)}.</p>`;
 }
 
 /** A page for every place with verses: its card as a page, with its article and photo. */
@@ -766,7 +833,7 @@ function placePages(l: Lang): void {
       ${statusLine({ l, reviews: reviewed("article", art.id), checked: T[l].checked, up: "../../../", methodology: `${docsPath(l, "methodology")}#review` })}`
           : ""
       }
-      <ul class="facts">${today ? `<li><span>${T[l].today}</span> ${esc(today)}</li>` : ""}${otherRecord ? `<li>${esc(otherRecord)}</li>` : ""}${l !== "en" && name !== p.name ? `<li><span>${T[l].english}</span> <span lang="en">${esc(p.name)}</span></li>` : ""}${note ? `<li class="warn">${esc(note)}</li>` : ""}</ul>${candidates(p, l)}
+      <ul class="facts">${today ? `<li><span>${T[l].today}</span> ${esc(today)}</li>` : ""}${otherRecord ? `<li>${esc(otherRecord)}</li>` : ""}${l !== "en" && name !== p.name ? `<li><span>${T[l].english}</span> <span lang="en">${esc(p.name)}</span></li>` : ""}${note ? `<li class="warn">${esc(note)}</li>` : ""}</ul>${candidates(p, l, [lon, lat])}
       <p class="actions"><a class="button" href="../../../?place=${p.id}&amp;locale=${l}">${T[l].open} →</a></p>
       ${photoHtml(p.id, name, l)}
       ${lifeLine(content.life?.[p.id], l)}${
@@ -856,7 +923,14 @@ function placePages(l: Lang): void {
               );
             return other.length ? { alternateName: other } : {};
           })(),
-          geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lon },
+          // A point whose site is disputed or tentative says so on the point itself, in the
+          // card's words ("Disputed: 4 candidate sites"), so the data claims no more than the page.
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: lat,
+            longitude: lon,
+            ...(note ? { description: note } : {}),
+          },
           ...(sameAs(p.id).length ? { sameAs: sameAs(p.id) } : {}),
           // This page, and the globe opened on the place (structured data is written only
           // with SITE_URL, so both are absolute).

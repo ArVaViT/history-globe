@@ -36,7 +36,18 @@ the data first (`pnpm data`).
 - **The map's point is one of the candidates** (`pipeline/build_data.py`, `build_sites`): a
   candidate "same place as X", or a circle or region around X, stands on the map's point for
   X, and the candidate the map shows on the place's own point; a place whose point is none
-  of its candidates stops the build (the API's `sites` promise it).
+  of its candidates stops the build (the API's `sites` promise it). The candidate on the point
+  is marked (`map`), with OpenBible's vote count (`votes`), for the place pages' list of
+  candidates (`scripts/candidates.ts`): a disputed or tentative place, one whose rival holds a
+  tenth of the shares, or one whose article argues for its candidates lists every candidate with
+  its share (whole per cent adding up to 100, by largest remainder), its distance from the map's
+  point and why the map follows the one it does. `content/candidate-sources.json` names the works
+  an article cites for a candidate; build-pages stops on a candidate the place has not, a work its
+  article does not cite, or an entry on a page that lists no candidates. A candidate the English
+  article names must be named alike in every language's article (declined forms count; the
+  generic words Khirbet, Tell, Ain and the like need not agree), and an argued one in the English
+  article too, unless `labels_kept` says why not (a stale entry fails too); English spellings
+  come from `written_en` in `content/modern-names.yaml` (et-Tell, not OpenBible's At Tell).
 - **Water**: Natural Earth's ocean and lakes at 1:10m inside the map's region, 1:50m around
   it, without reservoirs (by type, and by id where a reservoir is tagged a lake).
 - **Water has no holes.** Islands are joined to the sea's outline by zero-width cuts

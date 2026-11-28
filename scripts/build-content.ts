@@ -738,7 +738,10 @@ for (const [l, file] of Object.entries(namesIn)) {
 const whereEn: Record<string, string> = {};
 for (const f of places.features) {
   const p = f.properties;
-  const en = p.where_tpl === "name" && p.where_ref ? modernFile.names_en?.[p.where_ref] : undefined;
+  const en =
+    p.where_tpl === "name" && p.where_ref
+      ? (modernFile.names_en?.[p.where_ref] ?? modernFile.written_en?.[p.where_ref])
+      : undefined;
   if (en) whereEn[p.id] = en;
 }
 
@@ -799,6 +802,12 @@ const sites = JSON.parse(readFileSync(sitesPath, "utf8")) as {
 };
 let sitesInRussian = 0;
 for (const f of sites.features) {
+  // The English label as the articles write the site (written_en), not OpenBible's spelling.
+  const written =
+    f.properties.tpl === "name" && f.properties.ref
+      ? modernFile.written_en?.[f.properties.ref]
+      : undefined;
+  if (written) Reflect.set(f.properties, "label", written);
   delete f.properties.label_ru;
   const ru =
     siteLabelIn("ru", f.properties, ruOf, names[f.properties.place]?.ru) ??
@@ -847,6 +856,8 @@ const modernRefs = new Set([
 ]);
 for (const id of Object.keys(modern))
   if (!modernRefs.has(id)) errors.push(`modern-names: ${id} "${modern[id] ?? ""}" is used nowhere`);
+for (const id of Object.keys(modernFile.written_en ?? {}))
+  if (!modernRefs.has(id)) errors.push(`modern-names: written_en ${id} is used nowhere`);
 writes.push([sitesPath, JSON.stringify(sites)]);
 
 // Biblical rivers get the verified Russian name of their place (Иордан, Евфрат, …).

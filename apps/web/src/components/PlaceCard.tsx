@@ -13,6 +13,8 @@ import {
   formatRefOr,
   rebuiltIn,
   shareText,
+  candidateKm,
+  distanceKm,
 } from "@hg/model";
 import { ArrowLeft, MapPin, Ruler, X, ZoomIn } from "./icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -214,6 +216,7 @@ export function PlaceCard({
   // A version OpenBible rates at 0 % (Khirbet Minyeh for Capernaum) is noise beside a
   // settled site: listed only while it has a share.
   const versions = sites.filter((s) => s.share !== 0);
+  const mapSite = sites.find((s) => s.onMap);
   // Who lived or acted here (STEP Bible): loaded with the card, 42 kB once.
   const [people, setPeople] = useState<People | null>(peopleNow);
   useEffect(() => {
@@ -602,33 +605,54 @@ export function PlaceCard({
             {tab === "sites" && (
               <div className="mx-5 mt-3 rounded-xl border border-dispute-line bg-dispute-note px-3 py-2.5">
                 <ul className="mt-1.5 space-y-1">
-                  {versions.map((s) => (
-                    <li key={`${s.label}-${s.at.join(",")}`}>
-                      <button
-                        onClick={() => {
-                          onFlyTo(s.at);
-                        }}
-                        className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left hover:bg-paper-2"
-                      >
-                        <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">
-                          {ru ? (s.labelRu ?? s.label) : (s.labels?.[locale] ?? s.label)}
-                        </span>
-                        {s.share !== null && (
-                          <>
-                            <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-paper-2">
-                              <span
-                                className="block h-full bg-accent"
-                                style={{ width: `${s.share}%` }}
-                              />
+                  {versions.map((s) => {
+                    // How far each lies from the one the map's point stands on (the static
+                    // pages word it the same way: scripts/candidates.ts).
+                    const km =
+                      mapSite && !s.onMap ? candidateKm(distanceKm(mapSite.at, s.at)) : null;
+                    return (
+                      <li key={`${s.label}-${s.at.join(",")}`}>
+                        <button
+                          onClick={() => {
+                            onFlyTo(s.at);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left hover:bg-paper-2"
+                        >
+                          <span className="min-w-0 flex-1 text-[13.5px] text-ink">
+                            <span className="block truncate">
+                              {ru ? (s.labelRu ?? s.label) : (s.labels?.[locale] ?? s.label)}
                             </span>
-                            <span className="w-9 shrink-0 text-right text-[12px] text-ink-soft tabular-nums">
-                              {shareText(locale, { ...s, share: s.share })}%
+                            <span className="block text-[11px] leading-tight text-ink-soft">
+                              {s.onMap
+                                ? t("place.site_on_map")
+                                : km === "same"
+                                  ? t("place.site_same_point")
+                                  : km === "under1"
+                                    ? t("place.site_under_km")
+                                    : km !== null
+                                      ? t("place.site_km", {
+                                          km: new Intl.NumberFormat(locale).format(km),
+                                        })
+                                      : null}
                             </span>
-                          </>
-                        )}
-                      </button>
-                    </li>
-                  ))}
+                          </span>
+                          {s.share !== null && (
+                            <>
+                              <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-paper-2">
+                                <span
+                                  className="block h-full bg-accent"
+                                  style={{ width: `${s.share}%` }}
+                                />
+                              </span>
+                              <span className="w-9 shrink-0 text-right text-[12px] text-ink-soft tabular-nums">
+                                {shareText(locale, { ...s, share: s.share })}%
+                              </span>
+                            </>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
                 <div className="mt-1.5 text-[10.5px] leading-snug text-ink-soft">
                   {t("place.sites_note")}
