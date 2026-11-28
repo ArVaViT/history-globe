@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TourFile } from "../packages/model/src/content.ts";
-import { stemsOf, tipnrBook, tourNameErrors } from "./tour-names.ts";
+import { fold, stemsOf, tipnrBook, tourNameErrors, unquoted } from "./tour-names.ts";
 
 const tour = (cs: { title: string; note: string }) =>
   ({
@@ -32,6 +32,7 @@ describe("names in a tour's texts", () => {
     expect(stemsOf("Lystra", "cs").some((s) => "lystry".includes(s))).toBe(true);
     expect(stemsOf("Assos", "cs").some((s) => "assu".includes(s))).toBe(true);
     expect(stemsOf("Гора Кармель", "uk").some((s) => "на горі кармелі".includes(s))).toBe(true);
+    expect(stemsOf("Эней", "ru").some((s) => "исцеляет энея".includes(s))).toBe(true);
   });
 
   it("does not take one name for another", () => {
@@ -57,5 +58,41 @@ describe("names in a tour's texts", () => {
     ]);
     expect(tipnrBook("1Kgs.19.8")).toBe("1Ki");
     expect(tipnrBook("Acts.13.4")).toBe("Act");
+  });
+
+  it("does not look for a name the English gives only inside a quotation", () => {
+    // A verbatim quotation keeps its Bible's spelling (Gabaon in the Czech of Josh 10:12).
+    const note = (en: string, cs: string) =>
+      ({
+        ...tour({ title: "Abrahamova cesta", note: cs }),
+        stops: [{ place: "ur", ref: "Gen.11.31", note: { en, cs } }],
+      }) as unknown as TourFile;
+    expect(
+      tourNameErrors(note('"Terah, stand still."', "„Tarachu, stůj.“"), "cs", forms, placesEn, [
+        "Egypt",
+      ]),
+    ).toEqual([]);
+    // Outside the quotation the name is still wanted.
+    expect(
+      tourNameErrors(note('Terah says: "Stand still."', "Říká: „Stůj.“"), "cs", forms, placesEn, [
+        "Egypt",
+      ]),
+    ).toEqual(["tours/abraham.yaml: cs stop 1 note names Terah, not as Terach"]);
+    expect(unquoted('a «b» c „d“ e “f” g "h" i')).toBe("a   c   e   g   i");
+  });
+
+  it("takes Russian ё for е", () => {
+    expect(fold("Пётр", "ru")).toBe("петр");
+    expect(fold("Пётр", "uk")).toBe("пётр");
+    const people = { "Peter@Mat.4.18-2Pe": "Петр" };
+    const t = {
+      id: "peter",
+      title: { en: "Peter's journeys", ru: "Путешествия Петра" },
+      people: ["Peter@Mat.4.18-2Pe"],
+      stops: [
+        { place: "ur", ref: "Acts.2.14", note: { en: "Peter speaks.", ru: "Пётр говорит." } },
+      ],
+    } as unknown as TourFile;
+    expect(tourNameErrors(t, "ru", { people, places: { ur: "Ур" } }, placesEn)).toEqual([]);
   });
 });
