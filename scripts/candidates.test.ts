@@ -290,6 +290,15 @@ describe("checkLabelsInArticles", () => {
     ]);
     expect(checkLabelsInArticles([p], new Set(["a91b732 m1ec77e en"]))).toEqual([]);
   });
+  it("reads elided and turned-comma names alike", () => {
+    const p = {
+      id: "a27b472",
+      sites: [{ ...tell, tpl: "name", label: "Askar", label_fr: "Askar", label_it: "Bi’ina" }],
+      text: { en: "Askar", fr: "le village d’Askar", it: "a el-Bi‘na (Bi‘ina)" },
+      curated: [],
+    };
+    expect(checkLabelsInArticles([p])).toEqual([]);
+  });
   it("drops a kept label the article names after all", () => {
     const p = place({ en: "et-Tell", ru: "Эт-Телль" }, ["m1ec77e"]);
     expect(checkLabelsInArticles([p], new Set(["a91b732 m1ec77e ru"]))).toEqual([

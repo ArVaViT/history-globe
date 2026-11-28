@@ -294,7 +294,7 @@ names:
   m43153c: "Эт-Тайибе"
   ma10bc8: "Хирбет-Кейафа"
   ma11565: "Хирбет-Либб"
-  m51f61c: "Хирбет-Арар"
+  m51f61c: "Хирбет-Арара"
   m52fd08: "Тель-Алиль"
   m9dbf94: "Хирбет-эт-Тайиба"
   me57a9a: "Эз-Зара"
@@ -551,7 +551,7 @@ names:
   me2a356: "Хирбет-Аи"
   mf838ec: "Эс-Салийе"
   m0432ec: "Телль-эль-Хирбе"
-  m4b6ab1: "Талль-Нимрин"
+  m4b6ab1: "Телль-Нимрин"
   m7fba7d: "Хирбет-эль-Курейе"
   mbfc6a2: "Река Карун"
   m4433dc: "Сахаб"
@@ -1365,7 +1365,7 @@ names:
   m68e2d1: "Айн-Серида"
   m4b29ef: "Хирбет-Банат-Барр"
   mf3284e: "Сурда"
-  mf06c0c: "Эз-Зара"
+  mf06c0c: "Эз-Зарат"
   m63822c: "Озеро Урмия"
   m5dd1f8: "Мецад-Рефед"
   mb3d1e9: "Зифран"
@@ -1406,9 +1406,9 @@ names:
   mcaedc7: "Бинт-Джбейль"
   m605d72: "Хирбет-эль-Бияр"
   m1de7f8: "Телль-Аушарийе"
-  # Candidate sites OpenBible describes in free text, by their English wording; names in their
-  # Synodal forms (Аиаф Ис 10:28, «между Массифою и между Сеном» 1 Цар 7:12).
-  m65fe20: Енон
+  m65fe20: "Енон"
+# Candidate sites OpenBible describes in free text, by their English wording; names in their
+# Synodal forms (Аиаф Ис 10:28, «между Массифою и между Сеном» 1 Цар 7:12).
 labels:
   "in the region between Aiath and Michmash": "Между Аиафом и Михмасом"
   "in the region between Baalbek and Kadesh": "Между Баальбеком и Кадешем"

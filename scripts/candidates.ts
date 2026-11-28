@@ -271,12 +271,16 @@ export function checkLabelsInArticles(
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
-      .replace(/[\u2019'ʿʾ`]/g, "")
+      .replace(/[\u2018\u2019'ʿʾ`]/g, "")
       .replace(/[^\p{L}\p{N}]+/gu, " ");
   // Room for a case ending: "Рима" is named by "Риме", "Tuta" by "Tutától".
   const stem = (x: string) => x.slice(0, Math.max(x.length <= 4 ? 2 : 4, x.length - 2));
   const named = (label: string, text: string) => {
-    const body = norm(text).split(" ");
+    // Elided words count both ways: "d’Askar" names Askar, "Bi‘ina" names Bi'ina.
+    const body = [
+      ...norm(text).split(" "),
+      ...norm(text.replace(/[\u2018\u2019'`]/g, " ")).split(" "),
+    ];
     const all = norm(label)
       .split(" ")
       .filter((x) => x.length >= 3);

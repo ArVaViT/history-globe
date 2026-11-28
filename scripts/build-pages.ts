@@ -21,7 +21,6 @@ import type { ContentRelease, PlaceLife } from "../packages/model/src/content.ts
 import {
   BOOKS,
   canonicalPosition,
-  formatRef,
   formatRefOr,
   NT_BOOKS,
 } from "../packages/model/src/scripture.ts";
@@ -56,7 +55,7 @@ import {
 import { siteCertainty } from "../packages/model/src/sites.ts";
 import { loadAllLocaleData } from "../packages/model/src/locale-data.ts";
 import { placeSlugs } from "../packages/model/src/slugs.ts";
-import { distanceKm, roundKm } from "../packages/model/src/distance.ts";
+import { roundKm, wayKm } from "../packages/model/src/distance.ts";
 import { splitPlaces, textPlacesFrom, type TextPlaces } from "../packages/model/src/text-places.ts";
 import {
   type ItemReview,
@@ -66,6 +65,23 @@ import {
 } from "../packages/model/src/reviews.ts";
 import { itemReviewLd, reviewPages, statusLine } from "./review-pages.ts";
 import { REVIEW_WORDS } from "./review-words.ts";
+import {
+  factsLine,
+  givesTime,
+  introHtml,
+  legLine,
+  legsOf,
+  loadMapLayers,
+  mapFigure,
+  sourcesHtml,
+  stopText,
+  tourLd,
+  tourMaps,
+} from "./tour-page.ts";
+import type { TourTexts } from "./tour-texts.ts";
+import { TOUR_WORDS } from "./tour-words.ts";
+import { DUPLICATE_SHARE, indexPolicy, NEAR_SHARE, type IndexOverrides } from "./index-policy.ts";
+import { placeRelatedHtml } from "./place-related-html.ts";
 
 // Every language is written here, so every language's words are loaded first.
 await loadAllLocaleData();
@@ -190,6 +206,49 @@ const articles = existsSync(join(build, "articles.json"))
       Article
     >)
   : {};
+/** The pages kept out of search, thin articles and questions their article answers (ADR 0023). */
+const policy = indexPolicy(
+  Object.values(articles),
+  questions,
+  existsSync(join(root, "content/index-policy.json"))
+    ? (JSON.parse(readFileSync(join(root, "content/index-policy.json"), "utf8")) as IndexOverrides)
+    : {},
+  new Map(places.flatMap((f) => (f.properties.aliases ?? []).map((a) => [a, f.properties.id]))),
+);
+if (policy.errors.length > 0) {
+  for (const e of policy.errors) console.error(`error: ${e}`);
+  process.exit(1);
+}
+{
+  // The share is a measure of wording: an edit to an answer or an article can move a question
+  // across the line. The log names the ones near it and those whose decision moved since the
+  // last build (apps/web/build/index-policy.json, not kept in git).
+  const near = [...policy.shares]
+    .filter(([, s]) => s >= NEAR_SHARE && s < DUPLICATE_SHARE)
+    .sort((a, b) => b[1] - a[1]);
+  if (near.length > 0)
+    console.log(
+      `index policy: ${String(near.length)} questions near the line, kept in search: ${near.map(([id, s]) => `${id} ${s.toFixed(2)}`).join(", ")}`,
+    );
+  const last = join(build, "index-policy.json");
+  const now = { thin: [...policy.thinArticles].sort(), out: [...policy.duplicateQuestions].sort() };
+  if (existsSync(last)) {
+    const was = JSON.parse(readFileSync(last, "utf8")) as typeof now;
+    for (const kind of ["thin", "out"] as const) {
+      const before = new Set(was[kind]);
+      const after = new Set(now[kind]);
+      const moved = [
+        ...now[kind].filter((id) => !before.has(id)).map((id) => `+${id}`),
+        ...was[kind].filter((id) => !after.has(id)).map((id) => `-${id}`),
+      ];
+      if (moved.length > 0)
+        console.log(
+          `index policy: since the last build, ${kind === "thin" ? "thin articles" : "questions out of search"} ${moved.join(" ")}`,
+        );
+    }
+  }
+  writeFileSync(last, `${JSON.stringify(now)}\n`);
+}
 /** Reviews by scholars (content/reviews, via build-content.ts): none, and no page is built. */
 const reviews = (
   existsSync(join(build, "reviews.json"))
@@ -413,7 +472,7 @@ function page(o: {
   image?: string;
   /** The front page: one sans face, the docs in the bar, the entrance's script. */
   home?: boolean;
-  /** A thin page (a place with no article yet): open to readers, kept out of search. */
+  /** Open to readers, kept out of search: a place with no article or a thin one, a question its place's article answers (ADR 0023). */
   noindex?: boolean;
   /** The page carries the site's own text under CC BY-NC-ND (ADR 0016): an article or an answer. */
   licence?: "article" | "answer";
@@ -564,6 +623,29 @@ const stopName = (id: string, l: Lang) => {
   const a = ancient.get(id)?.properties;
   return a ? (a[l] ?? a.en) : id;
 };
+// A tour page's data (tour-page.ts): its texts (build-content.ts writes them apart from
+// content.json), the legs by road and their ways, the sea and the states for its map, and
+// the map's words for time on foot and at sea.
+const tourTexts = (
+  existsSync(join(build, "tour-texts.json"))
+    ? JSON.parse(readFileSync(join(build, "tour-texts.json"), "utf8"))
+    : {}
+) as Record<string, TourTexts | undefined>;
+const readData = <T>(file: string, empty: T): T =>
+  existsSync(join(data, file)) ? (JSON.parse(readFileSync(join(data, file), "utf8")) as T) : empty;
+const roadLegs = readData<Record<string, (number | null)[] | undefined>>("road-legs.json", {});
+const roadPaths = readData<Record<string, [number, number][] | undefined>>("road-paths.json", {});
+const mapLayers = loadMapLayers(data);
+/** The tours' maps, one file each for every language (tour-page.ts tourMaps). */
+const tourMapFiles = tourMaps(data, "../../../");
+const tourUi = Object.fromEntries(
+  LANGS.map((l) => [
+    l,
+    JSON.parse(readFileSync(join(root, `apps/web/src/i18n/${l}.json`), "utf8")) as {
+      tours: Record<string, string>;
+    },
+  ]),
+) as Record<Lang, { tours: Record<string, string> }>;
 const toursAt = new Map<string, string[]>();
 for (const t of content.tours)
   for (const s of t.stops) {
@@ -787,6 +869,35 @@ function candidates(p: Props, l: Lang, at: readonly [number, number]): string {
   });
 }
 
+/**
+ * Whether a place's page is one search engines index (ADR 0023): it has an article, not a
+ * thin one, and is not a duplicate. Pages link only to these.
+ */
+function placeIndexed(id: string): boolean {
+  const a = articles[id];
+  return !!a && !byId.get(id)?.properties.dup && !policy.thinArticles.has(a.id);
+}
+
+/** The breadcrumb, map, linked article, questions and nearby places (place-related-html.ts). */
+const relatedHtml = placeRelatedHtml({
+  root,
+  data,
+  site,
+  places,
+  byId,
+  slugOf,
+  nameOf,
+  // Only pages search engines index (ADR 0023): not a thin article's, not a question its
+  // place's article answers.
+  indexed: placeIndexed,
+  questionIndexed: (id) => !policy.duplicateQuestions.has(id),
+  samePoint,
+  questions,
+  textPlaces,
+  ...(content.chapter_years ? { chapterYears: content.chapter_years } : {}),
+  ...(content.life ? { life: content.life } : {}),
+});
+
 /** A page for every place with verses: its card as a page, with its article and photo. */
 function placePages(l: Lang): void {
   for (const f of shown) {
@@ -814,7 +925,8 @@ function placePages(l: Lang): void {
       (e) => e.place === p.id && !(content.battles ?? []).some((b) => b.event === e.id),
     );
     const battles = (content.battles ?? []).filter((b) => b.place === p.id);
-    const asked = questions.filter((q) => q.map?.place === p.id);
+    const related = relatedHtml.forPlace(f, l);
+    const asked = related.questions;
     const writers = ancientAuthors[p.id] ?? [];
     const tours = (toursAt.get(p.id) ?? []).flatMap((id) => {
       const t = content.tours.find((x) => x.id === id);
@@ -826,6 +938,7 @@ function placePages(l: Lang): void {
     const [lon, lat] = f.geometry.coordinates;
     const desc = art?.body[l][0] ? clip(art.body[l][0], l) : T[l].desc(name, kind, p.verses);
     const body = `    <main id="main" class="page">
+      ${related.crumbs}
       <p class="kicker">${esc(kind)}</p>
       <h1>${esc(name)}</h1>${
         art
@@ -835,7 +948,7 @@ function placePages(l: Lang): void {
       }
       <ul class="facts">${today ? `<li><span>${T[l].today}</span> ${esc(today)}</li>` : ""}${otherRecord ? `<li>${esc(otherRecord)}</li>` : ""}${l !== "en" && name !== p.name ? `<li><span>${T[l].english}</span> <span lang="en">${esc(p.name)}</span></li>` : ""}${note ? `<li class="warn">${esc(note)}</li>` : ""}</ul>${candidates(p, l, [lon, lat])}
       <p class="actions"><a class="button" href="../../../?place=${p.id}&amp;locale=${l}">${T[l].open} →</a></p>
-      ${photoHtml(p.id, name, l)}
+      ${photoHtml(p.id, name, l)}${related.map}
       ${lifeLine(content.life?.[p.id], l)}${
         events.length
           ? `
@@ -864,7 +977,7 @@ function placePages(l: Lang): void {
         art
           ? `
       <h2>${T[l].article}</h2>
-      ${art.body[l].map((para) => `<p>${esc(para)}</p>`).join("\n      ")}
+      ${related.article(art.body, art.id).join("\n      ")}
       <p class="note">${T[l].scripture}: ${art.scripture.map((r) => esc(refOf(r, l))).join("; ")}</p>
       <details class="note"><summary>${T[l].sources}</summary><ul>${sourcesOf(art, l)
         .map((s) => `<li>${esc(s)}</li>`)
@@ -887,7 +1000,7 @@ function placePages(l: Lang): void {
       <h2>${T[l].tours}</h2>
       <ul class="cards">${tours.map((t) => `<li><a href="../../tour/${t.id}/">${esc(t.title[l] ?? t.title.en)} <span aria-hidden="true">→</span></a></li>`).join("")}</ul>`
           : ""
-      }
+      }${related.nearby}
     </main>`;
     write(
       path,
@@ -905,7 +1018,7 @@ function placePages(l: Lang): void {
         ["Public domain", "CC0"].includes(content.photos[p.id]?.license ?? "")
           ? { image: `data/photos/${p.id}.jpg` }
           : {}),
-        ld: {
+        ld: related.ld({
           "@context": "https://schema.org",
           "@type": "Place",
           name,
@@ -937,11 +1050,11 @@ function placePages(l: Lang): void {
           url: `${site}/${path}/`,
           hasMap: `${site}/?place=${p.id}&locale=${l}`,
           ...(art ? itemReviewLd(reviewed("article", art.id), reviewById, site, l) : {}),
-        },
-        noindex: !art,
+        }),
+        noindex: !art || policy.thinArticles.has(art.id),
         ...(art ? { licence: "article" as const } : {}),
       }),
-      !!art,
+      !!art && !policy.thinArticles.has(art.id),
       content.articles?.[p.id] ? `content/articles/${content.articles[p.id]}.yaml` : undefined,
     );
   }
@@ -954,17 +1067,7 @@ function questionPages(l: Lang): void {
   for (const q of questions) {
     const path = `${l}/q/${q.id}`;
     const title = q.question[l];
-    const linked = (text: string) => {
-      const index = textPlaces[l];
-      if (!index) return esc(text);
-      return splitPlaces(text, index)
-        .map((seg) =>
-          seg.place && byId.get(seg.place)?.properties.verses
-            ? `<a href="../../place/${slugOf.get(seg.place) ?? seg.place}/">${esc(seg.text)}</a>`
-            : esc(seg.text),
-        )
-        .join("");
-    };
+    const related = relatedHtml.forQuestion(q, l);
     const view = new URLSearchParams({
       ...(q.map?.place ? { place: q.map.place } : {}),
       ...(q.map?.year ? { year: String(q.map.year.year) } : {}),
@@ -974,10 +1077,11 @@ function questionPages(l: Lang): void {
       locale: l,
     });
     const body = `    <main id="main" class="page">
+      ${related.crumbs}
       <p class="kicker">${T[l].question}</p>
       <h1>${esc(title)}</h1>
       ${statusLine({ l, reviews: reviewed("question", q.id), checked: T[l].checkedQ, up: "../../../", methodology: `${docsPath(l, "methodology")}#review` })}
-      ${q.answer[l].map((p) => `<p>${linked(p)}</p>`).join("\n      ")}
+      ${related.answer(q.answer).join("\n      ")}
       <p class="actions"><a class="button" href="../../../?${esc(view.toString())}">${T[l].showMap} →</a></p>
       <p class="note">${T[l].scripture}: ${q.scripture.map((r) => esc(refOf(r, l))).join("; ")}</p>
       <details class="note"><summary>${T[l].sources}</summary><ul>${sourcesOf(q, l)
@@ -993,7 +1097,7 @@ function questionPages(l: Lang): void {
         path: `${path}/`,
         body,
         depth: 3,
-        ld: {
+        ld: related.ld({
           "@context": "https://schema.org",
           "@type": "FAQPage",
           ...itemReviewLd(reviewed("question", q.id), reviewById, site, l),
@@ -1004,10 +1108,11 @@ function questionPages(l: Lang): void {
               acceptedAnswer: { "@type": "Answer", text: plain(q.answer[l].join(" ")) },
             },
           ],
-        },
+        }),
         licence: "answer",
+        noindex: policy.duplicateQuestions.has(q.id),
       }),
-      true,
+      !policy.duplicateQuestions.has(q.id),
       `content/questions/${q.id}.yaml`,
     );
   }
@@ -1016,87 +1121,112 @@ function questionPages(l: Lang): void {
 
 /** A page for every tour, its stops and the way between them. */
 function tourPages(l: Lang): void {
-  // How far each stop is from the one before, as the tour's card says it: in a straight
-  // line, and along the Roman roads where the tour went by them (build-road-legs.ts).
-  const roadLegs = (
-    existsSync(join(data, "road-legs.json"))
-      ? JSON.parse(readFileSync(join(data, "road-legs.json"), "utf8"))
-      : {}
-  ) as Record<string, (number | null)[] | undefined>;
-  const legOf = (t: (typeof content.tours)[number], i: number) => {
-    const a = pointOf(t.stops[i - 1]?.place ?? "");
-    const b = pointOf(t.stops[i]?.place ?? "");
-    if (!a || !b) return "";
-    const d = distanceKm(a, b);
-    if (d < 2) return "";
-    const num = (km: number) => new Intl.NumberFormat(l).format(roundKm(km));
-    const stop = t.stops[i];
-    // A leg sailed or untold, or a tour not travelled, has no way by road.
-    const road = stop?.by || t.walked === false ? undefined : roadLegs[t.id]?.[i];
-    const sea =
-      stop?.by === "untold"
-        ? T[l].untold
-        : stop?.by === "sea"
-          ? T[l].sea(
-              stop.sailed?.days,
-              stop.sailed && formatRef(stop.sailed.ref, l),
-              stop.sailed?.about,
-            )
-          : "";
-    return T[l].leg(num(d), road ? num(road) : null, sea);
-  };
+  // The parts of the page are built in tour-page.ts: each leg's distance (in a straight line,
+  // and along the Roman roads where the tour went by them, build-road-legs.ts) and time, the
+  // route map, the intro and the stops' stories (tour-texts.ts), the structured data.
+  const words = { tours: tourUi[l].tours, place: ui[l].place };
   for (const t of content.tours) {
     const title = t.title[l] ?? t.title.en;
     const path = `${l}/tour/${t.id}`;
     // The way drawn (tour-images.mjs): the picture a search shows and a link previews.
     const image = hasTourImage(t.id) ? `og/tour/${t.id}.jpg` : undefined;
+    const texts = tourTexts[t.id];
+    const legs = legsOf(t, pointOf, roadLegs);
+    const when = year({ year: t.year, approximate: t.approximate === true }, l);
+    const facts = factsLine(words, l, t, legs);
+    const figure = mapFigure({
+      l,
+      t,
+      pointOf,
+      roadPaths,
+      layers: mapLayers,
+      label: T[l].route_alt(title),
+      yearLabel: when,
+      writeMap: tourMapFiles.writer(t.id),
+    });
     const body = `    <main id="main" class="page">
-      <p class="kicker">${T[l].tour} · ${esc(year({ year: t.year, approximate: t.approximate === true }, l))}</p>
+      <p class="kicker">${T[l].tour} · ${esc(when)}</p>
       <h1>${esc(title)}</h1>${
         reviewed("tour", t.id)
           ? `
       ${statusLine({ l, reviews: reviewed("tour", t.id), checked: "", up: "../../../", methodology: `${docsPath(l, "methodology")}#review` })}`
           : ""
       }
+      <p class="tour-facts">${facts.map((x) => esc(x)).join(" · ")}</p>
       <p class="actions"><a class="button" href="../../../?tour=${t.id}&amp;locale=${l}">${T[l].tour_open} →</a></p>${
-        image
+        figure
           ? `
-      <figure class="route-map"><img src="../../../${image}" alt="${esc(T[l].route_alt(title))}" width="1200" height="630" /></figure>`
+      ${figure}`
+          : ""
+      }${
+        // The map first, as people come for it ("Paul's journeys map"), then what the tour is.
+        texts
+          ? `
+      ${introHtml(texts, l)}`
           : ""
       }
+      <h2>${esc(TOUR_WORDS[l].stops)}</h2>
       <ol class="stops">${t.stops
         .map((s, i) => {
           const f = byId.get(s.place);
           const n = stopName(s.place, l);
+          // Only places kept in search are linked (ADR 0023), as on the place pages.
           const link =
-            f && f.properties.verses > 0
+            f && f.properties.verses > 0 && placeIndexed(s.place)
               ? `<a href="../../place/${slugOf.get(s.place) ?? s.place}/">${esc(n)}</a>`
               : esc(n);
-          const leg = legOf(t, i);
-          return `<li><p class="stop"><b>${link}</b> <span class="ref">${esc(s.ref ? refOf(s.ref, l) : (s.source?.cite[l] ?? s.source?.cite.en ?? ""))}${leg ? ` · ${esc(leg)}` : ""}</span></p><p>${esc(s.note[l] ?? s.note.en)}</p><a class="more" href="../../../?tour=${t.id}&amp;stop=${String(i + 1)}&amp;locale=${l}" aria-label="${esc(`${T[l].open}: ${n}`)}">${T[l].open} →</a></li>`;
+          const leg = legs[i] ? legLine(words, l, legs[i], t.walked !== false) : "";
+          return `<li><p class="stop"><b>${link}</b> <span class="ref">${esc(s.ref ? refOf(s.ref, l) : (s.source?.cite[l] ?? s.source?.cite.en ?? ""))}${leg ? ` · ${esc(leg)}` : ""}</span></p><p>${esc(stopText(texts, t, i, l))}</p><a class="more" href="../../../?tour=${t.id}&amp;stop=${String(i + 1)}&amp;locale=${l}" aria-label="${esc(`${T[l].open}: ${n}`)}">${T[l].open} →</a></li>`;
         })
-        .join("\n        ")}</ol>
+        .join("\n        ")}</ol>${
+        givesTime(t, legs)
+          ? `
+      <p class="note">${esc(TOUR_WORDS[l].note)} <a href="../../../${docsPath(l, "methodology")}#travel">${esc(TOUR_WORDS[l].how)}</a></p>`
+          : ""
+      }${
+        texts
+          ? `
+      ${sourcesHtml(texts, l)}`
+          : ""
+      }
     </main>`;
     const first = t.stops[0]?.note[l] ?? t.stops[0]?.note.en ?? "";
-    // What the tour covers, as its card in the list says it, then where it starts: the title
-    // is already the page's, and "Jacob: Jacob leaves…" had said the name twice.
+    // What the tour covers, as its card in the list says it, then what it is (the intro's
+    // first sentence where it has one, else where it starts): the title is already the
+    // page's, and "Jacob: Jacob leaves…" had said the name twice.
     const km = tourKm(t);
     const span = [
       tourSpan(t, l),
       LISTS[l].stops(t.stops.length),
       ...(km === null ? [] : [LISTS[l].km(new Intl.NumberFormat(l).format(roundKm(km)))]),
     ].join(" · ");
+    const desc = clip(`${span}. ${texts?.intro[l]?.[0] ?? first}`, l);
     write(
       path,
       page({
         l,
         // "Paul's first journey — map": what people search for, and what the page is.
         title: `${title} — ${T[l].tour_map}`,
-        desc: clip(`${span}. ${first}`, l),
+        desc,
         path: `${path}/`,
         body,
         depth: 3,
         ...(image ? { image } : {}),
+        ld: tourLd({
+          site,
+          l,
+          t,
+          title,
+          desc,
+          path: `${path}/`,
+          toursTitle: T[l].toursTitle,
+          stopName: (id) => stopName(id, l),
+          pointOf,
+          placePath: (id) =>
+            (byId.get(id)?.properties.verses ?? 0) > 0 && placeIndexed(id)
+              ? `${l}/place/${slugOf.get(id) ?? id}/`
+              : undefined,
+        }),
       }),
       true,
       `content/tours/${t.id}.yaml`,
@@ -1180,14 +1310,18 @@ function tourSpan(t: Tour, l: Lang): string {
   return `${chapter(b1, c1)}–${/\d+$/.exec(chapter(b2, c2))?.[0] ?? c2}`;
 }
 
-/** How far a tour goes, stop to stop in straight lines; nothing for a tour not travelled. */
+/**
+ * How far a tour goes, stop to stop in straight lines (a voyage through its `via`, as the
+ * tour's page measures it); nothing for a tour not travelled.
+ */
 function tourKm(t: Tour): number | null {
   if (t.walked === false) return null;
   let km = 0;
   for (let i = 1; i < t.stops.length; i++) {
+    const s = t.stops[i];
     const a = pointOf(t.stops[i - 1]?.place ?? "");
-    const b = pointOf(t.stops[i]?.place ?? "");
-    if (a && b) km += distanceKm(a, b);
+    const b = pointOf(s?.place ?? "");
+    if (a && b) km += wayKm(a, b, s?.by === "sea" ? s.via : []);
   }
   return km >= 2 ? km : null;
 }
@@ -1432,6 +1566,7 @@ for (const l of LANGS) {
   indexPages(l);
   reviewsIn(l);
 }
+tourMapFiles.finish();
 if (sameTitle.size > 0) {
   for (const x of sameTitle) console.error(`error: two places with one page title: ${x}`);
   process.exit(1);
@@ -1689,6 +1824,15 @@ ${["", ...LANGS.flatMap((l) => DOC_PAGES.map((p) => docsPath(l, p))), ...urls]
 `,
   );
 } else rmSync(sitemap, { force: true });
+// The places' maps (place-map.ts): those of places no longer built removed, and their size.
+const maps = relatedHtml.finish();
+if (maps)
+  console.log(
+    `place maps: ${String(maps.count)}, ${String(maps.kb)} kB (largest ${String(maps.largestKb)} kB)${maps.removed ? `, ${String(maps.removed)} stale removed` : ""}`,
+  );
 console.log(
-  `pages: ${String(urls.length + unlisted.length)}, ${String(unlisted.length)} of them thin and kept out of search (${String(shown.length)} places and ${String(content.tours.length)} tours in ${String(LANGS.length)} languages)${site ? ", sitemap.xml" : "; no SITE_URL, so no sitemap or canonical links"}`,
+  `index policy: ${String(policy.thinArticles.size)} thin articles and ${String(policy.duplicateQuestions.size)} questions their place's article answers, kept out of search in every language; ${String(policy.keptSearched.size)} such questions kept in search for their impressions`,
+);
+console.log(
+  `pages: ${String(urls.length + unlisted.length)}, ${String(unlisted.length)} of them kept out of search (${String(shown.length)} places and ${String(content.tours.length)} tours in ${String(LANGS.length)} languages)${site ? ", sitemap.xml" : "; no SITE_URL, so no sitemap or canonical links"}`,
 );
