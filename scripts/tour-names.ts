@@ -48,10 +48,15 @@ export function tourUnits(t: TourFile, l: Locale): { where: string; text: string
  */
 export function stemsOf(form: string, l: string): string[] {
   // Of a name in several words (Гора Кармель, Потік Хораф) the longest, else the last, is
-  // looked for.
-  const w = fold(form, l)
-    .split(/[\s-]+/)
-    .reduce((a, b) => (b.length >= a.length ? b : a), "");
+  // looked for; and any other word of six letters or more, which declines as well (Водяні
+  // ворота in «до Водяних воріт», where the longest word changes its vowel).
+  const words = fold(form, l).split(/[\s-]+/);
+  const w = words.reduce((a, b) => (b.length >= a.length ? b : a), "");
+  const others = words.filter((x) => x !== w && x.length >= 6);
+  return [...stemsOfWord(w), ...others.flatMap(stemsOfWord)];
+}
+
+function stemsOfWord(w: string): string[] {
   if (w.length < 4) return [w];
   // Сила in Силу, Róma in Rómába; Ahab stays whole.
   // Assos in Assu, Festus in Festa.
@@ -62,6 +67,18 @@ export function stemsOf(form: string, l: string): string[] {
     w.slice(0, Math.max(4, w.length - (w.length >= 8 ? 3 : 2))),
     w.slice(0, -2) + w.slice(-1),
   ];
+}
+
+/**
+ * A short name ending in a vowel (Ила, Ава) as it declines, its last letter changed for one or
+ * two (Илы, Илин): a whole word, with its capital, so «или» is not taken for Ила.
+ */
+export function shortNameRe(form: string, l: string): RegExp | null {
+  const w = l === "ru" ? form.replaceAll("ё", "е") : form;
+  if (/\s/.test(w) || w.length < 3 || w.length > 4) return null;
+  if (!/[aeiouyáéíóúаеиоуыэюяіїє]$/i.test(w)) return null;
+  if (w.charAt(0) === w.charAt(0).toLocaleLowerCase(l)) return null;
+  return new RegExp(`(?<!\\p{L})${escape(w.slice(0, -1))}\\p{Ll}{1,2}(?!\\p{L})`, "u");
 }
 
 /** Lower case, with Russian "ё" as "е": the site writes Пётр, people-ru.json Петр. */
@@ -125,6 +142,16 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const englishOf = (id: string) => (id.split("@")[0] ?? id).replace(/\s+\d+$/, "");
 
 /**
+ * English names a tour uses for someone other than the person of that name in its books:
+ * not looked for as the person's form.
+ */
+const NOT_THE_PERSON: Readonly<Record<string, readonly string[]>> = {
+  // Thebes, "the city of Amon": the god Amun (No-Amon, Nah 3:8), not King Amon of 2 Kgs 21,
+  // whom the tour's 2 Kings passage (19:36-37) does not reach. Czech writes the god Amon.
+  empires: ["Amon"],
+};
+
+/**
  * The names a tour's language leaves out: each a person or stop place the English names,
  * whose form in the language is not found in that language's texts.
  */
@@ -167,7 +194,8 @@ export function tourNameErrors(
     const name = englishOf(id);
     const book = id.split("@")[1]?.split(".")[0] ?? "";
     if (own.has(id) || [...own].some((o) => englishOf(o) === name)) continue;
-    if (books.has(book) && !isPlace(name)) want(name, form);
+    if (books.has(book) && !isPlace(name) && !NOT_THE_PERSON[t.id]?.includes(name))
+      want(name, form);
   }
   for (const s of t.stops) {
     const form = forms.places[s.place];
@@ -179,12 +207,14 @@ export function tourNameErrors(
     if (ambiguous.has(name)) continue;
     const named = nameRe(name);
     const stems = stemsOf(form, l);
+    const short = shortNameRe(form, l);
     // Each piece whose English names the person or place names them in the language's form.
     for (const u of enUnits) {
       const text = units.get(u.where);
       if (!named.test(u.text) || text === undefined) continue;
       const lower = fold(text, l);
-      if (!stems.some((w) => lower.includes(w)))
+      const cased = l === "ru" ? text.replaceAll("ё", "е") : text;
+      if (!stems.some((w) => lower.includes(w)) && !short?.test(cased))
         errors.push(`tours/${t.id}.yaml: ${l} ${u.where} names ${name}, not as ${form}`);
     }
   }

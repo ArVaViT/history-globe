@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TourFile } from "../packages/model/src/content.ts";
-import { fold, stemsOf, tipnrBook, tourNameErrors, unquoted } from "./tour-names.ts";
+import { fold, shortNameRe, stemsOf, tipnrBook, tourNameErrors, unquoted } from "./tour-names.ts";
 
 const tour = (cs: { title: string; note: string }) =>
   ({
@@ -94,5 +94,43 @@ describe("names in a tour's texts", () => {
       ],
     } as unknown as TourFile;
     expect(tourNameErrors(t, "ru", { people, places: { ur: "Ур" } }, placesEn)).toEqual([]);
+  });
+
+  it("finds a short name declined, as a whole word with its capital", () => {
+    const ila = shortNameRe("Ила", "ru");
+    expect(ila?.test("Осия, сын Илы, восстал")).toBe(true);
+    expect(shortNameRe("Ила", "sr")?.test("Осија, син Илин")).toBe(true);
+    // «или» is not Ила, nor is a longer word that begins like it.
+    expect(ila?.test("или так")).toBe(false);
+    expect(ila?.test("Илиодор")).toBe(false);
+    // A name ending in a consonant, or longer than four letters, keeps the stem rule.
+    expect(shortNameRe("Ахав", "ru")).toBeNull();
+    expect(shortNameRe("Силоам", "ru")).toBeNull();
+  });
+
+  it("finds a name in several words by another long word that declines", () => {
+    expect(stemsOf("Водяні ворота", "uk").some((s) => "аж до водяних воріт".includes(s))).toBe(
+      true,
+    );
+    expect(stemsOf("Гора Кармель", "uk")).not.toContain("гор");
+  });
+
+  it("does not take the god Amon of Thebes for King Amon in the empires tour", () => {
+    const t = {
+      id: "empires",
+      title: { en: "Empires", cs: "Říše" },
+      stops: [
+        {
+          place: "thebes",
+          ref: "Nah.3.8",
+          note: { en: "Thebes, the city of Amon.", cs: "Théby, město Amonovo." },
+        },
+      ],
+    } as unknown as TourFile;
+    const people = { people: { "Amon@Nam.3.8": "Amón" }, places: {} };
+    expect(tourNameErrors(t, "cs", people, { thebes: "Thebes" })).toEqual([]);
+    expect(tourNameErrors({ ...t, id: "other" }, "cs", people, { thebes: "Thebes" })).toEqual([
+      "tours/other.yaml: cs stop 1 note names Amon, not as Amón",
+    ]);
   });
 });

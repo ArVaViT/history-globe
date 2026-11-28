@@ -70,6 +70,21 @@ describe("tour page", () => {
     expect(legs[1]?.road).toBeNull();
   });
 
+  it("measures a way on foot through its points round the water", () => {
+    const walked = {
+      ...tour,
+      stops: tour.stops.map((s, i) =>
+        i === 2 ? { ...s, via: [[33.5, 35.5]] as [number, number][] } : s,
+      ),
+    };
+    const straight = legsOf(tour, pointOf, {})[2]?.km ?? 0;
+    const legs = legsOf(walked, pointOf, {});
+    expect(legs[2]?.via).toBe(true);
+    expect(legs[2]?.km).toBeGreaterThan(straight);
+    // Said along the course, as a voyage through its points is.
+    expect(nb(legLine(ui, "en", { km: 120, via: true }, true))).toMatch(/along the course/);
+  });
+
   it("says each leg's time", () => {
     expect(legTimeWords(ui, "en", legTime({ km: 90 }))).toBe(", ≥ 3 days on foot");
     expect(legTimeWords(ui, "en", legTime({ km: 90, road: 120 }))).toBe(", ≈ 4 days on foot");
@@ -249,13 +264,16 @@ describe("tour page", () => {
     expect(TourFile.safeParse(raw(0)).success).toBe(true);
     // Before Perga, whose days the text does not give: refused.
     expect(TourFile.safeParse(raw(2)).success).toBe(false);
-    // Waypoints only at sea.
+    // Waypoints at sea and on foot (round the water), but not on a leg whose way is not told.
     const walkedVia = raw(-1);
-    expect(
+    const withVia = (by?: string) =>
       TourFile.safeParse({
         ...walkedVia,
-        stops: walkedVia.stops.map((s, i) => (i === 2 ? { ...s, via: [[33, 35]] } : s)),
-      }).success,
-    ).toBe(false);
+        stops: walkedVia.stops.map((s, i) =>
+          i === 2 ? { ...s, ...(by ? { by } : {}), via: [[33, 35]] } : s,
+        ),
+      }).success;
+    expect(withVia()).toBe(true);
+    expect(withVia("untold")).toBe(false);
   });
 });

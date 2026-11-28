@@ -42,7 +42,7 @@ export interface RouteStop {
   readonly by?: "sea" | "untold" | undefined;
   /** The way along the roads from the stop before, where there is one. */
   readonly road?: readonly LonLat[] | undefined;
-  /** The points at sea a voyage keeps to on its way here (a tour stop's `via`). */
+  /** The points the leg keeps to on its way here, at sea or round the water (a stop's `via`). */
   readonly via?: readonly LonLat[] | undefined;
   /** The year at this stop where it is not the map's (a tour stop's own `year`). */
   readonly year?: number | undefined;
@@ -170,9 +170,9 @@ export function routeMap(o: {
   readonly layers?: MapLayers | undefined;
 }): RouteMap | null {
   if (o.stops.length === 0) return null;
-  // The frame holds the points at sea too, so a voyage round a cape is not cut off.
+  // The frame holds a leg's `via` points too, so a way round a cape or a lake is not cut off.
   const at = frameOf(
-    o.stops.flatMap((s) => [s.at, ...(o.walked && s.by === "sea" ? (s.via ?? []) : [])]),
+    o.stops.flatMap((s) => [s.at, ...(o.walked && s.by !== "untold" ? (s.via ?? []) : [])]),
   );
   const M = 4;
   const shapes = (polygons: readonly (readonly Ring[])[]) => {
@@ -226,7 +226,7 @@ export function routeMap(o: {
           ? s.road.map((p) => at(p))
           : [
               pts[i - 1] as Pt,
-              ...(s.by === "sea" ? (s.via ?? []).map((p) => at(p)) : []),
+              ...(s.by !== "untold" ? (s.via ?? []).map((p) => at(p)) : []),
               pts[i] as Pt,
             ];
       const d = `M${way.map((p) => `${num(p[0])} ${num(p[1])}`).join("L")}`;

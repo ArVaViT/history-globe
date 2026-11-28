@@ -411,20 +411,25 @@ const LEG_SAMPLES = 48;
 const legs = new Map<string, Promise<{ values: Heights; road: boolean }>>();
 /**
  * The relief of a leg, read once: along the Roman road when the leg is walked by one
- * (road-paths.json, scripts/build-road-legs.ts), else along the straight line.
+ * (road-paths.json, scripts/build-road-legs.ts), else along the straight line, or through
+ * the points a way on foot keeps to round the water (`via`).
  */
 function legProfile(
   a: { placeId: string; at: LonLat },
   b: { placeId: string; at: LonLat },
   byRoad: boolean,
   along: ProfileAlong,
+  via: readonly LonLat[] = [],
 ) {
-  const key = `${a.placeId}>${b.placeId}${byRoad ? "" : "~"}`;
+  const key = `${a.placeId}>${b.placeId}${byRoad ? "" : "~"}${via.length > 0 ? "via" : ""}`;
   let got = legs.get(key);
   if (!got) {
     const roadPaths = cachedJson<Readonly<Record<string, LonLat[]>>>("road-paths.json");
     const read = (way: LonLat[] | null) =>
-      along(way ?? [a.at, b.at], LEG_SAMPLES).then((values) => ({ values, road: way !== null }));
+      along(way ?? [a.at, ...via, b.at], LEG_SAMPLES).then((values) => ({
+        values,
+        road: way !== null,
+      }));
     got = byRoad
       ? roadPaths.then(
           (paths) => {
@@ -456,7 +461,13 @@ function useLegProfile(tour: Tour, step: number, along: ProfileAlong | undefined
       const a = tour.stops[i - 1];
       const b = tour.stops[i];
       return a && b
-        ? legProfile(a, b, tour.walked !== false && !b.sea && romanLeg(tour, i), along)
+        ? legProfile(
+            a,
+            b,
+            tour.walked !== false && !b.sea && romanLeg(tour, i),
+            along,
+            b.sea ? [] : b.via,
+          )
         : null;
     };
     const key = legKey(tour, step);

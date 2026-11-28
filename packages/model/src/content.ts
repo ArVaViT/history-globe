@@ -581,10 +581,12 @@ export const TourFile = z.strictObject({
           })
           .optional(),
         /**
-         * The points at sea, [lon, lat] in order, that a voyage keeps to where a straight line
-         * would cross the land (Acts 27:4, under the lee of Cyprus; round a cape): the map
-         * draws the leg through them and its km is measured along them (distance.ts wayKm).
-         * Only on a leg `by: sea`; build-content.ts checks that the way stays on the water.
+         * The points, [lon, lat] in order, a leg keeps to where a straight line would cross
+         * what it cannot: a voyage round the land (Acts 27:4, under the lee of Cyprus; round a
+         * cape), a way on foot round the water (Bethlehem to Moab round the Dead Sea). The
+         * page's map draws the leg through them and its km is measured along them (distance.ts
+         * wayKm). Not on a leg `by: untold`; build-content.ts checks that a voyage stays on
+         * the water and a way on foot on the land (sea-legs.ts).
          */
         via: z
           .array(z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]))
@@ -602,8 +604,8 @@ export const TourFile = z.strictObject({
     .refine((stops) => stops.every((s) => (s.ref === undefined) !== (s.source === undefined)), {
       message: "every stop has a verse (ref) or a source, not both",
     })
-    .refine((stops) => stops.every((s) => !s.via || s.by === "sea"), {
-      message: 'only a leg "by: sea" has waypoints (via)',
+    .refine((stops) => stops.every((s) => !s.via || s.by !== "untold"), {
+      message: 'a leg "by: untold" has no waypoints (via): its way is not told',
     })
     .refine(
       (stops) =>

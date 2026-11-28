@@ -74,7 +74,7 @@ export function loadMapLayers(data: string): MapLayers | undefined {
 
 /**
  * The legs of a tour, one per stop (the first from nowhere): as travel.ts reads them. A
- * voyage is measured through the points it keeps to (`via`), as the map draws it.
+ * leg is measured through the points it keeps to (`via`), as the map draws it.
  */
 export function legsOf(
   t: Tour,
@@ -84,7 +84,7 @@ export function legsOf(
   return t.stops.map((s, i) => {
     const a = i > 0 ? pointOf(t.stops[i - 1]?.place ?? "") : undefined;
     const b = pointOf(s.place);
-    const via = s.by === "sea" ? s.via : undefined;
+    const via = s.by === "untold" ? undefined : s.via;
     return {
       km: a && b ? wayKm(a, b, via) : 0,
       via: via !== undefined,

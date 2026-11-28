@@ -1311,7 +1311,7 @@ function tourSpan(t: Tour, l: Lang): string {
 }
 
 /**
- * How far a tour goes, stop to stop in straight lines (a voyage through its `via`, as the
+ * How far a tour goes, stop to stop in straight lines (a leg through its `via`, as the
  * tour's page measures it); nothing for a tour not travelled.
  */
 function tourKm(t: Tour): number | null {
@@ -1321,7 +1321,7 @@ function tourKm(t: Tour): number | null {
     const s = t.stops[i];
     const a = pointOf(t.stops[i - 1]?.place ?? "");
     const b = pointOf(s?.place ?? "");
-    if (a && b) km += wayKm(a, b, s?.by === "sea" ? s.via : []);
+    if (a && b) km += wayKm(a, b, s?.by === "untold" ? [] : (s?.via ?? []));
   }
   return km >= 2 ? km : null;
 }
