@@ -46,9 +46,9 @@ export interface TourStop {
   /** The leg to this stop was sailed. */
   readonly sea?: boolean;
   /**
-   * The points at sea the voyage keeps to (Acts 27:4, under the lee of Cyprus): the card and
-   * the sheet measure the leg along them. The map's route stays a line from stop to stop, as
-   * it is on land, where it does not follow the roads either.
+   * The points the leg keeps to: a voyage's at sea (Acts 27:4, under the lee of Cyprus), a
+   * walk's round the water (the Dead Sea). The card and the sheet measure the leg along them.
+   * The map's route stays a line from stop to stop, where it does not follow the roads either.
    */
   readonly via?: readonly LonLat[];
   /** The text does not trace the leg to this stop (regions crossed): no time on foot. */

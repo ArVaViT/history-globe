@@ -1425,17 +1425,13 @@ if (existsSync("content/ancient-sites.json")) {
   for (const id of IN_WATER.keys())
     if (!points.some(([p, , at]) => p === id && water.depthKm(at) > IN_WATER_KM))
       errors.push(`IN_WATER: ${id} is no longer in the water; take it out`);
-  // A tour's voyages keep to the water, through their `via` points (sea-legs.ts).
-  errors.push(
-    ...seaLegErrors(
-      tours,
-      (id) => {
-        const at = pointOf.get(id) ?? ancientPoints.get(id);
-        return at ? [at[0] ?? 0, at[1] ?? 0] : undefined;
-      },
-      water,
-    ),
-  );
+  // A tour's voyages keep to the water, through their `via` points (sea-legs.ts). Its ways
+  // on foot keep to the land: build-road-legs.ts checks them, knowing which go by road.
+  const legPoint = (id: string): [number, number] | undefined => {
+    const at = pointOf.get(id) ?? ancientPoints.get(id);
+    return at ? [at[0] ?? 0, at[1] ?? 0] : undefined;
+  };
+  errors.push(...seaLegErrors(tours, legPoint, water));
 }
 
 // When the chapters happen: the map's year for a chapter or a person.

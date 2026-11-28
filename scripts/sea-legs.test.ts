@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Water } from "./content-checks.ts";
-import { landRuns, seaLegCrossing, seaLegErrors } from "./sea-legs.ts";
+import {
+  footLegCrossing,
+  footLegErrors,
+  landRuns,
+  seaLegCrossing,
+  seaLegErrors,
+  waterRuns,
+} from "./sea-legs.ts";
 
 // A sea 2° a side with a square island in its middle, 0.4° (about 40 km) across. The island
 // is a hole joined to the outer ring by a zero-width cut, as water.geojson draws one.
@@ -69,5 +76,74 @@ describe("sea legs", () => {
     expect(seaLegErrors(tours, (id) => points[id], water)).toEqual([
       expect.stringMatching(/^tours\/t\.yaml: stop 2 \(b\) by sea crosses/),
     ]);
+  });
+});
+
+describe("legs on foot", () => {
+  // The island is the land: a walk on it keeps off the sea round it. A lake 0.1° (about 9 km)
+  // across lies in its middle, and a pond 0.02° (about 2 km) beside it.
+  const lake: [number, number][] = [
+    [30.95, 34.95],
+    [31.05, 34.95],
+    [31.05, 35.05],
+    [30.95, 35.05],
+    [30.95, 34.95],
+  ];
+  const pond: [number, number][] = [
+    [30.88, 35.12],
+    [30.9, 35.12],
+    [30.9, 35.14],
+    [30.88, 35.14],
+    [30.88, 35.12],
+  ];
+  const land = new Water([joined, lake, pond], [sea, island, lake, pond]);
+
+  it("finds the water a straight way on foot crosses", () => {
+    const runs = waterRuns(land, [
+      [30.85, 35],
+      [31.15, 35],
+    ]);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]?.km).toBeGreaterThan(8);
+    expect(runs[0]?.km).toBeLessThan(10);
+  });
+
+  it("fails a walk across the lake and passes it round the lake", () => {
+    expect(footLegCrossing(land, [30.85, 35], [31.15, 35])).toMatch(
+      /^crosses [89]\.\d km of water/,
+    );
+    expect(footLegCrossing(land, [30.85, 35], [31.15, 35], [[31, 35.1]])).toBeNull();
+  });
+
+  it("lets a pond or a river pass, and a shore town's point in the water", () => {
+    // The pond is under WATER_KM across.
+    expect(footLegCrossing(land, [30.86, 35.13], [30.92, 35.13])).toBeNull();
+    // A town whose point stands just off the island's shore, in the sea.
+    expect(footLegCrossing(land, [30.79, 35.15], [30.9, 35.18])).toBeNull();
+  });
+
+  it("names the tour and the stop, and leaves voyages, untold legs and tours not walked", () => {
+    const points: Record<string, [number, number]> = { a: [30.85, 35], b: [31.15, 35] };
+    const stops = [
+      { place: "a" },
+      { place: "b" },
+      { place: "a", by: "untold" },
+      { place: "b", by: "sea" },
+    ];
+    expect(footLegErrors([{ id: "t", stops }], (id) => points[id], land)).toEqual([
+      expect.stringMatching(/^tours\/t\.yaml: stop 2 \(b\) on foot crosses/),
+    ]);
+    expect(footLegErrors([{ id: "t", walked: false, stops }], (id) => points[id], land)).toEqual(
+      [],
+    );
+    // A leg walked along a road is drawn by the road, not by the line.
+    expect(
+      footLegErrors(
+        [{ id: "t", stops }],
+        (id) => points[id],
+        land,
+        (t, i) => t === "t" && i === 1,
+      ),
+    ).toEqual([]);
   });
 });

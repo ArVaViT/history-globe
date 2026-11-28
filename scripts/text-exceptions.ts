@@ -629,7 +629,6 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
     "questions/who-were-the-chaldeans": "it vi",
     "questions/who-were-the-hittites": "sv",
     "questions/who-were-the-philistines": "es",
-    "tours/assyrian-march": "fr",
     "tours/census": "pl",
     "tours/empires": "nl nb",
     "tours/john-jerusalem": "fr",

@@ -13,6 +13,10 @@
  * - A short run in the middle, under SLIVER_KM: today's coast is not the ancient one, and a
  *   simplified shore cuts the tip of a cape or an islet a ship rounded close.
  *
+ * And the other way round: a leg on foot, drawn through its `via` points, must not cross the
+ * water for more than WATER_KM in its middle (Bethlehem to Moab straight over the Dead Sea);
+ * scripts/build-road-legs.ts runs that check, as it knows which legs go by the roads.
+ *
  * Pure: the water is passed in (content-checks.ts Water), so the rule is tested on its own.
  */
 import { distanceKm, wayKm } from "../packages/model/src/distance.ts";
@@ -42,6 +46,16 @@ export interface LandRun {
 
 /** The runs of land along a way (the stops and the points between), sampled every STEP_KM. */
 export function landRuns(water: WaterLike, way: readonly LonLat[]): LandRun[] {
+  return runsOf(water, way, false);
+}
+
+/** The runs of water along a way on foot: the sea, a lake, a gulf crossed. */
+export function waterRuns(water: WaterLike, way: readonly LonLat[]): LandRun[] {
+  return runsOf(water, way, true);
+}
+
+/** The runs along a way where the water is (`wet`) or is not, sampled every STEP_KM. */
+function runsOf(water: WaterLike, way: readonly LonLat[], wet: boolean): LandRun[] {
   const runs: LandRun[] = [];
   let along = 0;
   let run: { fromKm: number; at: LonLat; km: number } | null = null;
@@ -59,7 +73,7 @@ export function landRuns(water: WaterLike, way: readonly LonLat[]): LandRun[] {
       const f = m / n;
       const p: LonLat = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
       const at = along + seg * f;
-      if (water.contains(p)) close();
+      if (water.contains(p) !== wet) close();
       else if (run) run.km = at - run.fromKm;
       else run = { fromKm: at, at: p, km: 0 };
     }
@@ -89,6 +103,75 @@ export function seaLegCrossing(
     return `crosses ${r.km.toFixed(1)} km of land from km ${r.fromKm.toFixed(0)} (at ${r.at[0].toFixed(2)}, ${r.at[1].toFixed(2)})`;
   }
   return null;
+}
+
+/**
+ * A run of water in the middle of a way on foot longer than this is a sea, a gulf or a
+ * lake walked across (Bethlehem to Moab over the Dead Sea); a river or a lake's tip a
+ * simplified shore leaves on the line is shorter.
+ */
+export const WATER_KM = 3;
+
+/** Why a way on foot crosses the water, or null when it keeps to the land. */
+export function footLegCrossing(
+  water: WaterLike,
+  from: LonLat,
+  to: LonLat,
+  via: readonly LonLat[] = [],
+): string | null {
+  const way = [from, ...via, to];
+  const total = wayKm(from, to, via);
+  // A town on the shore may have its point a little in the water the map draws: let the
+  // ends start or finish in it, as a voyage's ends may on the land (ENDS_KM).
+  const shore = (p: LonLat) => 2 * (water.contains(p) ? water.shoreKm(p, 60) : 0) + ENDS_KM;
+  const tol = STEP_KM + 1e-9;
+  for (const r of waterRuns(water, way)) {
+    const atStart = r.fromKm <= tol;
+    const atEnd = r.fromKm + r.km >= total - tol;
+    if (atStart && atEnd) return `runs over the water the whole way (${total.toFixed(0)} km)`;
+    if (atStart ? r.km <= shore(from) : atEnd ? r.km <= shore(to) : r.km <= WATER_KM) continue;
+    return `crosses ${r.km.toFixed(1)} km of water from km ${r.fromKm.toFixed(0)} (at ${r.at[0].toFixed(2)}, ${r.at[1].toFixed(2)})`;
+  }
+  return null;
+}
+
+/**
+ * The tours' ways on foot that cross the water: "tours/<id>.yaml: stop N (place) …". Only
+ * the legs walked: not a voyage, not a leg the text does not trace, not a tour whose stops
+ * are not a way travelled, and not a leg walked along the Roman roads (`byRoad`): the page
+ * draws that one by the road, which keeps to the land.
+ */
+export function footLegErrors(
+  tours: readonly {
+    readonly id: string;
+    readonly walked?: boolean | undefined;
+    readonly stops: readonly {
+      readonly place: string;
+      readonly by?: string | undefined;
+      readonly via?: readonly LonLat[] | undefined;
+    }[];
+  }[],
+  pointOf: (id: string) => LonLat | undefined,
+  water: WaterLike,
+  byRoad: (tour: string, stop: number) => boolean = () => false,
+): string[] {
+  const errors: string[] = [];
+  for (const t of tours) {
+    if (t.walked === false) continue;
+    t.stops.forEach((s, i) => {
+      const prev = t.stops[i - 1];
+      if (s.by || !prev || byRoad(t.id, i)) return;
+      const a = pointOf(prev.place);
+      const b = pointOf(s.place);
+      if (!a || !b) return;
+      const why = footLegCrossing(water, a, b, s.via);
+      if (why)
+        errors.push(
+          `tours/${t.id}.yaml: stop ${String(i + 1)} (${s.place}) on foot ${why}: give it a "via" round the water`,
+        );
+    });
+  }
+  return errors;
 }
 
 /** The tours' voyages that cross the land: "tours/<id>.yaml: stop N (place) …". */
