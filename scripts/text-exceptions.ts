@@ -214,7 +214,6 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
   titleNotMapName: new Set([
     // The article is about the name its text discusses (Babel, Cush, the Kingdom of the South,
     // the Plain of Jordan); the map labels the record by another reading or by the region.
-    "es aphek",
     "ru aram",
     "sr asshur",
     "uk babel",
@@ -222,7 +221,6 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
     "bg babel",
     "sr bethany-beyond-jordan",
     "bg bethany-beyond-jordan",
-    "sr calneh-shinar",
     "sv city-of-destruction",
     "nb city-of-destruction",
     "da city-of-destruction",
@@ -231,7 +229,6 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
     "uk cush",
     "es cush",
     "it cush",
-    "vi cush",
     "tl ecbatana",
     "ru gerasa",
     "fr gerasa",
@@ -266,8 +263,6 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
     "bg jordan-valley",
     "fr lod",
     "en magdala",
-    "es magdala",
-    "pt magdala",
     "de magdala",
     "nl magdala",
     "pl magdala",
@@ -314,7 +309,6 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
     // Which form the language's own Bible gives is for its reviewer to settle (owner list).
     "bg eden",
     "uk ephrathah",
-    "bg hauran",
     "nl pergamum",
     "uk sheba",
     "de sheba",
@@ -652,8 +646,6 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
     "sr кармил", // carmel, mount-carmel
     "bg кармил", // carmel, mount-carmel
     "ru елам", // elam, helam
-    "uk елам", // elam, helam
-    "it elam", // elam, helam
     "sr елам", // elam, helam
     "bg елам", // elam, helam
     "ru ефрафа", // ephrath, ephrathah
@@ -670,7 +662,6 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
     "ru гевал", // gebal, mount-ebal
     "uk гевал", // gebal, mount-ebal
     "bg гевал", // gebal, mount-ebal
-    "uk хамат", // hamath, hammath
     "es hamat", // hamath, hammath
     "pt hamate", // hamath, hammath
     "cs chamat", // hamath, hammath
@@ -678,7 +669,6 @@ export const TEXT_EXCEPTIONS: TextExceptions = {
     "vi ha-mát", // hamath, hammath
     "ro hamat", // hamath, hammath
     "pl jotbata", // jotbah, jotbathah
-    "nb kisjon", // kishion, kishon
     "ru ливия", // libya, put
     "da morija", // moriah, mount-moriah
     "sr морија", // moriah, mount-moriah

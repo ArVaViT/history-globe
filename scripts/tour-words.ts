@@ -19,7 +19,11 @@ export interface TourWords {
   readonly how: string;
   /** Legs the text does not trace are left out of the totals. */
   readonly untold: string;
-  /** A voyage's km measured through the points at sea it keeps to (a stop's `via`). */
+  /**
+   * A leg's km measured through the points it keeps to (a stop's `via`): at sea, or on foot
+   * round the water. The words name no sea, as they serve both; the app's card and sheet say
+   * the same (apps/web/src/i18n, tours.distance_course, sheet.distance_course).
+   */
   readonly course: (km: string) => string;
   /** A leg passed within the next leg's told days (Cauda, Acts 27:16 and 27:27). */
   readonly withinNext: string;
@@ -384,7 +388,7 @@ export const TOUR_WORDS: Record<SiteLocale, TourWords> = {
     how: "Cách tính thời gian",
     untold: "không tính những chặng mà văn bản không cho biết đường đi",
     withinNext: "nằm trong số ngày của chặng sau",
-    course: (km) => `≈\u00a0${km}\u00a0km theo hải trình trên bản đồ`,
+    course: (km) => `≈\u00a0${km}\u00a0km theo đường vẽ trên bản đồ`,
     legend: {
       sep: "; ",
       foot: "nét liền: đi bộ",

@@ -143,7 +143,10 @@ describe("a chapter's frame and way", () => {
     expect(chapterRoute(tour, in27)).toEqual({
       at: [at(1, 0), at(2, 0), at(3, 0)],
       places: ["Acts.26.1", "Acts.27.3", "Acts.27.5"],
+      // The first stop's place in the tour: the map draws the tour's own legs.
+      from: 0,
     });
+    expect(chapterRoute(tour, (r) => r.startsWith("Acts.28."))?.from).toBe(2);
     // A survey of empires is not a way travelled; nor is a single point.
     expect(chapterRoute({ ...tour, walked: false }, in27)).toBeNull();
     expect(chapterRoute({ stops: [stop("Acts.27.3", 2)] }, in27)).toBeNull();
@@ -151,7 +154,11 @@ describe("a chapter's frame and way", () => {
   });
 
   it("drops only the year from a chapter", () => {
-    const way = { route: [at(1, 2), at(3, 4)], routePlaces: ["a", "b"] };
+    const way = {
+      route: [at(1, 2), at(3, 4)],
+      routePlaces: ["a", "b"],
+      routeOf: { tour: "paul-rome", from: 3 },
+    };
     const focus = { ref: "Acts.27", places: ["a"], year: 60, ...way };
     expect(withoutYear(focus)).toEqual({ ref: "Acts.27", places: ["a"], ...way });
   });

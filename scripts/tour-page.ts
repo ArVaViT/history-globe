@@ -10,6 +10,14 @@ import { join } from "node:path";
 import type { TourFile } from "../packages/model/src/content.ts";
 import { sourcesOf } from "../packages/model/src/citation.ts";
 import { roundKm, wayKm } from "../packages/model/src/distance.ts";
+import {
+  type LegKind,
+  legKind,
+  legVia,
+  legWay,
+  type RoadPaths,
+  roadPath,
+} from "../packages/model/src/route-legs.ts";
 import type { SiteLocale } from "../packages/model/src/locales.ts";
 import { formatRef } from "../packages/model/src/scripture.ts";
 import { type LegInput, type LegTime, legTime, tourTime } from "../packages/model/src/travel.ts";
@@ -84,7 +92,7 @@ export function legsOf(
   return t.stops.map((s, i) => {
     const a = i > 0 ? pointOf(t.stops[i - 1]?.place ?? "") : undefined;
     const b = pointOf(s.place);
-    const via = s.by === "untold" ? undefined : s.via;
+    const via = legVia(t.walked, s.by, s.via);
     return {
       km: a && b ? wayKm(a, b, via) : 0,
       via: via !== undefined,
@@ -218,7 +226,12 @@ export function mapFigure(o: {
   readonly l: Lang;
   readonly t: Tour;
   readonly pointOf: (id: string) => LonLat | undefined;
-  readonly roadPaths: Readonly<Record<string, readonly LonLat[] | undefined>>;
+  readonly roadPaths: RoadPaths;
+  /**
+   * The tour's legs (legsOf): a leg is drawn along the roads only where it is measured along
+   * them, so a way walked before the roads (Jacob's) is not drawn on them.
+   */
+  readonly legs: readonly TourLeg[];
   readonly layers: MapLayers | undefined;
   readonly label: string;
   readonly yearLabel: string;
@@ -229,14 +242,13 @@ export function mapFigure(o: {
     const at = o.pointOf(s.place);
     if (!at) return [];
     const prev = o.t.stops[i - 1]?.place;
-    const there = prev ? o.roadPaths[`${prev}>${s.place}`] : undefined;
-    const back = prev ? o.roadPaths[`${s.place}>${prev}`] : undefined;
+    const byRoad = prev !== undefined && (o.legs[i]?.road ?? null) !== null;
     return [
       {
         at,
         id: s.place,
         by: s.by,
-        road: there ?? (back ? [...back].reverse() : undefined),
+        road: byRoad ? roadPath(o.roadPaths, prev, s.place) : undefined,
         via: s.via,
         year: s.year,
       },
@@ -261,6 +273,91 @@ export function mapFigure(o: {
   // Its own colours and a <style> of its own: never put in the page, whose classes it would set.
   const picture = `<img class="tour-map" src="${esc(o.writeMap(map.svg))}" alt="${esc(o.label)}" width="800" height="500" decoding="async">`;
   return `<figure class="tour-figure">${picture}<figcaption class="note">${esc(caption)}</figcaption></figure>`;
+}
+
+/**
+ * Each leg of a tour as the map draws it, between the stops that have a point: its kind
+ * and its line (route-legs.ts), along the roads only where the leg is measured along them.
+ * None for a tour that is not a way travelled (its stops are a theme, not a way).
+ */
+export function tourWays(o: {
+  readonly t: Tour;
+  readonly pointOf: (id: string) => LonLat | undefined;
+  readonly roadPaths: RoadPaths;
+  readonly legs: readonly TourLeg[];
+}): { readonly kind: LegKind; readonly way: LonLat[] }[] {
+  if (o.t.walked === false) return [];
+  const known = o.t.stops.flatMap((s, i) => {
+    const at = o.pointOf(s.place);
+    return at ? [{ s, i, at }] : [];
+  });
+  return known.slice(1).map((b, j) => {
+    const a = known[j] as (typeof known)[number];
+    const kind = legKind(b.s.by);
+    // A leg's own points and road only from the stop just before it.
+    const next = b.i === a.i + 1;
+    const road =
+      next && (o.legs[b.i]?.road ?? null) !== null
+        ? roadPath(o.roadPaths, a.s.place, b.s.place)
+        : undefined;
+    return { kind, way: legWay(a.at, b.at, { kind, via: next ? b.s.via : undefined, road }) };
+  });
+}
+
+/**
+ * A tour's route as a small picture for the list of tours: its legs as the map draws them
+ * (on foot solid, at sea dashed, untold dotted, as its legend says; pages.css colours them
+ * for the reader's scheme) on an equirectangular plane (longitude scaled by the cosine of
+ * the mean latitude), fitted to the box, and its stops.
+ */
+export function routeThumb(o: {
+  readonly t: Tour;
+  readonly pointOf: (id: string) => LonLat | undefined;
+  readonly roadPaths: RoadPaths;
+  readonly legs: readonly TourLeg[];
+}): string {
+  const W = 120;
+  const H = 90;
+  const PAD = 12;
+  const stops = o.t.stops.flatMap((s) => {
+    const at = o.pointOf(s.place);
+    return at ? [at] : [];
+  });
+  if (stops.length === 0) return "";
+  const ways = tourWays(o);
+  const k = Math.cos((stops.reduce((sum, p) => sum + p[1], 0) / stops.length / 180) * Math.PI);
+  const flat = (p: LonLat) => [p[0] * k, -p[1]] as const;
+  // Framed on the lines too: a way round a cape is not cut off.
+  const all = [...stops, ...ways.flatMap((w) => w.way)].map(flat);
+  const xs = all.map((p) => p[0]);
+  const ys = all.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const scale = Math.min(
+    (W - 2 * PAD) / Math.max(x1 - x0, 1e-6),
+    (H - 2 * PAD) / Math.max(y1 - y0, 1e-6),
+  );
+  const ox = (W - (x1 - x0) * scale) / 2;
+  const oy = (H - (y1 - y0) * scale) / 2;
+  const at = (p: LonLat) => {
+    const [x, y] = flat(p);
+    return `${((x - x0) * scale + ox).toFixed(1)} ${((y - y0) * scale + oy).toFixed(1)}`;
+  };
+  const lines: Record<LegKind, string[]> = { foot: [], sea: [], untold: [] };
+  for (const { kind, way } of ways) lines[kind].push(`M${way.map(at).join("L")}`);
+  const seen = new Set<string>();
+  const dots = stops
+    .map(at)
+    .filter((p) => !seen.has(p) && seen.add(p))
+    .map((p, i) => {
+      const [cx, cy] = p.split(" ");
+      return `<circle${i === 0 ? ' class="first"' : ""} cx="${cx ?? ""}" cy="${cy ?? ""}" r="${i === 0 ? "3.4" : "2.3"}"/>`;
+    })
+    .join("");
+  const paths = (["foot", "sea", "untold"] as const)
+    .filter((kind) => lines[kind].length > 0)
+    .map((kind) => `<path class="${kind}" d="${lines[kind].join("")}"/>`)
+    .join("");
+  return `<svg class="route" viewBox="0 0 ${String(W)} ${String(H)}" aria-hidden="true">${paths}${dots}</svg>`;
 }
 
 /**

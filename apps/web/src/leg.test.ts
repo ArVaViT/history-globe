@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { isVoyage, profileShape, roadKm, romanLeg } from "./leg";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isVoyage, legRoads, profileShape, roadKm, romanLeg, stopDistance } from "./leg";
 
 describe("isVoyage", () => {
   it("takes a leg mostly at sea for a voyage", () => {
@@ -92,5 +92,114 @@ describe("roadKm", () => {
     expect(roadKm(legs, told, 1)).toBeNull();
     const early = { id: "t", year: -1000, stops: [stop("a"), stop("b")] };
     expect(roadKm(legs, early, 1)).toBeNull();
+    // A leg the text does not trace claims no road, even where the tour's own leg has one.
+    const untold = { id: "paul-1", year: 47, stops: [stop("x"), { ...stop("y"), untold: true }] };
+    expect(roadKm(legs, untold, 1)).toBeNull();
+  });
+});
+
+describe("stopDistance", () => {
+  const stop = (lon: number, more: { via?: [number, number][] } = {}) => ({
+    placeId: `p${String(lon)}`,
+    at: [lon, 31] as const,
+    note: {},
+    ...more,
+  });
+
+  it("says a leg is a straight line, or along the course it keeps to", () => {
+    const tour = {
+      id: "t",
+      year: -1000,
+      stops: [stop(35), stop(36), stop(37, { via: [[36.5, 32]] })],
+    };
+    expect(stopDistance(tour, 1)).toMatchObject({ key: "tours.distance_from", whole: false });
+    const course = stopDistance(tour, 2);
+    expect(course).toMatchObject({ key: "tours.distance_course", whole: false });
+    // Measured through the point, longer than the straight line (about 95 km).
+    expect(course?.km).toBeGreaterThan(140);
+  });
+
+  it("says the whole route is along a course too when a leg is", () => {
+    const straight = { id: "t", year: 0, stops: [stop(35), stop(36)] };
+    expect(stopDistance(straight, 0)).toMatchObject({ key: "tours.distance_total", whole: true });
+    const round = { id: "t", year: 0, stops: [stop(35), stop(36, { via: [[35.5, 32]] })] };
+    expect(stopDistance(round, 0)).toMatchObject({
+      key: "tours.distance_total_course",
+      whole: true,
+    });
+  });
+
+  it("measures a tour that is not a way travelled in straight lines, as its page does", () => {
+    const letters = {
+      id: "t",
+      year: 107,
+      walked: false,
+      stops: [stop(35), stop(36, { via: [[35.5, 33]] })],
+    };
+    const straight = stopDistance({ ...letters, stops: [stop(35), stop(36)] }, 1);
+    expect(stopDistance(letters, 1)).toEqual(straight);
+    expect(stopDistance(letters, 1)?.key).toBe("tours.distance_from");
+    expect(stopDistance(letters, 0)?.key).toBe("tours.distance_total");
+  });
+
+  it("says nothing of a walk within a city", () => {
+    const city = { id: "t", year: 0, stops: [stop(35.2), stop(35.201)] };
+    expect(stopDistance(city, 1)).toBeNull();
+    expect(stopDistance(city, 0)).toBeNull();
+    expect(stopDistance(city, 5)).toBeNull();
+  });
+});
+
+describe("legRoads", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const files: Record<string, unknown> = {
+    "road-legs.json": { "paul-1": [null, 120, null], "@pairs": {} },
+    // One way round only: the other is read by turning it.
+    "road-paths.json": {
+      "b>a": [
+        [36, 36],
+        [35.5, 35.5],
+        [35, 35],
+      ],
+    },
+  };
+  const stop = (placeId: string, more: { sea?: boolean } = {}) => ({
+    placeId,
+    at: [35, 31] as const,
+    note: {},
+    ...more,
+  });
+
+  it("gives the map each leg's way by road where the card gives its km", async () => {
+    const fetch = vi.fn((url: string) => {
+      const body = files[url.split("/").pop() ?? ""];
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
+    });
+    vi.stubGlobal("fetch", fetch);
+    const tour = {
+      id: "paul-1",
+      year: 47,
+      stops: [stop("a"), stop("b"), stop("c", { sea: true })],
+    };
+    expect(await legRoads(tour)).toEqual([
+      null,
+      [
+        [35, 35],
+        [35.5, 35.5],
+        [36, 36],
+      ],
+      null,
+    ]);
+    // A tour with no leg by road does not fetch the ways.
+    const calls = fetch.mock.calls.length;
+    expect(await legRoads({ id: "jacob", year: -1800, stops: [stop("a"), stop("b")] })).toEqual([
+      null,
+      null,
+    ]);
+    expect(fetch.mock.calls.slice(calls).map(([u]) => u.split("/").pop())).not.toContain(
+      "road-paths.json",
+    );
   });
 });

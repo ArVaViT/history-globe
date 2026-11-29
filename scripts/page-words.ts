@@ -163,7 +163,7 @@ const LANDING_UK = {
 const LISTS_UK: ListWords = {
   placesLead: (n, k, a) => `${n} ${uk(k, "місце", "місця", "місць")}, ${a} зі статтею`,
   toursLead: (n, k) =>
-    `${n} ${uk(k, "екскурсія", "екскурсії", "екскурсій")}. Відстань — по прямій між зупинками, а де шлях ішов римськими дорогами, то й по них.`,
+    `${n} ${uk(k, "екскурсія", "екскурсії", "екскурсій")}. Відстань — по прямій між зупинками або за курсом на мапі, де лінія обходить воду, а де шлях ішов римськими дорогами, то й по них.`,
   questionsLead: (n, k) =>
     `${n} ${uk(k, "питання", "питання", "питань")} з відповіддю на мапі, у порядку книг Біблії.`,
   all: "Усі",
@@ -341,7 +341,7 @@ const LANDING_ES = {
 const LISTS_ES: ListWords = {
   placesLead: (n, k, a) => `${n} ${es(k, "lugar", "lugares")}, ${a} con artículo`,
   toursLead: (n, k) =>
-    `${n} ${es(k, "ruta", "rutas")}. Las distancias son líneas rectas entre las paradas y, donde la ruta las siguió, por calzadas romanas.`,
+    `${n} ${es(k, "ruta", "rutas")}. Las distancias son líneas rectas entre las paradas o el rumbo del mapa donde la línea rodea el agua y, donde la ruta las siguió, por calzadas romanas.`,
   questionsLead: (n, k) =>
     `${n} ${es(k, "pregunta respondida", "preguntas respondidas")} en el mapa, en el orden de los libros de la Biblia.`,
   all: "Todos",
@@ -519,7 +519,7 @@ const LANDING_PT = {
 const LISTS_PT: ListWords = {
   placesLead: (n, k, a) => `${n} ${pt(k, "lugar", "lugares")}, ${a} com artigo`,
   toursLead: (n, k) =>
-    `${n} ${pt(k, "roteiro", "roteiros")}. As distâncias são linhas retas entre as paradas e, onde o roteiro as seguiu, por estradas romanas.`,
+    `${n} ${pt(k, "roteiro", "roteiros")}. As distâncias são linhas retas entre as paradas ou o rumo do mapa onde a linha contorna a água e, onde o roteiro as seguiu, por estradas romanas.`,
   questionsLead: (n, k) =>
     `${n} ${pt(k, "pergunta respondida", "perguntas respondidas")} no mapa, na ordem dos livros da Bíblia.`,
   all: "Todos",
@@ -697,7 +697,7 @@ const LANDING_DE = {
 const LISTS_DE: ListWords = {
   placesLead: (n, k, a) => `${n} ${de(k, "Ort", "Orte")}, davon ${a} mit Artikel`,
   toursLead: (n, k) =>
-    `${n} ${de(k, "Tour", "Touren")}. Die Entfernungen sind Luftlinien zwischen den Halten, dazu der Weg auf Römerstraßen, wo die Tour ihnen folgte.`,
+    `${n} ${de(k, "Tour", "Touren")}. Die Entfernungen sind Luftlinien zwischen den Halten oder der Kurs der Karte, wo die Linie um das Wasser herumführt, dazu der Weg auf Römerstraßen, wo die Tour ihnen folgte.`,
   questionsLead: (n, k) =>
     `${n} ${de(k, "beantwortete Frage", "beantwortete Fragen")} auf der Karte, in der Reihenfolge der Bücher der Bibel.`,
   all: "Alle",
@@ -875,7 +875,7 @@ const LANDING_FR = {
 const LISTS_FR: ListWords = {
   placesLead: (n, k, a) => `${n} ${fr(k, "lieu", "lieux")}, dont ${a} avec article`,
   toursLead: (n, k) =>
-    `${n} ${fr(k, "parcours", "parcours")}. Les distances sont des lignes droites entre les étapes, et par voies romaines là où le parcours les suivait.`,
+    `${n} ${fr(k, "parcours", "parcours")}. Les distances sont des lignes droites entre les étapes, ou la route tracée sur la carte là où la ligne contourne l’eau, et par voies romaines là où le parcours les suivait.`,
   questionsLead: (n, k) =>
     `${n} ${fr(k, "question avec réponse", "questions avec réponse")} sur la carte, dans l’ordre des livres de la Bible.`,
   all: "Tous",
@@ -1055,7 +1055,7 @@ const LANDING_IT = {
 const LISTS_IT: ListWords = {
   placesLead: (n, k, a) => `${n} ${it(k, "luogo", "luoghi", "di luoghi")}, ${a} con articolo`,
   toursLead: (n, k) =>
-    `${n} ${it(k, "itinerario", "itinerari", "di itinerari")}. Le distanze sono linee rette tra le tappe e, dove l’itinerario le seguiva, su strade romane.`,
+    `${n} ${it(k, "itinerario", "itinerari", "di itinerari")}. Le distanze sono linee rette tra le tappe o la rotta della mappa dove la linea aggira l’acqua e, dove l’itinerario le seguiva, su strade romane.`,
   questionsLead: (n, k) =>
     `${n} ${it(k, "domanda con risposta", "domande con risposta", "di domande con risposta")} sulla mappa, nell’ordine dei libri della Bibbia.`,
   all: "Tutti",
@@ -1233,7 +1233,7 @@ const LANDING_NL = {
 const LISTS_NL: ListWords = {
   placesLead: (n, k, a) => `${n} ${nl(k, "plaats", "plaatsen")}, ${a} met een artikel`,
   toursLead: (n, k) =>
-    `${n} ${nl(k, "route", "routes")}. Afstanden zijn hemelsbreed tussen de haltes, en over Romeinse wegen waar de route ze volgde.`,
+    `${n} ${nl(k, "route", "routes")}. Afstanden zijn hemelsbreed tussen de haltes, of langs de koers op de kaart waar de lijn om het water heen gaat, en over Romeinse wegen waar de route ze volgde.`,
   questionsLead: (n, k) =>
     `${n} ${nl(k, "beantwoorde vraag", "beantwoorde vragen")} op de kaart, in de volgorde van de Bijbelboeken.`,
   all: "Alle",
@@ -1414,7 +1414,7 @@ const LANDING_PL = {
 const LISTS_PL: ListWords = {
   placesLead: (n, k, a) => `${n} ${pl(k, "miejsce", "miejsca", "miejsc")}, w tym ${a} z artykułem`,
   toursLead: (n, k) =>
-    `${n} ${pl(k, "trasa", "trasy", "tras")}. Odległości to linie proste między przystankami, a tam, gdzie trasa biegła drogami rzymskimi, także nimi.`,
+    `${n} ${pl(k, "trasa", "trasy", "tras")}. Odległości to linie proste między przystankami lub kurs z mapy tam, gdzie linia omija wodę, a tam, gdzie trasa biegła drogami rzymskimi, także nimi.`,
   questionsLead: (n, k) =>
     `${n} ${pl(k, "pytanie", "pytania", "pytań")} z odpowiedzią na mapie, w kolejności ksiąg Biblii.`,
   all: "Wszystkie",
@@ -1592,7 +1592,7 @@ const LANDING_CS = {
 const LISTS_CS: ListWords = {
   placesLead: (n, k, a) => `${n} ${cs(k, "místo", "místa", "míst")}, z toho ${a} s článkem`,
   toursLead: (n, k) =>
-    `${n} ${cs(k, "trasa", "trasy", "tras")}. Vzdálenosti jsou vzdušnou čarou mezi zastávkami, a kde trasa vedla po římských silnicích, i po nich.`,
+    `${n} ${cs(k, "trasa", "trasy", "tras")}. Vzdálenosti jsou vzdušnou čarou mezi zastávkami, nebo po kurzu na mapě, kde čára obchází vodu, a kde trasa vedla po římských silnicích, i po nich.`,
   questionsLead: (n, k) =>
     `${n} ${cs(k, "zodpovězená otázka", "zodpovězené otázky", "zodpovězených otázek")} na mapě, v pořadí biblických knih.`,
   all: "Vše",
@@ -1770,7 +1770,7 @@ const LANDING_SV = {
 const LISTS_SV: ListWords = {
   placesLead: (n, k, a) => `${n} ${sv(k, "plats", "platser")}, varav ${a} med artikel`,
   toursLead: (n, k) =>
-    `${n} ${sv(k, "rundtur", "rundturer")}. Avstånden är fågelvägen mellan stoppen, och längs romerska vägar där rundturen följde dem.`,
+    `${n} ${sv(k, "rundtur", "rundturer")}. Avstånden är fågelvägen mellan stoppen, eller längs kursen på kartan där linjen går runt vattnet, och längs romerska vägar där rundturen följde dem.`,
   questionsLead: (n, k) =>
     `${n} ${sv(k, "besvarad fråga", "besvarade frågor")} på kartan, i Bibelns bokordning.`,
   all: "Alla",
@@ -1950,7 +1950,7 @@ const LANDING_DA = {
 const LISTS_DA: ListWords = {
   placesLead: (n, k, a) => `${n} ${da(k, "sted", "steder")}, heraf ${a} med artikel`,
   toursLead: (n, k) =>
-    `${n} ${da(k, "tur", "ture")}. Afstandene er målt i luftlinje mellem stoppene og ad romerske veje, hvor turen fulgte dem.`,
+    `${n} ${da(k, "tur", "ture")}. Afstandene er målt i luftlinje mellem stoppene, ad kursen på kortet hvor linjen går uden om vandet, og ad romerske veje, hvor turen fulgte dem.`,
   questionsLead: (n, k) =>
     `${n} ${da(k, "besvaret spørgsmål", "besvarede spørgsmål")} på kortet, i Bibelens bogrækkefølge.`,
   all: "Alle",
@@ -2130,7 +2130,7 @@ const LANDING_NB = {
 const LISTS_NB: ListWords = {
   placesLead: (n, k, a) => `${n} ${nb(k, "sted", "steder")}, ${a} av dem med artikkel`,
   toursLead: (n, k) =>
-    `${n} ${nb(k, "rute", "ruter")}. Avstandene er i luftlinje mellom stoppene, og langs romerske veier der ruten fulgte dem.`,
+    `${n} ${nb(k, "rute", "ruter")}. Avstandene er i luftlinje mellom stoppene, eller langs kursen på kartet der linjen går rundt vannet, og langs romerske veier der ruten fulgte dem.`,
   questionsLead: (n, k) =>
     `${n} ${nb(k, "besvart spørsmål", "besvarte spørsmål")} på kartet, i bibelbøkenes rekkefølge.`,
   all: "Alle",
@@ -2308,7 +2308,7 @@ const LANDING_SR = {
 const LISTS_SR: ListWords = {
   placesLead: (n, k, a) => `${n} ${sr(k, "место", "места", "места")}, од тога ${a} са чланком`,
   toursLead: (n, k) =>
-    `${n} ${sr(k, "тура", "туре", "тура")}. Растојања су ваздушном линијом између станица, а где је тура ишла римским путевима, и њима.`,
+    `${n} ${sr(k, "тура", "туре", "тура")}. Растојања су ваздушном линијом између станица или курсом на мапи где линија обилази воду, а где је тура ишла римским путевима, и њима.`,
   questionsLead: (n, k) =>
     `${n} ${sr(k, "одговорено питање", "одговорена питања", "одговорених питања")} на мапи, по редоследу библијских књига.`,
   all: "Све",
@@ -2491,7 +2491,7 @@ const LANDING_TL = {
 const LISTS_TL: ListWords = {
   placesLead: (n, k, a) => `${n} ${tl(k, "lugar", "lugar")}, ${a} ang may artikulo`,
   toursLead: (n, k) =>
-    `${n} ${tl(k, "paglalakbay", "paglalakbay")}. Ang mga layo ay tuwid na linya sa pagitan ng mga hintuan, at sa mga daang Romano kung saan doon dumaan ang paglalakbay.`,
+    `${n} ${tl(k, "paglalakbay", "paglalakbay")}. Ang mga layo ay tuwid na linya sa pagitan ng mga hintuan, o ayon sa rutang nasa mapa kung saan umiikot ang guhit sa tubig, at sa mga daang Romano kung saan doon dumaan ang paglalakbay.`,
   questionsLead: (n, k) =>
     `${n} ${tl(k, "tanong", "tanong")} na nasagot sa mapa, sa pagkakasunod ng mga aklat ng Biblia.`,
   all: "Lahat",
@@ -2669,7 +2669,7 @@ const LANDING_HU = {
 const LISTS_HU: ListWords = {
   placesLead: (n, k, a) => `${n} ${hu(k, "hely", "hely")}, ebből ${a} cikkel`,
   toursLead: (n, k) =>
-    `${n} ${hu(k, "túra", "túra")}. A távolságokat a megállók között légvonalban mérjük, és római utakon is, ahol a túra azokon haladt.`,
+    `${n} ${hu(k, "túra", "túra")}. A távolságokat a megállók között légvonalban mérjük, vagy a térképen jelölt útvonalon, ahol a vonal megkerüli a vizet, és római utakon is, ahol a túra azokon haladt.`,
   questionsLead: (n, k) =>
     `${n} ${hu(k, "megválaszolt kérdés", "megválaszolt kérdés")} a térképen, a Biblia könyveinek sorrendjében.`,
   all: "Mind",
@@ -2847,7 +2847,7 @@ const LANDING_FI = {
 const LISTS_FI: ListWords = {
   placesLead: (n, k, a) => `${n} ${fi(k, "paikka", "paikkaa")}, artikkeli ${a} paikasta`,
   toursLead: (n, k) =>
-    `${n} ${fi(k, "kierros", "kierrosta")}. Etäisyydet on mitattu linnuntietä pysäkkien välillä ja Rooman teitä pitkin, missä kierros kulki niitä.`,
+    `${n} ${fi(k, "kierros", "kierrosta")}. Etäisyydet on mitattu linnuntietä pysäkkien välillä tai kartan reittiä pitkin, missä viiva kiertää veden, ja Rooman teitä pitkin, missä kierros kulki niitä.`,
   questionsLead: (n, k) =>
     `${n} ${fi(k, "kysymys", "kysymystä")} vastauksineen kartalla, Raamatun kirjojen järjestyksessä.`,
   all: "Kaikki",
@@ -3024,7 +3024,7 @@ const LANDING_VI = {
 const LISTS_VI: ListWords = {
   placesLead: (n, _k, a) => `${n} địa điểm, trong đó ${a} có bài viết`,
   toursLead: (n) =>
-    `${n} hành trình. Khoảng cách tính theo đường chim bay giữa các chặng, và theo đường La Mã ở những chặng đi trên đó.`,
+    `${n} hành trình. Khoảng cách tính theo đường chim bay giữa các chặng, hoặc theo đường vẽ trên bản đồ ở nơi đường ấy vòng qua mặt nước, và theo đường La Mã ở những chặng đi trên đó.`,
   questionsLead: (n) =>
     `${n} câu hỏi có đáp án trên bản đồ, theo thứ tự các sách trong Kinh Thánh.`,
   all: "Tất cả",
@@ -3206,7 +3206,7 @@ const LISTS_RO: ListWords = {
   placesLead: (n, k, a) =>
     `${n} ${ro(k, "loc", "locuri", "de locuri")}, dintre care ${a} cu articol`,
   toursLead: (n, k) =>
-    `${n} ${ro(k, "traseu", "trasee", "de trasee")}. Distanțele sunt în linie dreaptă între opriri și pe drumuri romane, acolo unde traseul le-a urmat.`,
+    `${n} ${ro(k, "traseu", "trasee", "de trasee")}. Distanțele sunt în linie dreaptă între opriri sau pe ruta de pe hartă acolo unde linia ocolește apa, și pe drumuri romane, acolo unde traseul le-a urmat.`,
   questionsLead: (n, k) =>
     `${n} ${ro(k, "întrebare cu răspuns", "întrebări cu răspuns", "de întrebări cu răspuns")} pe hartă, în ordinea cărților Bibliei.`,
   all: "Toate",
@@ -3386,7 +3386,7 @@ const LANDING_BG = {
 const LISTS_BG: ListWords = {
   placesLead: (n, k, a) => `${n} ${bg(k, "място", "места")}, от тях ${a} със статия`,
   toursLead: (n, k) =>
-    `${n} ${bg(k, "маршрут", "маршрута")}. Разстоянията са по права линия между спирките, а където маршрутът е минавал по римски пътища, и по тях.`,
+    `${n} ${bg(k, "маршрут", "маршрута")}. Разстоянията са по права линия между спирките или по курса на картата, където линията заобикаля водата, а където маршрутът е минавал по римски пътища, и по тях.`,
   questionsLead: (n, k) =>
     `${n} ${bg(k, "отговорен въпрос", "отговорени въпроса")} на картата, по реда на книгите в Библията.`,
   all: "Всички",
@@ -3835,7 +3835,7 @@ export const LISTS: Record<SiteLocale, ListWords> & Partial<Record<Locale, ListW
   ru: {
     placesLead: (n, k, a) => `${n} ${ru(k, "место", "места", "мест")}, ${a} со статьёй`,
     toursLead: (n, k) =>
-      `${n} ${ru(k, "экскурсия", "экскурсии", "экскурсий")}. Расстояние — по прямой между остановками, а где путь шёл римскими дорогами, то и по ним.`,
+      `${n} ${ru(k, "экскурсия", "экскурсии", "экскурсий")}. Расстояние — по прямой между остановками или по курсу на карте, где линия обходит воду, а где путь шёл римскими дорогами, то и по ним.`,
     questionsLead: (n, k) =>
       `${n} ${ru(k, "вопрос", "вопроса", "вопросов")} с ответом на карте, в порядке книг Библии.`,
     all: "Все",
@@ -3867,7 +3867,7 @@ export const LISTS: Record<SiteLocale, ListWords> & Partial<Record<Locale, ListW
   en: {
     placesLead: (n, k, a) => `${n} ${en(k, "place")}, ${a} with an article`,
     toursLead: (n, k) =>
-      `${n} ${en(k, "tour")}. Distances are straight lines between the stops, and by Roman roads where the tour took them.`,
+      `${n} ${en(k, "tour")}. Distances are straight lines between the stops, or the course drawn on the map where a line goes round the water, and by Roman roads where the tour took them.`,
     questionsLead: (n, k) =>
       `${n} ${en(k, "question")} answered on the map, in the order of the Bible's books.`,
     all: "All",

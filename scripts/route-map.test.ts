@@ -58,6 +58,33 @@ describe("route map", () => {
     expect(map?.kinds).toEqual({ foot: false, sea: true, untold: true });
   });
 
+  it("walks along the road from stop to stop, and never sails one", () => {
+    // The road's ends are rounded in the data: the line is put back on the stops.
+    const road = [
+      [36.161, 36.199],
+      [36.05, 36.3],
+      [35.931, 36.121],
+    ] as const;
+    const map = routeMap({
+      stops: [
+        { at: antioch, id: "a" },
+        { at: seleucia, id: "b", road },
+        { at: antioch, id: "a", by: "sea", road: [...road].reverse() },
+      ],
+      year: 47,
+      walked: true,
+    });
+    const at = frameOf([antioch, seleucia, road[1]]);
+    const foot = /<path class="f" d="([^"]+)"/.exec(map?.svg ?? "")?.[1] ?? "";
+    const p = (q: readonly [number, number]) =>
+      at(q)
+        .map((v) => String(Math.round(v)))
+        .join(" ");
+    expect(foot).toBe(`M${p(antioch)}L${p(road[1])}L${p(seleucia)}`);
+    const sea = /<path class="e" d="([^"]+)"/.exec(map?.svg ?? "")?.[1] ?? "";
+    expect(sea.split("L")).toHaveLength(2);
+  });
+
   it("keeps two places at one spot apart, the second moved aside with a line to its dot", () => {
     // Cherith and Abel-meholah, a few hundred metres apart on a map of the whole way.
     const map = routeMap({

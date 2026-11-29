@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LOCALES } from "../packages/model/src/locales.ts";
+import { TOUR_WORDS } from "./tour-words.ts";
 import { TourFile } from "../packages/model/src/content.ts";
 import { legTime } from "../packages/model/src/travel.ts";
 import {
@@ -8,7 +12,9 @@ import {
   legsOf,
   legTimeWords,
   mapFigure,
+  routeThumb,
   tourLd,
+  tourWays,
   type UiWords,
 } from "./tour-page.ts";
 
@@ -68,6 +74,17 @@ describe("tour page", () => {
     // The road only on a leg walked.
     expect(legs[2]?.road).toBe(150);
     expect(legs[1]?.road).toBeNull();
+  });
+
+  it("measures a tour that is not a way travelled in straight lines: its map draws none", () => {
+    const letters = { ...tour, walked: false };
+    const legs = legsOf(letters, pointOf, {});
+    expect(legs[3]?.via).toBe(false);
+    expect(legs[3]?.km).toBeCloseTo(
+      legsOf({ ...tour, stops: tour.stops.map((s) => ({ ...s, via: undefined })) }, pointOf, {})[3]
+        ?.km ?? 0,
+    );
+    expect(nb(legLine(ui, "en", legs[3] as never, false))).toContain("in a straight line");
   });
 
   it("measures a way on foot through its points round the water", () => {
@@ -160,6 +177,7 @@ describe("tour page", () => {
         t: tour,
         pointOf,
         roadPaths: {},
+        legs: [],
         layers: undefined,
         label: "Map of the route: A voyage",
         yearLabel: "AD 47",
@@ -185,12 +203,88 @@ describe("tour page", () => {
         t: tour,
         pointOf: () => undefined,
         roadPaths: {},
+        legs: [],
         layers: undefined,
         label: "x",
         yearLabel: "",
         writeMap: () => "",
       }),
     ).toBe("");
+  });
+
+  it("draws a leg along the road only where the tour is measured along it", () => {
+    // Paphos to Perga is sailed; Salamis to Paphos walked, by road in one tour and not another.
+    const road = { "afa863b>a314765": [points.afa863b, [33.2, 35.0], points.a314765] } as Record<
+      string,
+      [number, number][]
+    >;
+    const drawn = (km: number | null) => {
+      let svg = "";
+      mapFigure({
+        l: "en",
+        t: tour,
+        pointOf,
+        roadPaths: road,
+        legs: legsOf(tour, pointOf, { voyage: [null, null, km, null] }),
+        layers: undefined,
+        label: "x",
+        yearLabel: "",
+        writeMap: (s) => {
+          svg = s;
+          return "";
+        },
+      });
+      return /<path class="f" d="([^"]+)"/.exec(svg)?.[1]?.split("L").length;
+    };
+    expect(drawn(150)).toBe(3);
+    // Before the roads (Jacob's day) the same two places are a straight line.
+    expect(drawn(null)).toBe(2);
+  });
+
+  it("draws the list's picture as the map: through the points, along the road, by kind", () => {
+    const roadPaths = {
+      "afa863b>a314765": [points.afa863b, [33.2, 35.0], points.a314765],
+    } as Record<string, [number, number][]>;
+    const legs = legsOf(tour, pointOf, { voyage: [null, null, 150, null] });
+    const ways = tourWays({ t: tour, pointOf, roadPaths, legs });
+    expect(ways.map((w) => [w.kind, w.way.length])).toEqual([
+      ["sea", 2],
+      ["foot", 3],
+      ["sea", 3],
+    ]);
+    const svg = routeThumb({ t: tour, pointOf, roadPaths, legs });
+    const d = (kind: string) => new RegExp(`<path class="${kind}" d="([^"]+)"`).exec(svg)?.[1];
+    // On foot along the road (three points); both voyages in one dashed path, one through
+    // its point at sea.
+    expect(d("foot")?.split("L")).toHaveLength(3);
+    expect(
+      d("sea")
+        ?.split("M")
+        .filter(Boolean)
+        .map((p) => p.split("L").length),
+    ).toEqual([2, 3]);
+    expect(svg).not.toContain('class="untold"');
+    // Inside the box, the point at sea too.
+    for (const n of svg.matchAll(/[ML ](\d+\.\d)/g)) {
+      expect(Number(n[1])).toBeGreaterThanOrEqual(0);
+      expect(Number(n[1])).toBeLessThanOrEqual(120);
+    }
+    // Not a way travelled: the stops alone.
+    const theme = routeThumb({ t: { ...tour, walked: false }, pointOf, roadPaths, legs });
+    expect(theme).not.toContain("<path");
+    expect(theme.match(/<circle/g)).toHaveLength(4);
+  });
+
+  it("draws a leg the text does not trace dotted, straight, and no road along it", () => {
+    const untold = {
+      ...tour,
+      stops: tour.stops.map((s, i) => (i === 2 ? { ...s, by: "untold" as const } : s)),
+    };
+    const roadPaths = {
+      "afa863b>a314765": [points.afa863b, [33.2, 35.0], points.a314765],
+    } as Record<string, [number, number][]>;
+    const svg = routeThumb({ t: untold, pointOf, roadPaths, legs: legsOf(untold, pointOf, {}) });
+    expect(/<path class="untold" d="([^"]+)"/.exec(svg)?.[1]?.split("L")).toHaveLength(2);
   });
 
   it("gives the stops as an ordered list of places, and the way from the home page", () => {
@@ -275,5 +369,21 @@ describe("tour page", () => {
       }).success;
     expect(withVia()).toBe(true);
     expect(withVia("untold")).toBe(false);
+  });
+});
+
+describe("the course in the app's words", () => {
+  it("is the tour page's, in every language: the card, its profile and the sheet", () => {
+    for (const l of LOCALES) {
+      const ui = JSON.parse(
+        readFileSync(join(import.meta.dirname, `../apps/web/src/i18n/${l}.json`), "utf8"),
+      ) as { tours: Record<string, string>; sheet: Record<string, string> };
+      const course = nb(TOUR_WORDS[l].course("12"));
+      expect(ui.sheet.distance_course?.replace("{{km}}", "12"), l).toBe(course);
+      // "≈ 12 km along the course on the map": the card's leg and total say it so too.
+      const words = course.replace(/^≈ 12 (km|км) /u, "");
+      expect(ui.tours.distance_course, l).toContain(words);
+      expect(ui.tours.distance_total_course, l).toContain(words);
+    }
   });
 });

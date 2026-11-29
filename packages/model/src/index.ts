@@ -32,6 +32,7 @@ export * from "./chapter-years.ts";
 export * from "./slugs.ts";
 export { rebuiltIn } from "./place-life-links.ts";
 export * from "./distance.ts";
+export * from "./route-legs.ts";
 export * from "./fold.ts";
 export * from "./text-places.ts";
 export { inCaseOf, russianCases, russianForms, russianHeads, withoutYo } from "./russian-forms.ts";

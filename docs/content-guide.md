@@ -54,14 +54,20 @@ in `data-checks.md`; this is what it cannot check.
 - `by: sea` on a stop whose leg was sailed (Acts 20:14, Assos to Mitylene): no time on foot
   and no way by road. `walked: false` on a tour whose stops are not a way travelled (the
   letters' readers). From 312 BC the build finds each walked leg's way along the Roman roads
-  (`scripts/build-road-legs.ts`); a tour before then is given the straight line only.
+  (`scripts/build-road-legs.ts`), and every view of the route draws the leg along it; a tour
+  before then is given the straight line only, on its map too.
 - `sailed:` and `took:` give a leg's days where the text gives them (Acts 20:6, "in five
   days"; 1 Kgs 19:8, forty days to Horeb), with the verse; the tour page shows them instead of
   its estimate (`packages/model/src/travel.ts`, methodology "Distances and travel time").
-- `via:` on a leg `by: sea` lists the points at sea, `[lon, lat]` in order, that the voyage
-  keeps to where a straight line would cross the land (Acts 27:4, under the lee of Cyprus;
-  round a cape, through a strait): the map draws the leg through them and its km is measured
-  along them. The content build fails a voyage that crosses the land the map draws
+- `via:` lists the points, `[lon, lat]` in order, that a leg keeps to: at sea, where a straight
+  line would cross the land (Acts 27:4, under the lee of Cyprus; round a cape, through a
+  strait), and on foot, where it would cross a sea or a lake (round the north end of the Dead
+  Sea). Every view of the route draws the leg through them (the tour page's map, the tours
+  list's pictures, the link previews, the globe; `packages/model/src/route-legs.ts`), and its km
+  is measured along them, "along the course on the map" in the page's and the card's words. An
+  intro that says the times are measured in straight lines must then say where the line goes
+  round the water (`scripts/tour-texts.ts`, `straightLineErrors`). The content build fails a
+  voyage that crosses the land the map draws, or a walk that crosses the water
   (`scripts/sea-legs.ts`); the landfall at a town inland (Perga, Antioch from Seleucia) is let
   pass.
 - `within_next: true` on a leg passed within the days the text gives for the next one (Acts
