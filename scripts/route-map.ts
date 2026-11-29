@@ -2,15 +2,17 @@
  * A route drawn as a small static map, an SVG with no words in it, so one file serves every
  * language (build-pages.ts writes it once per tour, data/tour-maps/<id>.svg, and the pages
  * link it as an image): the sea from water.geojson, the states of the year from
- * polities.geojson (Cliopatria, as the map draws them), the way through the stops (along the
- * Roman roads where road-paths.json has one; at sea dashed and blue, through the points a
- * voyage keeps to; dotted and grey where the text does not trace it) and the stops' numbers.
+ * polities.geojson (Cliopatria, as the map draws them), the way through the stops, each leg as
+ * every view of the route draws it (route-legs.ts: along the Roman road where the tour is
+ * measured along one, through the points it keeps to round the water or at sea; at sea dashed
+ * and blue, dotted and grey where the text does not trace it) and the stops' numbers.
  * Its colours are its own, for the reader's light or dark scheme (an image does not read the
  * page's stylesheet), in an inner <style> the pages' CSP allows (style-src 'unsafe-inline').
  *
  * Reusable for any set of points with an order: build-pages.ts draws each tour with it.
  * Pure: the layers are passed in, so a page without `pnpm data` draws the way alone.
  */
+import { legKind, legWay } from "../packages/model/src/route-legs.ts";
 import { pointInRing, type Ring } from "./geo.ts";
 
 export type LonLat = readonly [number, number];
@@ -40,7 +42,7 @@ export interface RouteStop {
   readonly id?: string | undefined;
   /** How the leg to this stop went: sailed, or not traced by the text. */
   readonly by?: "sea" | "untold" | undefined;
-  /** The way along the roads from the stop before, where there is one. */
+  /** The way along the roads from the stop before, where the leg is measured along it. */
   readonly road?: readonly LonLat[] | undefined;
   /** The points the leg keeps to on its way here, at sea or round the water (a stop's `via`). */
   readonly via?: readonly LonLat[] | undefined;
@@ -170,10 +172,20 @@ export function routeMap(o: {
   readonly layers?: MapLayers | undefined;
 }): RouteMap | null {
   if (o.stops.length === 0) return null;
-  // The frame holds a leg's `via` points too, so a way round a cape or a lake is not cut off.
-  const at = frameOf(
-    o.stops.flatMap((s) => [s.at, ...(o.walked && s.by !== "untold" ? (s.via ?? []) : [])]),
-  );
+  // Each leg's line, as every view of the route draws it (route-legs.ts); none for stops
+  // that are not a way travelled.
+  const ways = o.walked
+    ? o.stops.slice(1).map((s, i) => ({
+        kind: legKind(s.by),
+        way: legWay((o.stops[i] as RouteStop).at, s.at, {
+          kind: legKind(s.by),
+          via: s.via,
+          road: s.road,
+        }),
+      }))
+    : [];
+  // The frame holds the legs' lines too, so a way round a cape or a lake is not cut off.
+  const at = frameOf([...o.stops.map((s) => s.at), ...ways.flatMap((w) => w.way)]);
   const M = 4;
   const shapes = (polygons: readonly (readonly Ring[])[]) => {
     const rings: Pt[][] = [];
@@ -218,20 +230,10 @@ export function routeMap(o: {
 
   const pts = o.stops.map((s) => at(s.at));
   const legs = { land: [] as string[], sea: [] as string[], untold: [] as string[] };
-  if (o.walked)
-    for (let i = 1; i < o.stops.length; i++) {
-      const s = o.stops[i] as RouteStop;
-      const way =
-        s.road && !s.by
-          ? s.road.map((p) => at(p))
-          : [
-              pts[i - 1] as Pt,
-              ...(s.by !== "untold" ? (s.via ?? []).map((p) => at(p)) : []),
-              pts[i] as Pt,
-            ];
-      const d = `M${way.map((p) => `${num(p[0])} ${num(p[1])}`).join("L")}`;
-      (s.by === "sea" ? legs.sea : s.by === "untold" ? legs.untold : legs.land).push(d);
-    }
+  for (const { kind, way } of ways) {
+    const d = `M${way.map((p) => at(p).map(num).join(" ")).join("L")}`;
+    (kind === "sea" ? legs.sea : kind === "untold" ? legs.untold : legs.land).push(d);
+  }
   // A place stopped at twice (a way back) is one marker with both numbers. Two places at
   // the same spot on the drawing (Cherith and Abel-meholah) stay two: the second moves aside.
   const markers: { p: Pt; id: string | undefined; n: number[] }[] = [];

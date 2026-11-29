@@ -73,6 +73,7 @@ import {
   legsOf,
   loadMapLayers,
   mapFigure,
+  routeThumb,
   sourcesHtml,
   stopText,
   tourLd,
@@ -1139,6 +1140,7 @@ function tourPages(l: Lang): void {
       t,
       pointOf,
       roadPaths,
+      legs,
       layers: mapLayers,
       label: T[l].route_alt(title),
       yearLabel: when,
@@ -1242,51 +1244,6 @@ const listTools = (find: string, filter = "") =>
   `<div class="list-tools" data-tools hidden><label class="list-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="${esc(find)}" aria-label="${esc(find)}" autocomplete="off" spellcheck="false" /></label>${filter}</div>`;
 
 type Tour = (typeof content.tours)[number];
-
-/**
- * A tour's route as a small picture: its stops on an equirectangular plane (longitude
- * scaled by the cosine of the mean latitude), fitted to the box; the legs sailed or untold
- * dashed, and none drawn for a tour not travelled (its stops are a theme, not a way).
- */
-function routeSvg(t: Tour): string {
-  const W = 120;
-  const H = 90;
-  const PAD = 12;
-  const pts = t.stops.flatMap((s) => {
-    const c = pointOf(s.place);
-    return c ? [{ c, by: s.by }] : [];
-  });
-  if (pts.length === 0) return "";
-  const k = Math.cos((pts.reduce((sum, p) => sum + p.c[1], 0) / pts.length / 180) * Math.PI);
-  const xy = pts.map((p) => [p.c[0] * k, -p.c[1]] as const);
-  const xs = xy.map((p) => p[0]);
-  const ys = xy.map((p) => p[1]);
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const scale = Math.min(
-    (W - 2 * PAD) / Math.max(x1 - x0, 1e-6),
-    (H - 2 * PAD) / Math.max(y1 - y0, 1e-6),
-  );
-  const ox = (W - (x1 - x0) * scale) / 2;
-  const oy = (H - (y1 - y0) * scale) / 2;
-  const at = (i: number) => {
-    const [x, y] = xy[i] ?? [0, 0];
-    return `${((x - x0) * scale + ox).toFixed(1)} ${((y - y0) * scale + oy).toFixed(1)}`;
-  };
-  const land: string[] = [];
-  const sea: string[] = [];
-  if (t.walked !== false)
-    for (let i = 1; i < pts.length; i++) (pts[i]?.by ? sea : land).push(`M${at(i - 1)}L${at(i)}`);
-  const seen = new Set<string>();
-  const dots = pts
-    .map((_, i) => at(i))
-    .filter((p) => !seen.has(p) && seen.add(p))
-    .map((p, i) => {
-      const [cx, cy] = p.split(" ");
-      return `<circle${i === 0 ? ' class="first"' : ""} cx="${cx ?? ""}" cy="${cy ?? ""}" r="${i === 0 ? "3.4" : "2.3"}"/>`;
-    })
-    .join("");
-  return `<svg class="route" viewBox="0 0 ${String(W)} ${String(H)}" aria-hidden="true">${land.length ? `<path class="land" d="${land.join("")}"/>` : ""}${sea.length ? `<path class="sea" d="${sea.join("")}"/>` : ""}${dots}</svg>`;
-}
 
 /**
  * The chapters a tour reads from, by the order of the Bible: "Быт 11–25" in one book,
@@ -1401,7 +1358,7 @@ function indexPages(l: Lang): void {
       W.stops(t.stops.length),
       ...(km === null ? [] : [W.km(n.format(roundKm(km)))]),
     ];
-    return `<li><a class="tour-card" href="../tour/${t.id}/">${routeSvg(t)}<span class="tour-text"><span class="tour-when">${esc(year({ year: t.year, approximate: t.approximate === true }, l))}</span><span class="tour-title">${esc(t.title[l] ?? t.title.en)}</span><span class="tour-meta">${meta.map((x) => esc(keepNumbers(x))).join(" · ")}</span></span></a></li>`;
+    return `<li><a class="tour-card" href="../tour/${t.id}/">${routeThumb({ t, pointOf, roadPaths, legs: legsOf(t, pointOf, roadLegs) })}<span class="tour-text"><span class="tour-when">${esc(year({ year: t.year, approximate: t.approximate === true }, l))}</span><span class="tour-title">${esc(t.title[l] ?? t.title.en)}</span><span class="tour-meta">${meta.map((x) => esc(keepNumbers(x))).join(" · ")}</span></span></a></li>`;
   };
   write(
     `${l}/tours`,

@@ -2,6 +2,7 @@ import type { Locale } from "@hg/model";
 import { POINT_ZOOM, zoomForKind } from "./kinds.ts";
 import { type GreatTown, type Life, zoomBeside } from "./majors.ts";
 import type { LonLat, Renderer } from "./renderer.ts";
+import { type RouteLeg, stopLegs } from "./route-lines.ts";
 import {
   createStore,
   DEFAULT_STATE,
@@ -47,8 +48,8 @@ export interface TourStop {
   readonly sea?: boolean;
   /**
    * The points the leg keeps to: a voyage's at sea (Acts 27:4, under the lee of Cyprus), a
-   * walk's round the water (the Dead Sea). The card and the sheet measure the leg along them.
-   * The map's route stays a line from stop to stop, where it does not follow the roads either.
+   * walk's round the water (the Dead Sea). The map draws the leg through them, and the card
+   * and the sheet measure it along them, as the tour's page does.
    */
   readonly via?: readonly LonLat[];
   /** The text does not trace the leg to this stop (regions crossed): no time on foot. */
@@ -88,6 +89,19 @@ export interface Engine {
     /** Fly to frame them; false keeps the camera (a shared link brings its own). */
     frame?: boolean,
   ) => void;
+  /**
+   * The ways along the Roman roads of a tour's legs, by the stop each leads to (null where
+   * the leg does not go by a road): the route is then drawn along them, as on the tour's page.
+   * The app gives them once they have loaded (road-paths.json); until then legs are straight.
+   */
+  readonly setLegRoads: (tourId: string, roads: readonly (readonly LonLat[] | null)[]) => void;
+  /**
+   * The running tour's whole route as walked, no stop singled out (a printed sheet), or, with
+   * false, the route as the tour stands again.
+   */
+  readonly showWholeRoute: (whole: boolean) => void;
+  /** The running tour's stops and the lines of its legs: what frames it whole. */
+  readonly routePoints: () => LonLat[];
   /** Show a point up close, e.g. one candidate site of a disputed place. */
   readonly lookAt: (at: LonLat) => void;
   /** Mark a point on the map without moving it (a place named in an article, pointed at). */
@@ -138,6 +152,60 @@ export function createEngine(options: {
         : null,
   });
 
+  /** The ways along the roads, per tour, as the app gives them (setLegRoads). */
+  const roads = new Map<string, readonly (readonly LonLat[] | null)[]>();
+  /** The legs of `n` stops of a tour from `from`, as its page draws them. */
+  const legsOf = (tour: Tour, from = 0, n = tour.stops.length) =>
+    stopLegs(tour.stops.slice(from, from + n), {
+      walked: tour.walked,
+      roads: roads.get(tour.id)?.slice(from, from + n),
+    });
+  /** A chapter's way: its tour's legs where the focus says which stops it is. */
+  const focusLegs = (focus: Focus | null) => {
+    const route = focus?.route ?? [];
+    const of = focus?.routeOf;
+    const tour = of ? tours.get(of.tour) : undefined;
+    if (!of || !tour) return undefined;
+    const stops = tour.stops.slice(of.from, of.from + route.length);
+    // The focus is the tour's stops, in its order, or no legs are claimed for it.
+    const same =
+      stops.length === route.length &&
+      stops.every((st, i) => {
+        const p = route[i];
+        return p !== undefined && st.at[0] === p[0] && st.at[1] === p[1];
+      });
+    return same ? legsOf(tour, of.from, route.length) : undefined;
+  };
+  /** The running tour drawn whole, as walked (a printed sheet: showWholeRoute). */
+  let wholeRoute = false;
+  const drawRoute = (s: GlobeState): void => {
+    const tour = s.tour ? tours.get(s.tour.id) : undefined;
+    const whole = wholeRoute;
+    if (tour && s.tour) {
+      const at = tour.stops.map((st) => st.at);
+      // The whole route: the stops ahead are drawn faint, so the way is seen from the start.
+      renderer.setRoute(at, whole ? at.length : s.tour.step, {
+        placeIds: tour.stops.map((st) => st.placeId),
+        legs: legsOf(tour),
+      });
+    } else {
+      // A chapter's way, whole and still: the reader has the chapter before them, not a
+      // tour under way.
+      const route = s.focus?.route ?? [];
+      const legs = focusLegs(s.focus);
+      renderer.setRoute(route, route.length - 1, {
+        placeIds: s.focus?.routePlaces ?? [],
+        still: true,
+        ...(legs ? { legs } : {}),
+      });
+    }
+  };
+  /** Points and the bends of the lines between them: a frame keeps a way round the water. */
+  const withWays = (at: readonly LonLat[], legs: readonly (RouteLeg | null)[] | undefined) => [
+    ...at,
+    ...(legs ?? []).flatMap((l) => l?.way.slice(1, -1) ?? []),
+  ];
+
   const sync = (s: GlobeState, prev: GlobeState | null): void => {
     if (!prev || s.year !== prev.year) renderer.setYear(s.year);
     if (!prev || s.locale !== prev.locale) renderer.setLocale(s.locale);
@@ -147,25 +215,7 @@ export function createEngine(options: {
       const tour = s.tour ? tours.get(s.tour.id) : undefined;
       renderer.setTourPlaces(tour ? tour.stops.map((st) => st.placeId) : (s.focus?.places ?? []));
     }
-    if (!prev || s.tour !== prev.tour || s.focus !== prev.focus) {
-      const tour = s.tour ? tours.get(s.tour.id) : undefined;
-      if (tour && s.tour)
-        // The whole route: the stops ahead are drawn faint, so the way is seen from the start.
-        renderer.setRoute(
-          tour.stops.map((st) => st.at),
-          s.tour.step,
-          { placeIds: tour.stops.map((st) => st.placeId) },
-        );
-      else {
-        // A chapter's way, whole and still: the reader has the chapter before them, not a
-        // tour under way.
-        const route = s.focus?.route ?? [];
-        renderer.setRoute(route, route.length - 1, {
-          placeIds: s.focus?.routePlaces ?? [],
-          still: true,
-        });
-      }
-    }
+    if (!prev || s.tour !== prev.tour || s.focus !== prev.focus) drawRoute(s);
   };
   sync(store.get(), null);
   const unsubscribe = store.subscribe(sync);
@@ -203,7 +253,12 @@ export function createEngine(options: {
     // A tour opens on its whole route, as a teacher shows a class the journey first; each
     // later stop is flown to.
     if (whole && tour.stops.length > 1) {
-      renderer.fitTo(tour.stops.map((st) => st.at));
+      renderer.fitTo(
+        withWays(
+          tour.stops.map((st) => st.at),
+          legsOf(tour),
+        ),
+      );
       return;
     }
     renderer.flyTo({
@@ -257,15 +312,22 @@ export function createEngine(options: {
     focusPlaces: (focus, frame = true) => {
       const known = focus ? focus.places.filter((id) => places.has(id)) : [];
       const route = focus?.route && focus.route.length > 1 ? focus.route : undefined;
+      const next: Focus | null =
+        focus && known.length > 0
+          ? {
+              ref: focus.ref,
+              places: known,
+              ...(route
+                ? {
+                    route,
+                    routePlaces: focus.routePlaces ?? [],
+                    ...(focus.routeOf ? { routeOf: focus.routeOf } : {}),
+                  }
+                : {}),
+            }
+          : null;
       store.set({
-        focus:
-          focus && known.length > 0
-            ? {
-                ref: focus.ref,
-                places: known,
-                ...(route ? { route, routePlaces: focus.routePlaces ?? [] } : {}),
-              }
-            : null,
+        focus: next,
         ...(focus?.year === undefined ? {} : { year: clampYear(focus.year) }),
       });
       if (!frame || known.length === 0) return;
@@ -276,10 +338,30 @@ export function createEngine(options: {
         const at = places.get(id)?.at;
         return at ? [at] : [];
       });
-      renderer.fitTo([...points, ...(route ?? [])]);
+      renderer.fitTo(withWays([...points, ...(route ?? [])], focusLegs(next)));
     },
     stopTour: () => {
       store.set({ tour: null });
+    },
+    setLegRoads: (tourId, ways) => {
+      roads.set(tourId, ways);
+      const s = store.get();
+      if (s.tour?.id === tourId || (!s.tour && s.focus?.routeOf?.tour === tourId)) drawRoute(s);
+    },
+    showWholeRoute: (whole) => {
+      // Kept, so a redraw meanwhile (the roads arriving, a step) keeps the sheet's route.
+      wholeRoute = whole;
+      drawRoute(store.get());
+    },
+    routePoints: () => {
+      const s = store.get();
+      const tour = s.tour ? tours.get(s.tour.id) : undefined;
+      return tour
+        ? withWays(
+            tour.stops.map((st) => st.at),
+            legsOf(tour),
+          )
+        : [];
     },
     lookAt: (at) => {
       renderer.flyTo({ center: at, zoom: 11, pitch: 50 });

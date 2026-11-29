@@ -47,6 +47,13 @@ export const T = {
   road: "#7a5228",
   /** A deep red, apart from the route's accent and the places' browns. */
   battle: "#8e2a22",
+  /**
+   * A route's leg at sea, dashed, as the tour pages draw it: their sea blue for a dark sea
+   * (scripts/route-map.ts), as the globe's is, on a halo of the sea's own dark.
+   */
+  routeSea: "#7fb6dc",
+  /** A leg the text does not trace, dotted, in the tour pages' grey. */
+  routeUntold: "#7b7366",
 } as const;
 
 export const YEAR: ExpressionSpecification = ["global-state", "year"];

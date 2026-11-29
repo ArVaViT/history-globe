@@ -41,7 +41,7 @@ import { buildPolities } from "./build-polities.ts";
 import { undocumented } from "./release-doc.ts";
 import { tourNameErrors } from "./tour-names.ts";
 import { seaLegErrors } from "./sea-legs.ts";
-import { type TourTexts, tourTextErrors, withoutTexts } from "./tour-texts.ts";
+import { straightLineErrors, type TourTexts, tourTextErrors, withoutTexts } from "./tour-texts.ts";
 import { Canaries } from "./canary.ts";
 import { packChapterYears } from "../packages/model/src/chapter-years.ts";
 import { YEAR_MAX, YEAR_MIN } from "../packages/core/src/engine.ts";
@@ -519,6 +519,7 @@ for (const file of readdirSync(join(root, "content/tours")).filter((f) => f.ends
     }
   });
   errors.push(...tourTextErrors(result.data, LOCALES));
+  errors.push(...straightLineErrors(result.data, LOCALES));
   tours.push(result.data);
 }
 // A tour with a page names its people and places as the names files do, in every language

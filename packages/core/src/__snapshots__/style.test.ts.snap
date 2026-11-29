@@ -611,6 +611,14 @@ exports[`style > is built as before 1`] = `
           ],
           false,
         ],
+        [
+          "==",
+          [
+            "get",
+            "kind",
+          ],
+          "foot",
+        ],
       ],
       "id": "route-ahead",
       "layout": {
@@ -622,12 +630,103 @@ exports[`style > is built as before 1`] = `
       },
       "paint": {
         "line-color": "#9a3b1f",
-        "line-dasharray": [
-          1.4,
-          1.2,
-        ],
         "line-opacity": 0.6,
         "line-width": 2.4,
+      },
+      "source": "route",
+      "type": "line",
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type",
+          ],
+          "LineString",
+        ],
+        [
+          "boolean",
+          [
+            "get",
+            "ahead",
+          ],
+          false,
+        ],
+        [
+          "!",
+          [
+            "==",
+            [
+              "get",
+              "kind",
+            ],
+            "foot",
+          ],
+        ],
+      ],
+      "id": "route-ahead-marked",
+      "layout": {
+        "line-cap": [
+          "match",
+          [
+            "get",
+            "kind",
+          ],
+          "sea",
+          "butt",
+          "round",
+        ],
+        "line-join": "round",
+      },
+      "metadata": {
+        "group": "routes",
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "kind",
+          ],
+          "sea",
+          "#7fb6dc",
+          "#7b7366",
+        ],
+        "line-dasharray": [
+          "match",
+          [
+            "get",
+            "kind",
+          ],
+          "sea",
+          [
+            "literal",
+            [
+              2.4,
+              1.6,
+            ],
+          ],
+          [
+            "literal",
+            [
+              0,
+              2,
+            ],
+          ],
+        ],
+        "line-opacity": 0.6,
+        "line-width": [
+          "match",
+          [
+            "get",
+            "kind",
+          ],
+          "untold",
+          2.6,
+          2.4,
+        ],
       },
       "source": "route",
       "type": "line",
@@ -663,7 +762,16 @@ exports[`style > is built as before 1`] = `
         "group": "routes",
       },
       "paint": {
-        "line-color": "#f6efe1",
+        "line-color": [
+          "match",
+          [
+            "get",
+            "kind",
+          ],
+          "sea",
+          "#1d4a66",
+          "#f6efe1",
+        ],
         "line-opacity": 0.9,
         "line-width": 8,
       },
@@ -691,6 +799,14 @@ exports[`style > is built as before 1`] = `
             false,
           ],
         ],
+        [
+          "==",
+          [
+            "get",
+            "kind",
+          ],
+          "foot",
+        ],
       ],
       "id": "route",
       "layout": {
@@ -702,11 +818,104 @@ exports[`style > is built as before 1`] = `
       },
       "paint": {
         "line-color": "#9a3b1f",
-        "line-dasharray": [
-          2.6,
-          1,
-        ],
         "line-width": 4,
+      },
+      "source": "route",
+      "type": "line",
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type",
+          ],
+          "LineString",
+        ],
+        [
+          "!",
+          [
+            "boolean",
+            [
+              "get",
+              "ahead",
+            ],
+            false,
+          ],
+        ],
+        [
+          "!",
+          [
+            "==",
+            [
+              "get",
+              "kind",
+            ],
+            "foot",
+          ],
+        ],
+      ],
+      "id": "route-marked",
+      "layout": {
+        "line-cap": [
+          "match",
+          [
+            "get",
+            "kind",
+          ],
+          "sea",
+          "butt",
+          "round",
+        ],
+        "line-join": "round",
+      },
+      "metadata": {
+        "group": "routes",
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "kind",
+          ],
+          "sea",
+          "#7fb6dc",
+          "#7b7366",
+        ],
+        "line-dasharray": [
+          "match",
+          [
+            "get",
+            "kind",
+          ],
+          "sea",
+          [
+            "literal",
+            [
+              2.4,
+              1.6,
+            ],
+          ],
+          [
+            "literal",
+            [
+              0,
+              2,
+            ],
+          ],
+        ],
+        "line-width": [
+          "match",
+          [
+            "get",
+            "kind",
+          ],
+          "sea",
+          3.5,
+          4,
+        ],
       },
       "source": "route",
       "type": "line",

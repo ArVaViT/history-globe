@@ -16,6 +16,8 @@ export interface ChapterFocus {
   readonly route?: (readonly [number, number])[];
   /** The places of the way's stops, in its order. */
   readonly routePlaces?: string[];
+  /** The tour the way is a run of, from its stop `from`: the map draws the tour's legs. */
+  readonly routeOf?: { readonly tour: string; readonly from: number };
 }
 
 /** A person's places on the map (their card) share the focus with chapters, under this ref. */
@@ -93,17 +95,19 @@ export function framePlaces(
 export function chapterRoute(
   tour: Pick<LoadedData["tours"][number], "stops" | "walked"> | undefined,
   inChapter: (ref: string) => boolean,
-): { at: (readonly [number, number])[]; places: string[] } | null {
+): { at: (readonly [number, number])[]; places: string[]; from: number } | null {
   if (!tour || tour.walked === false) return null;
   const idx = tour.stops.flatMap((st, i) => (st.ref && inChapter(st.ref) ? [i] : []));
   const first = idx[0];
   const last = idx.at(-1);
   if (first === undefined || last === undefined) return null;
-  const stops = tour.stops.slice(Math.max(0, first - 1), last + 1);
+  const from = Math.max(0, first - 1);
+  const stops = tour.stops.slice(from, last + 1);
   if (stops.length < 2) return null;
   return {
     at: stops.map((st) => [st.at[0], st.at[1]] as const),
     places: stops.map((st) => st.placeId),
+    from,
   };
 }
 
@@ -244,22 +248,25 @@ export function chapterFocus(
       ? (tour.stops.find((st) => st.ref !== undefined && inSpan(st.ref, span))?.year ?? tour.year)
       : undefined);
   // A whole book's tours are too long to draw as one chapter's way.
-  const route = book
-    ? null
-    : chapterRoute(
-        data.tours.find(
-          (t) =>
-            t.walked !== false &&
-            t.stops.some((st) => st.ref !== undefined && inSpan(st.ref, span)),
-        ),
-        (r) => inSpan(r, span),
+  const walked = book
+    ? undefined
+    : data.tours.find(
+        (t) =>
+          t.walked !== false && t.stops.some((st) => st.ref !== undefined && inSpan(st.ref, span)),
       );
+  const route = walked ? chapterRoute(walked, (r) => inSpan(r, span)) : null;
   return {
     ref,
     places,
     ...(year === undefined ? {} : { year }),
     ...(frame.length < places.length ? { frame } : {}),
-    ...(route ? { route: route.at, routePlaces: route.places } : {}),
+    ...(route && walked
+      ? {
+          route: route.at,
+          routePlaces: route.places,
+          routeOf: { tour: walked.id, from: route.from },
+        }
+      : {}),
   };
 }
 
@@ -270,6 +277,7 @@ export function withoutYear({
   frame,
   route,
   routePlaces,
+  routeOf,
 }: ChapterFocus): ChapterFocus {
   return {
     ref,
@@ -277,5 +285,6 @@ export function withoutYear({
     ...(frame ? { frame } : {}),
     ...(route ? { route } : {}),
     ...(routePlaces ? { routePlaces } : {}),
+    ...(routeOf ? { routeOf } : {}),
   };
 }

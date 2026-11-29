@@ -483,6 +483,33 @@ const BASE_LAYERS: LayerSpecification[] = [
   },
 ];
 
+/** A marked leg's colour by its kind (route-lines.ts): at sea, untold. */
+const ROUTE_COLOR: ExpressionSpecification = [
+  "match",
+  ["get", "kind"],
+  "sea",
+  T.routeSea,
+  T.routeUntold,
+];
+/** A route's line, and one beyond the current stop (drawn faint). */
+const IS_LINE: ExpressionSpecification = ["==", ["geometry-type"], "LineString"];
+const IS_AHEAD: ExpressionSpecification = ["boolean", ["get", "ahead"], false];
+/**
+ * A leg on foot is solid, in layers of its own with no dash pattern: a solid "dash" ([1, 0])
+ * with round caps leaves notches along the line in MapLibre's dash atlas.
+ */
+const ON_FOOT: ExpressionSpecification = ["==", ["get", "kind"], "foot"];
+/** Dashed at sea, dots (round caps on dashes of no length) where the way is not told. */
+const ROUTE_DASH: ExpressionSpecification = [
+  "match",
+  ["get", "kind"],
+  "sea",
+  ["literal", [2.4, 1.6]],
+  ["literal", [0, 2]],
+];
+/** A dash at sea ends square, so the rhythm reads; a dot is a round cap. */
+const ROUTE_CAP: ExpressionSpecification = ["match", ["get", "kind"], "sea", "butt", "round"];
+
 /** The measured line and a tour's route with its numbered stops, over the ground. */
 const WAY_LAYERS: LayerSpecification[] = [
   // "Distance from here": a dashed straight line of its own, not a route (no lights, and
@@ -501,20 +528,32 @@ const WAY_LAYERS: LayerSpecification[] = [
     layout: { "line-cap": "round" },
     paint: { "line-color": T.accent, "line-width": 2, "line-dasharray": [1.5, 1.5] },
   },
+  // A tour's way, leg by leg as its page draws it (route-lines.ts): on foot a solid line in
+  // the accent, at sea dashed in the sea's blue, a leg the text does not trace dotted in grey.
+  // The way walked so far is drawn full, on a halo; the rest of it faint, so where it goes is
+  // seen from the first stop.
   {
-    // The rest of a tour's way, faint: where it goes is seen from the first stop.
     id: "route-ahead",
     type: "line",
     source: "route",
     metadata: { group: "routes" },
-    filter: ["all", ["==", ["geometry-type"], "LineString"], ["boolean", ["get", "ahead"], false]],
+    filter: ["all", IS_LINE, IS_AHEAD, ON_FOOT],
     layout: { "line-cap": "round", "line-join": "round" },
     // Faint, but read on the relief's browns: at 0.4 and 2 px it was lost there.
+    paint: { "line-color": T.accent, "line-width": 2.4, "line-opacity": 0.6 },
+  },
+  {
+    id: "route-ahead-marked",
+    type: "line",
+    source: "route",
+    metadata: { group: "routes" },
+    filter: ["all", IS_LINE, IS_AHEAD, ["!", ON_FOOT]],
+    layout: { "line-cap": ROUTE_CAP, "line-join": "round" },
     paint: {
-      "line-color": T.accent,
-      "line-width": 2.4,
+      "line-color": ROUTE_COLOR,
+      "line-width": ["match", ["get", "kind"], "untold", 2.6, 2.4],
       "line-opacity": 0.6,
-      "line-dasharray": [1.4, 1.2],
+      "line-dasharray": ROUTE_DASH,
     },
   },
   {
@@ -522,28 +561,36 @@ const WAY_LAYERS: LayerSpecification[] = [
     type: "line",
     source: "route",
     metadata: { group: "routes" },
-    filter: [
-      "all",
-      ["==", ["geometry-type"], "LineString"],
-      ["!", ["boolean", ["get", "ahead"], false]],
-    ],
+    filter: ["all", IS_LINE, ["!", IS_AHEAD]],
     layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": T.halo, "line-width": 8, "line-opacity": 0.9 },
+    // At sea the halo is the sea's own dark: the dashes read on the water and on a coast.
+    paint: {
+      "line-color": ["match", ["get", "kind"], "sea", T.seaHalo, T.halo],
+      "line-width": 8,
+      "line-opacity": 0.9,
+    },
   },
   {
     id: "route",
     type: "line",
     source: "route",
     metadata: { group: "routes" },
-    filter: [
-      "all",
-      ["==", ["geometry-type"], "LineString"],
-      ["!", ["boolean", ["get", "ahead"], false]],
-    ],
+    filter: ["all", IS_LINE, ["!", IS_AHEAD], ON_FOOT],
     layout: { "line-cap": "round", "line-join": "round" },
-    // The way walked: dashed still (straight lines between the stops, not the roads),
-    // with short gaps, so it reads as a line on the relief and on a printed sheet.
-    paint: { "line-color": T.accent, "line-width": 4, "line-dasharray": [2.6, 1] },
+    paint: { "line-color": T.accent, "line-width": 4 },
+  },
+  {
+    id: "route-marked",
+    type: "line",
+    source: "route",
+    metadata: { group: "routes" },
+    filter: ["all", IS_LINE, ["!", IS_AHEAD], ["!", ON_FOOT]],
+    layout: { "line-cap": ROUTE_CAP, "line-join": "round" },
+    paint: {
+      "line-color": ROUTE_COLOR,
+      "line-width": ["match", ["get", "kind"], "sea", 3.5, 4],
+      "line-dasharray": ROUTE_DASH,
+    },
   },
   // Tour stops lie under the labels: an island named at its centre (Melita) stays readable.
   {
