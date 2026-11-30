@@ -151,6 +151,7 @@ const LANDING_UK = {
     ],
   ],
   trust: "На відкритих даних",
+  usedBy: "Глобус також є в",
   trustText:
     "Статті готуються за допомогою мовних моделей і звіряються з джерелами в незалежних проходах перевірки; рецензії фахівців публікуються під їхніми іменами.",
   method: "Як перевіряються дані",
@@ -330,6 +331,7 @@ const LANDING_ES = {
     ],
   ],
   trust: "Basado en datos abiertos",
+  usedBy: "También está en",
   trustText:
     "Los artículos se redactan con la asistencia de modelos de lenguaje y se contrastan con sus fuentes en revisiones independientes; las reseñas de especialistas se publican con su nombre.",
   method: "Cómo se comprueban los datos",
@@ -508,6 +510,7 @@ const LANDING_PT = {
     ],
   ],
   trust: "Baseado em dados abertos",
+  usedBy: "Também está em",
   trustText:
     "Os artigos são redigidos com a assistência de modelos de linguagem e conferidos com as suas fontes em revisões independentes; as revisões de especialistas são publicadas com o seu nome.",
   method: "Como os dados são conferidos",
@@ -686,6 +689,7 @@ const LANDING_DE = {
     ],
   ],
   trust: "Auf offenen Daten gebaut",
+  usedBy: "Auch zu finden in",
   trustText:
     "Die Artikel entstehen unter Mitwirkung von Sprachmodellen und werden in unabhängigen Prüfdurchgängen mit ihren Quellen abgeglichen; Gutachten von Fachleuten erscheinen unter ihrem Namen.",
   method: "Wie die Daten geprüft werden",
@@ -864,6 +868,7 @@ const LANDING_FR = {
     ],
   ],
   trust: "Fondé sur des données ouvertes",
+  usedBy: "On le trouve aussi dans",
   trustText:
     "Les articles sont rédigés avec l’assistance de modèles de langage et vérifiés d’après leurs sources lors de relectures indépendantes\u202f; les évaluations de spécialistes sont publiées sous leur nom.",
   method: "Comment les données sont vérifiées",
@@ -1044,6 +1049,7 @@ const LANDING_IT = {
     ],
   ],
   trust: "Costruito su dati aperti",
+  usedBy: "Si trova anche in",
   trustText:
     "Gli articoli sono redatti con l’assistenza di modelli linguistici e verificati sulle loro fonti in revisioni indipendenti; le revisioni degli specialisti sono pubblicate con il loro nome.",
   method: "Come si verificano i dati",
@@ -1222,6 +1228,7 @@ const LANDING_NL = {
     ],
   ],
   trust: "Gebouwd op open gegevens",
+  usedBy: "Ook te vinden in",
   trustText:
     "De artikelen worden opgesteld met ondersteuning van taalmodellen en in onafhankelijke controlerondes aan hun bronnen getoetst; beoordelingen door specialisten verschijnen onder hun naam.",
   method: "Hoe de gegevens worden gecontroleerd",
@@ -1402,6 +1409,7 @@ const LANDING_PL = {
     ],
   ],
   trust: "Oparte na otwartych danych",
+  usedBy: "Znajdziesz go też w",
   trustText:
     "Artykuły powstają przy wsparciu modeli językowych i są sprawdzane ze źródłami w niezależnych przebiegach kontroli; recenzje specjalistów publikujemy pod ich nazwiskami.",
   method: "Jak sprawdzamy dane",
@@ -1580,6 +1588,7 @@ const LANDING_CS = {
     ],
   ],
   trust: "Postaveno na otevřených datech",
+  usedBy: "Najdete ho také v",
   trustText:
     "Články vznikají s pomocí jazykových modelů a v nezávislých kontrolních průchodech se ověřují podle pramenů; recenze odborníků se zveřejňují pod jejich jmény.",
   method: "Jak se data ověřují",
@@ -1759,6 +1768,7 @@ const LANDING_SV = {
     ],
   ],
   trust: "Byggd på öppna data",
+  usedBy: "Finns också i",
   trustText:
     "Artiklarna skrivs med stöd av språkmodeller och kontrolleras mot sina källor i oberoende granskningsomgångar; granskningar av specialister publiceras under deras namn.",
   method: "Hur data kontrolleras",
@@ -1939,6 +1949,7 @@ const LANDING_DA = {
     ],
   ],
   trust: "Bygget på åbne data",
+  usedBy: "Findes også i",
   trustText:
     "Artiklerne skrives med støtte fra sprogmodeller og kontrolleres mod deres kilder i uafhængige kontrolrunder; bedømmelser fra fagfolk offentliggøres under deres navn.",
   method: "Sådan kontrolleres dataene",
@@ -2119,6 +2130,7 @@ const LANDING_NB = {
     ],
   ],
   trust: "Bygd på åpne data",
+  usedBy: "Finnes også i",
   trustText:
     "Artiklene skrives med støtte fra språkmodeller og kontrolleres mot kildene sine i uavhengige kontrollrunder; vurderinger fra fagfolk publiseres under deres navn.",
   method: "Hvordan dataene kontrolleres",
@@ -2296,6 +2308,7 @@ const LANDING_SR = {
     ],
   ],
   trust: "Засновано на отвореним подацима",
+  usedBy: "Глобус се налази и у",
   trustText:
     "Чланци настају уз помоћ језичких модела и у независним пролазима провере проверавају се према изворима; рецензије стручњака објављују се под њиховим именима.",
   method: "Како се подаци проверавају",
@@ -2480,6 +2493,7 @@ const LANDING_TL = {
     ],
   ],
   trust: "Nakabatay sa bukas na datos",
+  usedBy: "Makikita rin sa",
   trustText:
     "Isinusulat ang mga artikulo sa tulong ng mga modelo ng wika at sinusuri ayon sa kanilang mga sanggunian sa mga hiwalay na pagsusuri; inilalathala ang mga pagsusuri ng mga iskolar sa kanilang pangalan.",
   method: "Paano sinusuri ang datos",
@@ -2658,6 +2672,7 @@ const LANDING_HU = {
     ],
   ],
   trust: "Nyílt adatokra építve",
+  usedBy: "Megtalálható itt is",
   trustText:
     "A cikkek nyelvi modellek segítségével készülnek, és független ellenőrző menetekben vetjük össze őket a forrásaikkal; a szakemberek lektorálásai az ő nevükkel jelennek meg.",
   method: "Hogyan ellenőrizzük az adatokat",
@@ -2836,6 +2851,7 @@ const LANDING_FI = {
     ],
   ],
   trust: "Rakennettu avoimen datan varaan",
+  usedBy: "Löytyy myös",
   trustText:
     "Artikkelit laaditaan kielimallien avustuksella ja tarkistetaan lähteitään vasten riippumattomissa tarkastusvaiheissa; asiantuntijoiden arviot julkaistaan heidän nimellään.",
   method: "Miten data tarkistetaan",
@@ -3012,6 +3028,7 @@ const LANDING_VI = {
     ],
   ],
   trust: "Xây dựng trên dữ liệu mở",
+  usedBy: "Cũng có mặt tại",
   trustText:
     "Các bài viết được soạn với sự hỗ trợ của các mô hình ngôn ngữ và đối chiếu với nguồn trong các lượt duyệt độc lập; nhận xét của các chuyên gia được công bố dưới tên của họ.",
   method: "Dữ liệu được kiểm tra thế nào",
@@ -3193,6 +3210,7 @@ const LANDING_RO = {
     ],
   ],
   trust: "Construit pe date deschise",
+  usedBy: "Se găsește și în",
   trustText:
     "Articolele sunt redactate cu asistența unor modele lingvistice și verificate cu sursele lor în treceri independente; recenziile specialiștilor sunt publicate sub numele lor.",
   method: "Cum se verifică datele",
@@ -3375,6 +3393,7 @@ const LANDING_BG = {
     ],
   ],
   trust: "Изградено върху отворени данни",
+  usedBy: "Глобусът е и в",
   trustText:
     "Статиите се изготвят с помощта на езикови модели и се сверяват с източниците си при независими проверки; рецензиите на специалисти се публикуват под техните имена.",
   method: "Как се проверяват данните",
@@ -3665,6 +3684,7 @@ export const LANDING = {
       ],
     ],
     trust: "На открытых данных",
+    usedBy: "Глобус также есть в",
     trustText:
       "Статьи готовятся при помощи языковых моделей и сверяются с источниками в независимых проходах проверки; рецензии специалистов публикуются под их именами.",
     method: "Как проверяются данные",
@@ -3736,6 +3756,7 @@ export const LANDING = {
       ],
     ],
     trust: "Built on open data",
+    usedBy: "Also found in",
     trustText:
       "Articles are drafted with the assistance of language models and checked against their sources in independent review passes; reviews by specialists are published under their names.",
     method: "How the data is checked",
