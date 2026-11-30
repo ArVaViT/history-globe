@@ -1952,6 +1952,18 @@ ol.stops p {
 .sources li a {
   margin: 0;
 }
+/* Where the globe is also found: the same names, as links, under the sources. */
+.sources h2.used-in {
+  margin-top: 44px;
+}
+.sources .used-in a {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.sources .used-in a:hover {
+  color: var(--accent-ink);
+}
 .sources p {
   max-width: 40em;
   margin: 28px auto 0;

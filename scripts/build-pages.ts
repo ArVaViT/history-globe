@@ -1583,6 +1583,14 @@ const ROWS = [
 ] as const;
 /** The open sets the map is drawn from, named on the front page (the rest: the sources page). */
 const SOURCE_NAMES = ["OpenBible.info", "Cliopatria", "Pleiades", "Itiner-e"] as const;
+/**
+ * Where others carry the globe or its data, named on the front page under the sources: only
+ * what is live there today (globe-placements in the owner's notes), a name and its page.
+ */
+const USED_IN = [
+  ["Free Use Bible API", "https://bible.helloao.org/"],
+  ["Viz.Bible", "https://viz.bible/history-globe-gallery/"],
+] as const;
 
 for (const l of LANGS) {
   const L = LANDING[l];
@@ -1668,6 +1676,8 @@ for (const l of LANGS) {
       <section class="sources" data-rv>
         <h2>${esc(L.trust)}</h2>
         <ul>${SOURCE_NAMES.map((x) => `<li>${x}</li>`).join("")}<li><a href="../${docsPath(l, "sources")}">${esc(L.sources)}${icon("right")}</a></li></ul>
+        <h2 class="used-in">${esc(L.usedBy)}</h2>
+        <ul class="used-in">${USED_IN.map(([name, href]) => `<li><a href="${href}" rel="noopener">${esc(name)}</a></li>`).join("")}</ul>
         <p>${esc(L.trustText)}</p>
         <p class="method"><a href="../${docsPath(l, "methodology")}">${esc(L.method)}${icon("right")}</a>${
           // The reviews the line above speaks of, once there is one (reviewsIn writes the list).
