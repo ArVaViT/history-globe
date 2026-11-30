@@ -51,12 +51,9 @@ statement of what may be taken and how, before it decides.
 
 ## Consequences
 
-- A deploy that wants marks runs the content build with the seed (the deploy workflow,
-  where the seed is a secret of the `production` environment); a deploy without it
-  publishes none and loses nothing else. The deploy run writes no registry, since its files
-  are public: the marks follow from the seed and the commit, so the registry of any deploy
-  is rebuilt locally from both. The seed stays the same, so every registry fits every later
-  deploy.
+- A deploy that wants marks runs the content build with the seed (the owner's deploy steps);
+  a deploy without it publishes none and loses nothing else. The registry of each deploy is
+  kept; the seed stays the same, so every registry fits every later deploy.
 - The outputs of the content and API builds are deterministic for a given seed, as before
   for none: the three-run determinism check of the content build still holds.
 - A reader of `places.json` that relied on its order, against the description, now reads

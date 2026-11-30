@@ -44,10 +44,8 @@ in the repository and off third-party hosts as the product grows ("избавл�
   on Vercel at every deploy would make each deploy depend on those hosts. Instead the
   release is built once (locally or in CI: `pnpm data && pnpm content`), then
   `vercel build` (it runs the app's build with the release in place and takes the
-  headers from `vercel.json`) and `vercel deploy --prebuilt` of that output. Since
-  2026-11-30 this runs in GitHub Actions (`.github/workflows/deploy.yml`, started by hand
-  after a merge), with a Vercel token scoped to this project as a secret of the
-  `production` environment, which only `main` may use. Moving the release to Supabase Storage or R2 later
+  headers from `vercel.json`) and `vercel deploy --prebuilt` of that output, with the
+  Vercel token kept in 1Password and passed with `op run`. Moving the release to Supabase Storage or R2 later
   changes only `DATA_URL`.
 - The build runs with `SITE_URL=https://historyglobe.app`, so the static pages carry
   canonical links and a sitemap. The offline worker (`sw.js`) is served with `no-cache`, so
