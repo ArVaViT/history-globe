@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * Which pages search engines are asked to index (ADR 0023). A page left out is still written
  * and kept for readers, with `<meta name="robots" content="noindex, follow">`, and the sitemap

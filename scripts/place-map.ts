@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * A small map of a place for its static pages (scripts/build-pages.ts): an SVG drawn at build
  * time from the data the globe itself draws, in the globe's colours. The sea and the lakes

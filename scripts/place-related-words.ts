@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * The words of the blocks place-related.ts adds to the static pages, in every language of
  * the site (ADR 0015): the nearby places, the map's alt text and the breadcrumb's label.

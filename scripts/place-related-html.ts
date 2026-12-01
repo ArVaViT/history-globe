@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * The related blocks of a place's static page as HTML (scripts/build-pages.ts): the
  * breadcrumb, the small map with its caption and credits, the article with its places

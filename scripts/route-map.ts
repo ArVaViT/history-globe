@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * A route drawn as a small static map, an SVG with no words in it, so one file serves every
  * language (build-pages.ts writes it once per tour, data/tour-maps/<id>.svg, and the pages
