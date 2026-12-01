@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * A tour's page texts (content/tours/*.yaml: `intro`, `sources` and each stop's `story`):
  * what build-content.ts checks of them and the shape it writes for build-pages.ts

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * The parts of a tour's page that build-pages.ts puts together (tourPages): the distance and
  * the time of each leg and of the whole tour (packages/model/src/travel.ts), the route map

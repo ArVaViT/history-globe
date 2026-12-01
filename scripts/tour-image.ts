@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * A tour's route picture for link previews and search (1200×630, no words, so one serves
  * every language): land and lakes, the way and the stops' numbers. Each leg is drawn as the

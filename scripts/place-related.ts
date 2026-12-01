@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * What a place's static page shows around it (scripts/build-pages.ts): the nearby places, the
  * questions about it, its small map (place-map.ts) and the breadcrumb, as HTML and as

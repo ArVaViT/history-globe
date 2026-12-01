@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * A tour's texts name its people and places as the site does elsewhere: where the English of
  * the tour (title, intro, notes, stories) names a person or one of its stops' places, each

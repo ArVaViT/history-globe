@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * A tour's voyages stay on the water (scripts/build-content.ts runs the check): a leg
  * `by: sea`, drawn and measured from stop to stop through its `via` points, must not cross

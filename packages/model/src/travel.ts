@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * How long a tour's legs took, as an estimate the tour pages show beside the distance
  * (content/docs/<lang>/methodology.html, "Distances and travel time").

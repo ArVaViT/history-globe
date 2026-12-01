@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * The words a tour's page adds to the shared ones (page-words.ts, and the map's own in
  * apps/web/src/i18n/<lang>.json, which give the days on foot and "by sea"): the heading of

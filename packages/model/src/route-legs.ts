@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * The way a tour's leg is drawn, the same in every view of the route: the tour page's map
  * (scripts/route-map.ts), the tours list's little pictures and the link previews

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * Links from the running text of an article or an answer to the pages of the places it
  * names (scripts/build-pages.ts). It matches with the index behind the verses' links and

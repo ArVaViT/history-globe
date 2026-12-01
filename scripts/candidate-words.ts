@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 /**
  * The words of the place pages' candidate list (scripts/candidates.ts), one block per site
  * language. Kept apart from page-words.ts so the list is one module with its words. The

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under section 7: see LICENSING.md
+
 import { describe, expect, it } from "vitest";
 import type { TourFile } from "../packages/model/src/content.ts";
 import { fold, shortNameRe, stemsOf, tipnrBook, tourNameErrors, unquoted } from "./tour-names.ts";
