@@ -4,8 +4,8 @@ Each decision that is expensive to reverse has a record here (ADR 0001). A recor
 edited after it is accepted, except to mark it superseded; a change of mind is a new record.
 Read the superseding record first. New records start from [0000-template.md](0000-template.md).
 
-| ADR                                                     | Decision                                                           | Status                                           |
-| ------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| ADR                                                     | Decision                                                             | Status                                      |
+| ------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- |
 | [0001](0001-record-architecture-decisions.md)           | Record architecture decisions                                      | accepted                                         |
 | [0002](0002-monorepo-and-toolchain.md)                  | Monorepo and toolchain                                             | superseded by 0020                               |
 | [0003](0003-time-model.md)                              | Time model                                                         | accepted                                         |
@@ -28,3 +28,4 @@ Read the superseding record first. New records start from [0000-template.md](000
 | [0020](0020-toolchain-data-and-checks-as-built.md)      | Toolchain, data, frontend and checks as built                      | accepted                                         |
 | [0021](0021-the-js-budget-per-reader.md)                | The JS budget: 440 kB before the first frame, one language counted | accepted                                         |
 | [0022](0022-one-place-one-record-old-ids-as-aliases.md) | One place, one record: a merged record's id lives on as an alias   | accepted                                         |
+| [0023](0023-thin-and-repeated-pages-out-of-search.md)   | Thin articles and repeated questions stay for readers, out of search | accepted                                    |

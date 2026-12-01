@@ -36,6 +36,19 @@ description: Honnan származik a History Globe minden helye, határa, dátuma é
     jelölttől 5 km-nél távolabbi jelöltek együtt legalább az arányok egyötödét kapják; ilyenkor
     minden jelölt helyszín megjelenik az arányával.
   </li>
+  <li id="candidates">
+    <b>Lehetséges helyszínek az oldalakon.</b> A vitatott vagy bizonytalan hely, az, amelynek egy
+    riválisa az arányok tizedét vagy többet kap, és az, amelynek cikke a helyszíneket tárgyalja,
+    oldalán felsorolja lehetséges helyszíneit: mindegyiket az arányával (egész százalékban, amelyek
+    összege 100; egy tizedesjeggyel a vitatottság szabályának ötödéhez és a tizedhez közel, valamint
+    fél százalék alatti aránynál, hogy ne nullának látsszék), a térkép pontjától mért távolságával
+    (10 km alatt egy tizedesjeggyel), a mellette szóló OpenBible-értékelések számával és azokkal a
+    művekkel, amelyeket a hely cikke mellette idéz. A kártya Helyszínek füle ugyanezeket az
+    arányokat és távolságokat mutatja. A térkép pontja az egyik helyszínen áll: a legnagyobb
+    arányún, hacsak egy kézi választás nem egy másikra teszi; ilyenkor a lista megadja, hány
+    OpenBible-értékelés nevezi meg az egyes helyszíneket, és megjegyzi, hogy az OpenBible a 2010 óta
+    folyó kutatás bizonyossága szerint rangsorol.
+  </li>
   <li>
     <b>Nincsenek koordináták az OpenStreetMapből vagy a Google-ből.</b> Az OpenBible rögzíti, hogy
     az egyes koordináták honnan származnak. Azokat a pontokat, amelyeket az OpenStreetMapből vagy a
@@ -150,19 +163,6 @@ description: Honnan származik a History Globe minden helye, határa, dátuma é
   a <a href="reviews.html">lektorálások</a> oldalán, és minden cikk, amelyet szakember lektorált,
   megnevezi a lektort, és a lektorálására mutat. Eddig megjelent: <span class="reviews"></span>.
 </p>
-<p>
-  A megállóig tartó távolságot légvonalban adjuk meg. Kr. e. 312-től, amikor a római utak kezdődnek,
-  mellette szerepel az Itiner-e útjai mentén megtett út is: a hálózatukon át vezető legrövidebb,
-  kivéve, ha több mint két és félszerese a légvonalnak; a hajózott szakaszt nem számoljuk
-  szárazföldi útnak. A gyaloglás idejét napi 30 km-rel számítjuk, ami az ókori napi útra szokásos
-  becslés, az időjárás, a pihenők és a teher figyelembevétele nélkül. A tengeren nem feltételezünk
-  sebességet: az utazás napjait csak ott adjuk meg, ahol a szöveg is megadja (ApCsel 20,6, „öt nap
-  alatt”), azzal a verssel, és olyan hozzávetőlegesen, ahogyan a szöveg közli. Ahol a szöveg egész
-  vidékeken vezet át az út leírása nélkül (ApCsel 20,1–3, Efezustól Makedónián és Görögországon át
-  Filippiig), a szakasz ezt mondja ki, és nem ad időt. Egy szakasz domborzatát a Copernicus
-  magassági adataiból (a Mapterhornon át) olvassuk ki ugyanannak az útnak a mentén, vagy út nélkül a
-  légvonal mentén; a profil alatti felirat megmondja, melyikről van szó.
-</p>
 
 <p>
   A csaták és ostromok ({{battles}}) azok, amelyeket a Biblia elbeszél, és néhány azon kívüli, amely
@@ -177,6 +177,41 @@ description: Honnan származik a History Globe minden helye, határa, dátuma é
   A makkabeusi események és csaták az 1–2Makk könyveire hivatkoznak, amelyet a Szinodális Biblia
   tartalmaz, a protestáns kánon viszont nem: minden ilyen hivatkozás „deuterokanonikus” jelölést
   kap, és a hivatkozása olyan szöveget nyit meg, amelyben megvan a könyv.
+</p>
+
+<h3 id="travel">Távolságok és menetidő</h3>
+<p>
+  A megállóig tartó távolságot légvonalban adjuk meg. Kr. e. 312-től, amikor a római utak kezdődnek,
+  mellette szerepel az Itiner-e útjai mentén megtett út is: a hálózatukon át vezető legrövidebb,
+  kivéve, ha több mint két és félszerese a légvonalnak; a hajózott szakaszt nem számoljuk
+  szárazföldi útnak. A gyaloglás idejét napi 30 km-rel számítjuk. Vegetius a római hadsereg szokásos
+  menettempójaként 20 római mérföldet, mintegy 29,6 km-t ad meg öt nyári óra alatt (Epitoma rei
+  militaris 1.9), a római világot modellező ORBIS pedig napi 30 km-rel számol a gyalogos utazóknál
+  (W. Scheidel, E. Meeks és J. Weiland, 2012). Az időt az út mentén számítjuk, ahol a szakasznak van
+  útja, egyébként a légvonal mentén, amelyet az utak csak meghosszabbíthatnak, ezért a túraoldalak
+  alsó határként jelölik („≥”); az időjárást, a pihenőket és a terhet nem vesszük figyelembe. Ahol
+  az egyenes vonal tengeren vagy tavon vágna át, a gyalogos szakasz helyette a szárazföldön maradó
+  pontokon átvezetett vonal mentén van megrajzolva, lemérve és kiszámítva, ahogy a térkép mutatja.
+</p>
+<p>
+  A tengeren az utazás napjait ott adjuk meg, ahol a szöveg is megadja (ApCsel 20,6, „öt nap
+  alatt”), azzal a verssel, és olyan hozzávetőlegesen, ahogyan a szöveg közli; a térkép kártyája
+  csak ezeket adja meg. Máshol a túraoldalak becslést is adnak, becslésként jelölve, két sebesség
+  között L. Casson ókori hajóutakról szóló tanulmánya alapján („Speed under Sail of Ancient Ships”,
+  1951): kedvező szélben mintegy 4 csomó, vagyis a nyílt tengeren általa talált 4–6 csomó alsó
+  határa (a partok mentén és a szigetek között 3–4), szembeszélben pedig 2 csomó, ahol ő valamivel
+  kevesebb mint 2 és 2½ csomó közötti értéket talált, így a hosszabb érték nem felső határ;
+  éjjel-nappal, a víz feletti légvonal mentén, vagy a szakaszhoz megadott útpontok mentén, ahol ez a
+  vonal szárazföldet szelne át. Az a hajó, amely éjszakára kikötött, szélre várt vagy megkerült egy
+  fokot, tovább volt úton: a Troász és Neapolisz közötti átkelés az egyik irányban két napig tartott
+  (ApCsel 16,11), a másikban ötig (ApCsel 20,6). Az idők a mozgásban töltött napokra vonatkoznak,
+  sosem a tartózkodásokra. Az a szakasz, amely a szöveg által egy hosszabb hajóútra megadott napokba
+  esik (a Szép Kikötőktől Kaudáig, az ApCsel 27,27 tizennégy éjszakáján belül), nem kap külön időt.
+  Ahol a szöveg egész vidékeken vezet át az út leírása nélkül (ApCsel 20,1–3, Efezustól Makedónián
+  és Görögországon át Filippiig), a szakasz ezt mondja ki, és nem ad időt. Egy szakasz domborzatát a
+  Copernicus magassági adataiból (a Mapterhornon át) olvassuk ki ugyanannak az útnak a mentén, vagy
+  út nélkül a légvonal mentén, illetve ahol az vízen vágna át, a térkép által körülötte húzott vonal
+  mentén; a profil alatti felirat megmondja, melyikről van szó.
 </p>
 
 <h2 id="chronology">Dátumok és kronológia</h2>

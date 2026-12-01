@@ -161,6 +161,16 @@ describe("groupSites", () => {
     expect(g.get("q")?.length).toBe(1);
   });
 
+  it("keeps the mark of the candidate the map's point stands on", () => {
+    const pt = (label: string, map?: boolean) => ({
+      type: "Feature" as const,
+      geometry: { type: "Point" as const, coordinates: [0, 0] },
+      properties: { place: "m", label, share: 50, ...(map ? { map } : {}) },
+    });
+    const g = groupSites({ type: "FeatureCollection", features: [pt("X", true), pt("Y")] });
+    expect(g.get("m")?.map((s) => s.onMap)).toEqual([true, undefined]);
+  });
+
   it("keeps unrated candidates in source order, with no share", () => {
     const pt = (label: string) => ({
       type: "Feature" as const,

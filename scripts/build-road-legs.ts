@@ -20,6 +20,8 @@
  * tours' distances would pass unnoticed; --no-roads writes empty files instead.
  */
 import { distanceKm } from "../packages/model/src/distance.ts";
+import { Water } from "./content-checks.ts";
+import { footLegErrors } from "./sea-legs.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -231,7 +233,7 @@ const content = JSON.parse(readFileSync(join(data, "content.json"), "utf8")) as 
     id: string;
     year: number;
     walked?: boolean;
-    stops: { place: string; by?: string }[];
+    stops: { place: string; by?: string; via?: [number, number][] }[];
   }[];
 };
 // The Bible's places and the ancient world's sites: a stop may stand at either (ADR 0018).
@@ -308,6 +310,34 @@ for (const tour of content.tours)
     const b = tour.stops[i]?.place;
     if (km !== null && a && b) pairs[`${a}>${b}`] = pairs[`${b}>${a}`] = km;
   });
+// A way on foot keeps to the land the map draws (sea-legs.ts): the straight line, or the line
+// through its `via` points, of every leg walked but not along a road, in every tour.
+{
+  const read = (file: string) =>
+    JSON.parse(readFileSync(join(data, file), "utf8")) as {
+      features: { geometry: { coordinates: unknown } }[];
+    };
+  const water = new Water(
+    read("water.geojson").features.flatMap((f) =>
+      (f.geometry.coordinates as Pt[][][]).map((poly) => poly[0] ?? []),
+    ),
+    read("coast.geojson").features.flatMap((f) => f.geometry.coordinates as Pt[][]),
+  );
+  const crossing = footLegErrors(
+    content.tours,
+    // A sea, a lake or a spring stopped at is the water itself: no way on foot to check.
+    (id) => {
+      const p = places.get(id);
+      return p && p.kind !== "body of water" ? p.at : undefined;
+    },
+    water,
+    (tour, i) => (legs[tour]?.[i] ?? null) !== null,
+  );
+  if (crossing.length > 0) {
+    for (const e of crossing) console.error(e);
+    process.exit(1);
+  }
+}
 writeFileSync(out, JSON.stringify({ ...legs, "@pairs": pairs }));
 writeFileSync(join(data, "road-paths.json"), JSON.stringify(paths));
 console.log(

@@ -2,6 +2,7 @@
 // Additional terms under section 7: see LICENSING.md
 
 import { ALL_LOCALES, type Locale } from "@hg/model";
+import type { RouteLeg } from "./route-lines.ts";
 import type { LayerVisibility } from "./state.ts";
 
 export type LonLat = readonly [number, number];
@@ -97,6 +98,11 @@ export interface Renderer {
       readonly placeIds?: readonly string[];
       /** A way shown whole (a chapter's), not one being walked: no lights, no current stop. */
       readonly still?: boolean;
+      /**
+       * Each leg by the stop it leads to (route-lines.ts): its kind and its line, null where
+       * none is drawn. Without them the stops are joined by straight lines on foot.
+       */
+      readonly legs?: readonly (RouteLeg | null)[];
     },
   ): void;
   /** The places of the running tour (empty when none): the rest of the map steps back. */

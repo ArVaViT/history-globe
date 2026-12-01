@@ -2,16 +2,7 @@
 // Additional terms under section 7: see LICENSING.md
 
 import type { LonLat, Tour } from "@hg/core";
-import {
-  distanceKm,
-  formatRef,
-  type Locale,
-  placeName,
-  roundKm,
-  routeKm,
-  walkTime,
-  pick,
-} from "@hg/model";
+import { formatRef, type Locale, placeName, roundKm, walkTime, pick } from "@hg/model";
 import { ArrowLeft, ArrowRight, X } from "./icons";
 import { useTranslation } from "../i18n";
 import type { PlaceProps } from "../data";
@@ -27,6 +18,7 @@ import {
   roadKm,
   romanLeg,
   type RoadLegs,
+  stopDistance,
 } from "../leg";
 import type { PlacePhoto } from "@hg/model";
 import { Photo } from "./Photo";
@@ -77,18 +69,15 @@ export function TourStopCard({
   if (!stop) return null;
   const name = place ? placeName(place, locale) : stop.placeId;
   const last = tour.stops.length - 1;
-  // How far this stop is from the one before, or, at the start, how long the route is:
-  // in a straight line, the only distance the data can vouch for.
+  // How far this stop is from the one before, or, at the start, how long the route is, in
+  // the tour page's words: in a straight line, or along the course the map draws (leg.ts).
   const prev = step > 0 ? tour.stops[step - 1] : undefined;
   const km = (n: number) => new Intl.NumberFormat(locale).format(roundKm(n));
-  const fromPrev = prev ? distanceKm(prev.at, stop.at) : 0;
-  const total = step === 0 ? routeKm(tour.stops.map((s) => s.at)) : 0;
-  const distance =
-    prev && fromPrev >= 2
-      ? t("tours.distance_from", { km: km(fromPrev), from: stopName(prev.placeId) })
-      : total >= 2
-        ? t("tours.distance_total", { km: km(total) })
-        : null;
+  const far = stopDistance(tour, step);
+  const fromPrev = prev && far && !far.whole ? far.km : 0;
+  const distance = far
+    ? t(far.key, { km: km(far.km), ...(prev ? { from: stopName(prev.placeId) } : {}) })
+    : null;
   // Up or down from the last stop, from the relief at the two places (not the road between):
   // "going up to Jerusalem" in numbers. Only differences a walker would feel; heights to
   // 10 m, the relief's own precision.
@@ -105,7 +94,7 @@ export function TourStopCard({
       : null;
   // On foot, if the leg is a walk: known once the relief along it is read (at sea it is
   // blank), so a voyage never shows days of walking for a moment. Along the Roman roads
-  // when the leg has a way by them (road-legs.json), else in a straight line.
+  // when the leg has a way by them (road-legs.json), else along the distance above.
   // The tour's own leg, or the same two places walked in another tour (a lesson's legs).
   const road = roads ? roadKm(roads, tour, step) : null;
   const walk =
@@ -182,7 +171,7 @@ export function TourStopCard({
                 locale={locale}
                 from={stopName(prev.placeId)}
                 to={name}
-                road={leg?.road ?? false}
+                along={leg?.road ? "road" : stop.via ? "course" : "straight"}
               />
             </div>
           )}
@@ -307,29 +296,31 @@ export function TourStopCard({
 }
 
 /**
- * The relief along the leg, in a straight line from the stop before: where the way climbs
- * over a ridge or goes down into a valley, which the two heights alone do not tell.
+ * The relief along the leg from the stop before: where the way climbs over a ridge or goes
+ * down into a valley, which the two heights alone do not tell.
  */
 function LegProfile({
   shape,
   locale,
   from,
   to,
-  road,
+  along,
 }: {
   shape: NonNullable<ReturnType<typeof profileShape>>;
   locale: Locale;
   from: string;
   to: string;
-  /** Read along the Roman road, not the straight line: the captions say which. */
-  road: boolean;
+  /**
+   * What the relief is read along, as the captions say: the Roman road, the course the map
+   * draws round the water (`via`), or the straight line.
+   */
+  along: "road" | "course" | "straight";
 }) {
   const { t } = useTranslation();
   const m = (n: number) => formatMetres(n, locale);
   const peak = shape.peak;
-  const note = peak
-    ? t(`tours.profile_${peak.kind}${road ? "_road" : ""}`, { m: m(peak.m) })
-    : null;
+  const end = along === "straight" ? "" : `_${along}`;
+  const note = peak ? t(`tours.profile_${peak.kind}${end}`, { m: m(peak.m) }) : null;
   return (
     <figure className="relative mt-2">
       {peak && (
@@ -346,9 +337,7 @@ function LegProfile({
         viewBox={`0 0 ${String(PROFILE_W)} ${String(PROFILE_H)}`}
         preserveAspectRatio="none"
         role="img"
-        aria-label={[t(road ? "tours.profile_road" : "tours.profile", { from, to }), note]
-          .filter(Boolean)
-          .join(". ")}
+        aria-label={[t(`tours.profile${end}`, { from, to }), note].filter(Boolean).join(". ")}
         className="block h-11 w-full overflow-visible"
       >
         <path d={shape.area} className="fill-accent/10" />
@@ -416,20 +405,25 @@ const LEG_SAMPLES = 48;
 const legs = new Map<string, Promise<{ values: Heights; road: boolean }>>();
 /**
  * The relief of a leg, read once: along the Roman road when the leg is walked by one
- * (road-paths.json, scripts/build-road-legs.ts), else along the straight line.
+ * (road-paths.json, scripts/build-road-legs.ts), else along the straight line, or through
+ * the points a way on foot keeps to round the water (`via`).
  */
 function legProfile(
   a: { placeId: string; at: LonLat },
   b: { placeId: string; at: LonLat },
   byRoad: boolean,
   along: ProfileAlong,
+  via: readonly LonLat[] = [],
 ) {
-  const key = `${a.placeId}>${b.placeId}${byRoad ? "" : "~"}`;
+  const key = `${a.placeId}>${b.placeId}${byRoad ? "" : "~"}${via.length > 0 ? "via" : ""}`;
   let got = legs.get(key);
   if (!got) {
     const roadPaths = cachedJson<Readonly<Record<string, LonLat[]>>>("road-paths.json");
     const read = (way: LonLat[] | null) =>
-      along(way ?? [a.at, b.at], LEG_SAMPLES).then((values) => ({ values, road: way !== null }));
+      along(way ?? [a.at, ...via, b.at], LEG_SAMPLES).then((values) => ({
+        values,
+        road: way !== null,
+      }));
     got = byRoad
       ? roadPaths.then(
           (paths) => {
@@ -461,7 +455,13 @@ function useLegProfile(tour: Tour, step: number, along: ProfileAlong | undefined
       const a = tour.stops[i - 1];
       const b = tour.stops[i];
       return a && b
-        ? legProfile(a, b, tour.walked !== false && !b.sea && romanLeg(tour, i), along)
+        ? legProfile(
+            a,
+            b,
+            tour.walked !== false && !b.sea && romanLeg(tour, i),
+            along,
+            b.sea ? [] : b.via,
+          )
         : null;
     };
     const key = legKey(tour, step);

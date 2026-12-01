@@ -23,6 +23,7 @@ export {
   type Renderer,
   type RendererEvents,
 } from "./renderer.ts";
+export { stopLegs, type RouteLeg } from "./route-lines.ts";
 export { DEFAULT_STATE, type GlobeState, type LayerVisibility } from "./state.ts";
 export { MAP_FONT, MAP_FONT_ITALIC, NT_FROM, POLITY_COLORS } from "./style-expressions.ts";
 export { buildStyle, type StyleOptions } from "./style.ts";

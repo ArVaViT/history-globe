@@ -35,6 +35,19 @@ description: Mỗi địa điểm, biên giới, niên đại và nhân vật tr
     ứng viên dẫn đầu hơn 5 km cộng lại chiếm ít nhất một phần năm tỷ lệ; khi đó mọi vị trí ứng viên
     đều được hiển thị cùng tỷ lệ của chúng.
   </li>
+  <li id="candidates">
+    <b>Các vị trí được đề xuất trên các trang.</b> Một nơi còn tranh cãi hoặc chưa chắc chắn, một
+    nơi có vị trí đối thủ chiếm từ một phần mười tỷ lệ trở lên, hay một nơi mà bài viết bàn về các
+    vị trí, liệt kê các vị trí được đề xuất trên trang của nó: mỗi vị trí kèm tỷ lệ (theo phần trăm
+    nguyên cộng lại thành 100; có một chữ số thập phân khi gần mức một phần năm của quy tắc tranh
+    cãi và mức một phần mười, và khi tỷ lệ dưới nửa phần trăm, để không bị đọc là bằng không),
+    khoảng cách đến điểm trên bản đồ (một chữ số thập phân khi dưới 10 km), số đánh giá của
+    OpenBible ủng hộ vị trí ấy và các công trình mà bài viết về nơi đó trích dẫn cho vị trí ấy. Thẻ
+    Vị trí của bảng thông tin hiển thị cùng các tỷ lệ và khoảng cách đó. Điểm trên bản đồ đặt tại
+    một vị trí: vị trí có tỷ lệ lớn nhất, trừ khi một lựa chọn thủ công đặt nó ở vị trí khác; khi đó
+    danh sách cho biết bao nhiêu đánh giá của OpenBible nêu mỗi vị trí và lưu ý rằng OpenBible xếp
+    hạng theo độ tin cậy của các nghiên cứu từ năm 2010.
+  </li>
   <li>
     <b>Không dùng tọa độ từ OpenStreetMap hay Google.</b> OpenBible ghi lại nguồn của từng tọa độ.
     Những điểm lấy từ OpenStreetMap hoặc Google được thay bằng tọa độ của Wikidata (CC0), hoặc địa
@@ -151,20 +164,6 @@ description: Mỗi địa điểm, biên giới, niên đại và nhân vật tr
   <a href="reviews.html">nhận xét</a>, và mỗi bài viết đã được một chuyên gia nhận xét đều ghi tên
   người duyệt và dẫn tới bản nhận xét. Đã công bố đến nay: <span class="reviews"></span>.
 </p>
-<p>
-  Khoảng cách đến một chặng được tính theo đường thẳng. Từ năm 312 TCN, khi các con đường La Mã bắt
-  đầu xuất hiện, quãng đường theo các con đường của Itiner-e được ghi bên cạnh: quãng ngắn nhất qua
-  mạng lưới đường ấy, trừ khi nó dài hơn hai lần rưỡi đường thẳng; một chặng đi bằng đường biển
-  không được tính theo đường bộ. Thời gian đi bộ được tính theo 30 km một ngày, mức ước tính thông
-  thường cho một ngày đường thời cổ đại, không tính đến thời tiết, lúc nghỉ ngơi hay hành lý. Trên
-  biển không giả định tốc độ nào: một chuyến đi biển chỉ ghi số ngày khi văn bản ghi (Công vụ 20:6,
-  “trong năm ngày”), kèm câu Kinh Thánh đó, và ước chừng đúng như văn bản đưa ra. Ở những chỗ văn
-  bản đi qua cả những vùng rộng lớn mà không nói rõ đường đi (Công vụ 20:1–3, từ Ê-phê-sô qua
-  Ma-xê-đoan và Hy Lạp đến Phi-líp), chặng ấy nói rõ như vậy và không ghi thời gian. Địa hình của
-  một chặng được đọc từ dữ liệu độ cao Copernicus (qua Mapterhorn) dọc theo chính con đường ấy, hoặc
-  nếu không có đường thì dọc theo đường thẳng; chú thích dưới mặt cắt độ cao cho biết là trường hợp
-  nào.
-</p>
 
 <p>
   Các trận đánh và cuộc vây hãm ({{battles}}) là những trận Kinh Thánh thuật lại, cùng một vài trận
@@ -180,6 +179,42 @@ description: Mỗi địa điểm, biên giới, niên đại và nhân vật tr
   Các sự kiện và trận đánh thời Ma-ca-bê trích dẫn 1–2 Ma-ca-bê, là những sách có trong Kinh Thánh
   Synodal nhưng không có trong quy điển Tin Lành: mọi trích dẫn như vậy đều được đánh dấu “thứ
   kinh”, và liên kết của nó mở một văn bản có sách ấy.
+</p>
+
+<h3 id="travel">Khoảng cách và thời gian di chuyển</h3>
+<p>
+  Khoảng cách đến một chặng được tính theo đường thẳng. Từ năm 312 TCN, khi các con đường La Mã bắt
+  đầu xuất hiện, quãng đường theo các con đường của Itiner-e được ghi bên cạnh: quãng ngắn nhất qua
+  mạng lưới đường ấy, trừ khi nó dài hơn hai lần rưỡi đường thẳng; một chặng đi bằng đường biển
+  không được tính theo đường bộ. Thời gian đi bộ được tính theo 30 km một ngày. Vegetius cho biết
+  nhịp hành quân thông thường của quân đội La Mã là 20 dặm La Mã, khoảng 29,6 km, trong năm giờ mùa
+  hè (Epitoma rei militaris 1.9), và mô hình ORBIS về thế giới La Mã lấy mức 30 km một ngày cho
+  người đi bộ (W. Scheidel, E. Meeks và J. Weiland, 2012). Thời gian được tính theo con đường nếu
+  chặng có đường, nếu không thì theo đường thẳng, vốn chỉ có thể bị các con đường kéo dài thêm, nên
+  các trang hành trình đánh dấu nó là mức tối thiểu (“≥”); không tính đến thời tiết, lúc nghỉ ngơi
+  hay hành lý. Ở nơi đường thẳng sẽ cắt ngang biển hay hồ, chặng đi bộ được vẽ, đo và tính thay vào
+  đó theo một đường đi qua những điểm nằm trên đất liền, như bản đồ thể hiện.
+</p>
+<p>
+  Trên biển, một chuyến đi biển ghi số ngày ở những chỗ văn bản ghi (Công vụ 20:6, “trong năm
+  ngày”), kèm câu Kinh Thánh đó, và ước chừng đúng như văn bản đưa ra; thẻ trên bản đồ chỉ ghi những
+  số ngày này. Ở những chỗ khác, các trang hành trình thêm một ước tính, có ghi rõ là ước tính, nằm
+  giữa hai tốc độ lấy từ nghiên cứu của L. Casson về các chuyến đi biển thời cổ (“Speed under Sail
+  of Ancient Ships”, 1951): khoảng 4 hải lý/giờ khi gió thuận, mức thấp của khoảng 4 đến 6 hải
+  lý/giờ mà ông tìm thấy trên biển khơi (3 đến 4 dọc bờ biển và giữa các đảo), và 2 hải lý/giờ khi
+  gió ngược, trường hợp ông tìm thấy từ dưới 2 đến 2½ hải lý/giờ, nên con số thời gian dài hơn không
+  phải là giới hạn trên; cả ngày lẫn đêm, theo đường thẳng trên mặt nước, hoặc theo các điểm mốc
+  được ghi cho chặng ở những chỗ đường thẳng ấy sẽ cắt qua đất liền. Một con tàu ghé bến qua đêm,
+  chờ gió hay vòng qua một mũi đất thì đi lâu hơn: chuyến vượt biển giữa Trô-ách và Nê-a-bô-li mất
+  hai ngày theo một chiều (Công vụ 16:11) và năm ngày theo chiều kia (Công vụ 20:6). Thời gian chỉ
+  tính những ngày di chuyển, không bao giờ tính những lần lưu lại. Một chặng nằm trong số ngày mà
+  văn bản ghi cho một chuyến đi biển dài hơn (Hải cảng Tốt đến Cơ-lô-đa, trong mười bốn đêm của Công
+  vụ 27:27) không có thời gian riêng. Ở những chỗ văn bản đi qua cả những vùng rộng lớn mà không nói
+  rõ đường đi (Công vụ 20:1–3, từ Ê-phê-sô qua Ma-xê-đoan và Hy Lạp đến Phi-líp), chặng ấy nói rõ
+  như vậy và không ghi thời gian. Địa hình của một chặng được đọc từ dữ liệu độ cao Copernicus (qua
+  Mapterhorn) dọc theo chính con đường ấy, hoặc nếu không có đường thì dọc theo đường thẳng, hay ở
+  nơi đường thẳng sẽ cắt ngang mặt nước thì theo đường mà bản đồ vẽ vòng quanh nó; chú thích dưới
+  mặt cắt độ cao cho biết là trường hợp nào.
 </p>
 
 <h2 id="chronology">Niên đại và hệ niên đại</h2>

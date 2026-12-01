@@ -9,7 +9,9 @@ import {
   periodName,
   placeName,
   roundKm,
+  legVia,
   pick,
+  wayKm,
 } from "@hg/model";
 import { chapterLabel, chapterOf, firstVerseIn, isPersonRef, readingOrder } from "./chapter";
 import type { LoadedData } from "./data";
@@ -244,9 +246,21 @@ export async function printForClass({
     ? readingOrder(chapter.places, (id) => data.byId.get(id)?.props.osis ?? [], chapter.ref)
     : [];
   const place = s.selectedPlace ? data.byId.get(s.selectedPlace)?.props : undefined;
-  // The route or the chapter framed on the whole sheet, then the view as it was.
+  // A tour's legs along the Roman roads, before the sheet is framed and drawn: the globe loads
+  // them lazily (useGlobe.ts), and a sheet printed at once would frame the straight lines.
+  if (tour)
+    await import("./leg")
+      .then((m) => m.legRoads(tour))
+      .then(
+        (ways) => {
+          globe.engine.setLegRoads(tour.id, ways);
+        },
+        () => undefined,
+      );
+  // The route (its stops and the lines of its legs, round the water) or the chapter framed
+  // on the whole sheet, then the view as it was.
   const points = tour
-    ? tour.stops.map((st) => st.at)
+    ? globe.engine.routePoints()
     : chapter
       ? chapter.places.flatMap((id) => {
           const at = data.byId.get(id)?.info.at;
@@ -259,9 +273,8 @@ export async function printForClass({
   let shot: Awaited<ReturnType<typeof globe.renderer.snapshot>>;
   let across = 0;
   // A tour's whole route as walked on the sheet, no stop singled out (from its first stop,
-  // the rest was a faint dash); the route as it was comes back after.
-  const route = tour?.stops.map((st) => st.at) ?? [];
-  if (tour) globe.renderer.setRoute(route, route.length);
+  // the rest was faint); the route as it was comes back after.
+  if (tour) globe.engine.showWholeRoute(true);
   try {
     // A chapter's places numbered in reading order, on the map and in the list alike.
     const restore = await globe.renderer.frameForPrint(
@@ -285,11 +298,7 @@ export async function printForClass({
     }
   } finally {
     // The route as the engine has it now (a tour may have ended meanwhile).
-    if (tour) {
-      const now = globe.engine.store.get().tour;
-      const running = now ? data.tours.find((x) => x.id === now.id) : undefined;
-      globe.renderer.setRoute(running?.stops.map((st) => st.at) ?? [], now?.step ?? -1);
-    }
+    if (tour) globe.engine.showWholeRoute(false);
     setPreparing(false);
   }
   const shortUrl = () => {
@@ -330,9 +339,16 @@ export async function printForClass({
   const byRoad = (i: number) => (tour && roads ? roadKm(roads, tour, i) : null);
   const leg = (i: number) => {
     const a = tour?.stops[i - 1]?.at;
-    const b = tour?.stops[i]?.at;
-    if (!a || !b) return "";
-    const d = distanceKm(a, b);
+    const stop = tour?.stops[i];
+    if (!a || !stop) return "";
+    // Through the points the leg keeps to, as the stop's card and the page measure it (none
+    // on a tour that is not a way travelled, nor on a leg untold).
+    const via = legVia(
+      tour.walked,
+      stop.sea ? "sea" : stop.untold ? "untold" : undefined,
+      stop.via,
+    );
+    const d = wayKm(a, stop.at, via);
     if (d < 2) return "";
     const n = new Intl.NumberFormat(s.locale).format(roundKm(d));
     const road = byRoad(i);
@@ -340,7 +356,11 @@ export async function printForClass({
     // The number keeps its sign and its unit on its line (a thousands separator included);
     // the way by road stays whole.
     const nb = (x: string) => x.replace(/^≈ /, "≈\u00a0").replace(/(\d) (?=\p{L})/u, "$1\u00a0");
-    const line = nb(translate(s.locale, "sheet.distance", { km: n }));
+    // Along the course the map draws where the leg keeps to points round the water or at
+    // sea, as the tour's page says it; else in a straight line.
+    const line = nb(
+      translate(s.locale, via ? "sheet.distance_course" : "sheet.distance", { km: n }),
+    );
     const way = translate(s.locale, "sheet.distance_road", { km: by }).replace(/ /g, "\u00a0");
     return by ? `${line}, ${way}` : line;
   };

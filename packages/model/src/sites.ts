@@ -86,3 +86,17 @@ export function shareText(
         site.share_fine,
       );
 }
+
+/**
+ * How far a candidate lies from the map's point, as the candidate lists print it, without
+ * claiming more than two proposed sites allow: "same" on the point itself (under 50 m: two
+ * records of one spot), "under1" below a kilometre, one decimal under 10 km (et-Tell and
+ * el-Araj are 2.0 km apart, not "2"), whole kilometres under 100, then roundKm's steps.
+ */
+export function candidateKm(km: number): "same" | "under1" | number {
+  if (km < 0.05) return "same";
+  if (km < 1) return "under1";
+  if (km < 10) return Math.round(km * 10) / 10;
+  if (km < 100) return Math.round(km);
+  return km < 1000 ? Math.round(km / 5) * 5 : Math.round(km / 10) * 10;
+}

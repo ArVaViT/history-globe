@@ -29,6 +29,7 @@ import {
   type Renderer,
   type RendererEvents,
 } from "./renderer.ts";
+import { currentLegWay, type RouteLeg, routeLines } from "./route-lines.ts";
 import { stopDiscs } from "./route-stops.ts";
 import { DEFAULT_STATE, type LayerVisibility } from "./state.ts";
 import { ROAD_MINZOOM, ROADS_FROM } from "./style-expressions.ts";
@@ -1180,29 +1181,28 @@ export class MapLibreRenderer implements Renderer {
   }
 
   /**
-   * A tour's route: the way walked so far (to the current stop) drawn solid, the rest of
-   * it faint, every stop with its number (route-stops.ts); the lights run along the last leg
-   * walked.
+   * A tour's route, leg by leg as its page draws it (route-lines.ts): the way walked so far
+   * (to the current stop) drawn full, the rest of it faint, every stop with its number
+   * (route-stops.ts); the lights run along the leg to the current stop.
    */
   setRoute(
     coordinates: readonly LonLat[],
     currentIndex: number,
-    options?: { readonly placeIds?: readonly string[]; readonly still?: boolean },
+    options?: {
+      readonly placeIds?: readonly string[];
+      readonly still?: boolean;
+      readonly legs?: readonly (RouteLeg | null)[];
+    },
   ): void {
     const still = options?.still === true;
     this.whenLoaded(() => {
-      const features: Feature[] = [];
-      const line = (part: readonly LonLat[], ahead: boolean) => {
-        if (part.length > 1)
-          features.push({
-            type: "Feature",
-            properties: { ahead },
-            geometry: { type: "LineString", coordinates: part.map((c) => [...c]) },
-          });
-      };
-      const walked = coordinates.slice(0, currentIndex + 1);
-      line(walked, false);
-      line(coordinates.slice(Math.max(currentIndex, 0)), true);
+      const features: Feature[] = routeLines(coordinates, currentIndex, options?.legs).map(
+        ({ kind, ahead, coordinates: line }) => ({
+          type: "Feature",
+          properties: { kind, ahead },
+          geometry: { type: "LineString", coordinates: line.map((c) => [...c]) },
+        }),
+      );
       for (const { at, shown, also } of stopDiscs(coordinates, currentIndex))
         features.push({
           type: "Feature",
@@ -1223,7 +1223,7 @@ export class MapLibreRenderer implements Renderer {
       // walked (Thyatira in Acts 16) keeps its mark.
       this.map.setGlobalStateProperty("stopPlaces", [...(options?.placeIds ?? [])]);
       this.showStops();
-      this.runPulses(still ? [] : walked);
+      this.runPulses(still ? [] : currentLegWay(coordinates, currentIndex, options?.legs));
     });
   }
 
@@ -1239,18 +1239,19 @@ export class MapLibreRenderer implements Renderer {
   }
 
   /**
-   * Small lights run along the last leg of the route, from the previous stop to the current
-   * one, so the reader sees which way the tour went. DOM markers, not style changes: the map
-   * stays idle. Off with no route, and for readers who ask the system for less motion.
+   * Small lights run along the leg to the current stop, from the previous stop, along the
+   * line the map draws (round a cape, along a road), so the reader sees which way the tour
+   * went. DOM markers, not style changes: the map stays idle. Off with no route or no line,
+   * and for readers who ask the system for less motion.
    */
-  private runPulses(coordinates: readonly LonLat[]): void {
+  private runPulses(way: readonly LonLat[]): void {
     if (this.pulse) {
       cancelAnimationFrame(this.pulse.frame);
       for (const m of this.pulse.markers) m.remove();
       this.pulse = null;
     }
-    if (coordinates.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const along = alongPath(coordinates.slice(-2));
+    if (way.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const along = alongPath(way);
     const markers = [0, 1, 2].map(() => {
       // MapLibre sets the marker's own opacity (behind the globe, under terrain): the
       // light fades on an inner element, so the two never fight.

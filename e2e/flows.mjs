@@ -610,7 +610,8 @@ await step("the distance tool measures from one opened place to the next", async
     .first()
     .waitFor({ timeout: 8000 });
   await page.keyboard.press("Enter");
-  await page.getByText(/^\d+ км по прямой$/).waitFor({ timeout: 8000 });
+  // The number keeps its unit on its line: a no-break space between them (tools.km).
+  await page.getByText(/^\d+\u00a0км по прямой$/).waitFor({ timeout: 8000 });
   await page.getByRole("button", { name: "Закрыть инструменты" }).click();
 });
 
@@ -1089,7 +1090,7 @@ await step("phone: the distance between two places picked on the map by tap", as
   // The first pick opened no card over the map: the second is still in reach.
   expect((await phone.locator("section.hg-card h2").count()) === 0, "a card opened");
   await pick(first);
-  await phone.getByText(/^\d+ км по прямой$/).waitFor({ timeout: 8000 });
+  await phone.getByText(/^\d+\u00a0км по прямой$/).waitFor({ timeout: 8000 });
   // The picks leave no place selected: a link copied now opens no card.
   await until(async () => {
     const url = await phone.evaluate(() => location.search);

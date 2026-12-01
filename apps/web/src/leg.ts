@@ -5,7 +5,8 @@
  * A tour's leg as its card draws it: the relief along the way from the stop before, and
  * whether the leg is a walk at all.
  */
-import type { Tour } from "@hg/core";
+import type { LonLat, Tour } from "@hg/core";
+import { legVia, roadPath, type RoadPaths, wayKm } from "@hg/model";
 import { cachedJson } from "./data";
 import { LESSON } from "./lesson";
 
@@ -48,11 +49,73 @@ export function loadRoadLegs(): Promise<RoadLegs> {
 export function roadKm(legs: RoadLegs, tour: Tour, step: number): number | null {
   const stop = tour.stops[step];
   const prev = tour.stops[step - 1];
-  if (!stop || !prev || stop.sea || tour.walked === false) return null;
+  // A leg the text does not trace has no way to follow, by road or any other (as the page).
+  if (!stop || !prev || stop.sea || stop.untold || tour.walked === false) return null;
   return (
     legs.tours[tour.id]?.[step] ??
     (romanLeg(tour, step) ? (legs.pairs[`${prev.placeId}>${stop.placeId}`] ?? null) : null)
   );
+}
+
+/**
+ * The ways along the Roman roads of a tour's legs, by the stop each leads to, for the map to
+ * draw (Engine.setLegRoads): a leg's way where it goes by road (roadKm, the distance the card
+ * gives; road-paths.json), else null. The ways are fetched only for a tour with a leg by road.
+ */
+export async function legRoads(tour: Tour): Promise<(LonLat[] | null)[]> {
+  const legs = await loadRoadLegs();
+  const by = tour.stops.map((_, i) => roadKm(legs, tour, i) !== null);
+  if (!by.includes(true)) return tour.stops.map(() => null);
+  const paths = await cachedJson<RoadPaths>("road-paths.json");
+  return tour.stops.map((stop, i) => {
+    const prev = tour.stops[i - 1];
+    return prev && by[i] ? (roadPath(paths, prev.placeId, stop.placeId) ?? null) : null;
+  });
+}
+
+/**
+ * What a stop's card says of distance, in the tour page's words: from the stop before in a
+ * straight line, the only distance the data can vouch for, or, for a leg that keeps to
+ * points round the water or at sea (`via`), along the course the map draws through them;
+ * at the start, the whole route's length, said to be along a course too when a leg is. Null
+ * under 2 km (a walk within a city). The way by road, where there is one, the card gives
+ * with the time on foot.
+ */
+export function stopDistance(
+  tour: Tour,
+  step: number,
+): {
+  readonly key:
+    | "tours.distance_from"
+    | "tours.distance_course"
+    | "tours.distance_total"
+    | "tours.distance_total_course";
+  readonly km: number;
+  /** The whole route's length (at the first stop), not a leg's. */
+  readonly whole: boolean;
+} | null {
+  const stop = tour.stops[step];
+  if (!stop) return null;
+  // The points a leg is measured through, as the page and the map take them (none on a
+  // tour that is not a way travelled, whose stops the map does not join).
+  const via = (i: number) => {
+    const s = tour.stops[i];
+    return s && legVia(tour.walked, s.sea ? "sea" : s.untold ? "untold" : undefined, s.via);
+  };
+  const leg = (i: number) => {
+    const a = tour.stops[i - 1];
+    const b = tour.stops[i];
+    return a && b ? wayKm(a.at, b.at, via(i)) : 0;
+  };
+  if (step > 0) {
+    const km = leg(step);
+    if (km < 2) return null;
+    return { key: via(step) ? "tours.distance_course" : "tours.distance_from", km, whole: false };
+  }
+  const km = tour.stops.reduce((sum, _, i) => sum + (i > 0 ? leg(i) : 0), 0);
+  if (km < 2) return null;
+  const course = tour.stops.some((_, i) => i > 0 && via(i) !== undefined);
+  return { key: course ? "tours.distance_total_course" : "tours.distance_total", km, whole: true };
 }
 
 /**

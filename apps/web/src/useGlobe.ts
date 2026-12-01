@@ -173,6 +173,26 @@ function createGlobe(
       ...(init.layers === undefined ? {} : { layers: init.layers }),
     },
   });
+  // A tour's legs along the Roman roads, as its page draws them: their ways are loaded the
+  // first time the tour, or a chapter's run of it, is on the map (leg.ts, with the stop's
+  // card); until then its legs are drawn straight. Tried again after a failed load.
+  const roadsAsked = new Set<string>();
+  const loadRoads = (s: GlobeState) => {
+    const id = s.tour?.id ?? s.focus?.routeOf?.tour;
+    const tour = id === undefined ? undefined : data.tours.find((t) => t.id === id);
+    if (!tour || roadsAsked.has(tour.id)) return;
+    roadsAsked.add(tour.id);
+    void import("./leg")
+      .then((m) => m.legRoads(tour))
+      .then(
+        (ways) => {
+          engine.setLegRoads(tour.id, ways);
+        },
+        () => roadsAsked.delete(tour.id),
+      );
+  };
+  loadRoads(engine.store.get());
+  engine.store.subscribe(loadRoads);
   chipShown = () => !layout().compact && engine.store.get().focus !== null;
   cardOpen = () => {
     const s = engine.store.get();

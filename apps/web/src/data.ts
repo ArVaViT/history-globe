@@ -93,6 +93,8 @@ export interface Site {
   /** The share to one decimal, near the disputed rule's 20 % (`shareText`). */
   readonly share_fine?: number;
   readonly at: readonly [number, number];
+  /** The candidate the place's point stands on (the data build's `map`). */
+  readonly onMap?: true;
 }
 
 /** In ruins in `year`: between its destruction and its rebuilding. */
@@ -176,6 +178,7 @@ type SiteProps = {
   label_ru?: string;
   share?: number;
   share_fine?: number;
+  map?: boolean;
 } & Readonly<Record<`label_${string}`, unknown>>;
 
 /** Each retired id of a merged record (ADR 0022) → the place it is merged into. */
@@ -206,6 +209,7 @@ export function groupSites(fc: FeatureCollection<Point, SiteProps>): Map<string,
       share: f.properties.share ?? null,
       ...(f.properties.share_fine !== undefined ? { share_fine: f.properties.share_fine } : {}),
       at: [lon, lat],
+      ...(f.properties.map ? { onMap: true as const } : {}),
     });
     sites.set(f.properties.place, list);
   }
@@ -486,6 +490,7 @@ export async function loadData(): Promise<LoadedData> {
       ...(s.by === "sea" ? { sea: true } : {}),
       ...(s.by === "untold" ? { untold: true } : {}),
       ...(s.sailed ? { sailed: s.sailed } : {}),
+      ...(s.via ? { via: s.via } : {}),
     })),
   }));
   // A lesson in the address (lesson.ts): its code loads only then.

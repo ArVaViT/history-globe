@@ -4,6 +4,7 @@
 import type { Locale } from "@hg/model";
 import { Emitter } from "./emitter.ts";
 import type { Camera, LonLat, Renderer, RendererEvents } from "./renderer.ts";
+import type { RouteLeg } from "./route-lines.ts";
 import type { LayerVisibility } from "./state.ts";
 
 type Call =
@@ -21,6 +22,8 @@ type Call =
       readonly current: number;
       readonly stops?: number;
       readonly still?: true;
+      /** Each leg as "kind:points", "-" where none is drawn; the first stop's is left out. */
+      readonly legs?: readonly string[];
     }
   | { readonly op: "tourPlaces"; readonly count: number }
   | { readonly op: "fitTo"; readonly count: number }
@@ -66,7 +69,11 @@ export class FakeRenderer implements Renderer {
   setRoute(
     coordinates: readonly LonLat[],
     currentIndex: number,
-    options?: { readonly placeIds?: readonly string[]; readonly still?: boolean },
+    options?: {
+      readonly placeIds?: readonly string[];
+      readonly still?: boolean;
+      readonly legs?: readonly (RouteLeg | null)[];
+    },
   ): void {
     this.calls.push({
       op: "route",
@@ -74,6 +81,11 @@ export class FakeRenderer implements Renderer {
       current: currentIndex,
       ...(options?.placeIds ? { stops: options.placeIds.length } : {}),
       ...(options?.still ? { still: true } : {}),
+      ...(options?.legs
+        ? {
+            legs: options.legs.slice(1).map((l) => (l ? `${l.kind}:${String(l.way.length)}` : "-")),
+          }
+        : {}),
     });
   }
   setTourPlaces(placeIds: readonly string[]): void {

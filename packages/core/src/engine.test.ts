@@ -170,9 +170,21 @@ describe("engine", () => {
     engine.startTour("paul-1");
     expect(engine.store.get().year).toBe(47);
     // The tour's stops' places told with it: their marks lie under the discs.
-    expect(renderer.last("route")).toEqual({ op: "route", points: 2, current: 0, stops: 2 });
+    expect(renderer.last("route")).toEqual({
+      op: "route",
+      points: 2,
+      current: 0,
+      stops: 2,
+      legs: ["foot:2"],
+    });
     engine.goToStop(1);
-    expect(renderer.last("route")).toEqual({ op: "route", points: 2, current: 1, stops: 2 });
+    expect(renderer.last("route")).toEqual({
+      op: "route",
+      points: 2,
+      current: 1,
+      stops: 2,
+      legs: ["foot:2"],
+    });
     expect(engine.store.get().selectedPlace).toBeNull();
     // A stop with its own year moves the slider; back at a stop without one, the tour's.
     expect(engine.store.get().year).toBe(48);
@@ -236,6 +248,112 @@ describe("engine", () => {
       stops: 0,
       still: true,
     });
+  });
+
+  it("draws each leg as the tour's page does: through its points, along the roads, by kind", () => {
+    const renderer = new FakeRenderer();
+    const voyage: Tour = {
+      id: "voyage",
+      year: 47,
+      stops: [
+        { placeId: "antioch", at: [36.17, 36.23], note: {} },
+        { placeId: "capernaum", at: [35.575, 32.881], note: {}, sea: true, via: [[35.5, 34.5]] },
+        { placeId: "galilee", at: [35.4, 32.8], note: {}, untold: true },
+        { placeId: "capernaum", at: [35.575, 32.881], note: {} },
+      ],
+    };
+    const engine = createEngine({ renderer, places, tours: [tour, voyage] });
+    engine.startTour("voyage");
+    expect(renderer.last("route")?.legs).toEqual(["sea:3", "untold:2", "foot:2"]);
+    // The whole route framed with the point the voyage keeps to.
+    expect(renderer.last("fitTo")).toEqual({ op: "fitTo", count: 5 });
+    expect(engine.routePoints()).toHaveLength(5);
+    // The roads come later (the app loads them): the route is drawn again along them, and
+    // only the running tour's.
+    const drawn = renderer.calls.filter((c) => c.op === "route").length;
+    engine.setLegRoads("paul-1", [
+      null,
+      [
+        [36, 36],
+        [35.9, 36.1],
+        [35.9, 36.1],
+      ],
+    ]);
+    expect(renderer.calls.filter((c) => c.op === "route").length).toBe(drawn);
+    engine.setLegRoads("voyage", [
+      null,
+      [
+        [1, 1],
+        [2, 2],
+        [3, 3],
+      ],
+      null,
+      [
+        [0, 0],
+        [35.5, 32.85],
+        [0, 0],
+      ],
+    ]);
+    // A voyage and an untold leg never go by road; the walk does, ending on its stops.
+    expect(renderer.last("route")?.legs).toEqual(["sea:3", "untold:2", "foot:3"]);
+    // A printed sheet: the whole route walked, then as the tour stands again.
+    engine.goToStop(1);
+    engine.showWholeRoute(true);
+    expect(renderer.last("route")).toMatchObject({ current: 4, stops: 4 });
+    // The roads arriving while the sheet is drawn keep the route whole.
+    engine.setLegRoads("voyage", [null, null, null, null]);
+    expect(renderer.last("route")).toMatchObject({
+      current: 4,
+      legs: ["sea:3", "untold:2", "foot:2"],
+    });
+    engine.showWholeRoute(false);
+    expect(renderer.last("route")).toMatchObject({ current: 1 });
+    engine.stopTour();
+    expect(engine.routePoints()).toEqual([]);
+  });
+
+  it("joins no stops of a tour that is not a way travelled", () => {
+    const renderer = new FakeRenderer();
+    const letters: Tour = { ...tour, id: "letters", walked: false };
+    const engine = createEngine({ renderer, places, tours: [letters] });
+    engine.startTour("letters");
+    expect(renderer.last("route")?.legs).toEqual(["-"]);
+  });
+
+  it("draws a chapter's way as the legs of the tour it is a run of", () => {
+    const renderer = new FakeRenderer();
+    const voyage: Tour = {
+      id: "voyage",
+      year: 47,
+      stops: [
+        { placeId: "capernaum", at: [35.575, 32.881], note: {} },
+        { placeId: "antioch", at: [36.17, 36.23], note: {}, sea: true, via: [[35.5, 34.5]] },
+        { placeId: "galilee", at: [35.4, 32.8], note: {} },
+      ],
+    };
+    const engine = createEngine({ renderer, places, tours: [voyage] });
+    const route: [number, number][] = [
+      [35.575, 32.881],
+      [36.17, 36.23],
+    ];
+    engine.focusPlaces({
+      ref: "Acts.13",
+      places: ["capernaum", "antioch"],
+      route,
+      routePlaces: ["capernaum", "antioch"],
+      routeOf: { tour: "voyage", from: 0 },
+    });
+    expect(renderer.last("route")).toMatchObject({ still: true, legs: ["sea:3"] });
+    expect(engine.store.get().focus?.routeOf).toEqual({ tour: "voyage", from: 0 });
+    // A way that is not those stops claims no legs: straight lines, as before.
+    engine.focusPlaces({
+      ref: "Acts.14",
+      places: ["capernaum", "antioch"],
+      route,
+      routePlaces: ["capernaum", "antioch"],
+      routeOf: { tour: "voyage", from: 1 },
+    });
+    expect(renderer.last("route")).not.toHaveProperty("legs");
   });
 
   it("starts a tour at a given stop and tells the renderer its places", () => {

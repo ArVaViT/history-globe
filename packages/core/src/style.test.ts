@@ -669,3 +669,37 @@ describe("marks and names never pile up", () => {
     expect(opacity({ tourPlaces: ["a0", "b1"], stopPlaces: ["b1"], stops: true })).toBe(1);
   });
 });
+
+describe("a tour's route lines", () => {
+  const lines = style.layers.filter(
+    (l) => l.type === "line" && "source" in l && l.source === "route",
+  );
+  const shown = (id: string, properties: Record<string, unknown>) => {
+    const layer = lines.find((l) => l.id === id);
+    if (!layer || !("filter" in layer) || !layer.filter) throw new Error(id);
+    return featureFilter(layer.filter, "filter", {}).filter({ zoom: 8 }, {
+      type: 2,
+      properties,
+      geometry: [],
+    } as never);
+  };
+
+  it("draws each kind of leg in one layer walked and one ahead, the halo under all walked", () => {
+    for (const kind of ["foot", "sea", "untold"])
+      for (const ahead of [false, true]) {
+        const drawn = lines
+          .filter((l) => l.id !== "route-halo" && shown(l.id, { kind, ahead }))
+          .map((l) => l.id);
+        expect(drawn, `${kind} ${String(ahead)}`).toHaveLength(1);
+        expect(shown("route-halo", { kind, ahead })).toBe(!ahead);
+      }
+  });
+
+  it("draws a leg on foot solid, with no dash pattern (a solid dash notches the line)", () => {
+    for (const id of ["route", "route-ahead"]) {
+      const layer = lines.find((l) => l.id === id);
+      expect(layer && "paint" in layer ? layer.paint : {}).not.toHaveProperty("line-dasharray");
+      expect(shown(id, { kind: "foot", ahead: id === "route-ahead" })).toBe(true);
+    }
+  });
+});

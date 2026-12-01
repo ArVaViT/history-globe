@@ -29,6 +29,11 @@ export interface Focus {
   readonly route?: readonly LonLat[];
   /** The places of the way's stops, in its order (their marks lie under the discs). */
   readonly routePlaces?: readonly string[];
+  /**
+   * The tour the way is a run of, and the index of its first stop: its legs are then drawn
+   * as the tour's (through their points round the water, along the roads, by sea dashed).
+   */
+  readonly routeOf?: { readonly tour: string; readonly from: number };
 }
 
 /** The single store of globe state (ADR 0004). */
