@@ -72,21 +72,24 @@ function person(r: ReviewRecord) {
 }
 
 /**
- * The `review` of a reviewed page's structured data: who reviewed it and when, linked to
- * the review's page. No rating: a review here is a reading, not a score.
+ * A reviewed page's structured data names the reviews of it as works about it (`subjectOf`):
+ * who reviewed it and when, linked to the review's page. Not schema.org `review`: Google reads
+ * a `review` as a review snippet, allows it only under a short list of types (no Place, no
+ * Question) and wants a rating, and it marked our place pages with a critical error for it
+ * (Search Console, 2026-12-02). No rating: a review here is a reading, not a score.
  */
 export function itemReviewLd(
   reviews: readonly ItemReview[] | undefined,
   records: ReadonlyMap<string, ReviewRecord>,
   site: string,
   l: SiteLocale,
-): { review?: object[] } {
+): { subjectOf?: object[] } {
   const list = (reviews ?? []).flatMap((r) => {
     const rec = records.get(r.id);
     return rec
       ? [
           {
-            "@type": "Review",
+            "@type": "CreativeWork",
             author: person(rec),
             datePublished: rec.date,
             url: `${site}/${l}/reviews/${rec.id}/`,
@@ -94,7 +97,7 @@ export function itemReviewLd(
         ]
       : [];
   });
-  return list.length ? { review: list } : {};
+  return list.length ? { subjectOf: list } : {};
 }
 
 /** An item a review covers, as its page names and links it (from the site's root). */
@@ -290,7 +293,9 @@ export function reviewPages(o: {
     </main>`,
       ld: {
         "@context": "https://schema.org",
-        "@type": "Review",
+        // A scholar's reading, not a rated review: CreativeWork with `about`, so that Google
+        // does not hold it to its review-snippet rules (a rating, a short list of item types).
+        "@type": "CreativeWork",
         name: W.reviewOf(title(r)),
         author: person(r),
         datePublished: r.date,
@@ -302,7 +307,7 @@ export function reviewPages(o: {
           ? { license: "https://creativecommons.org/licenses/by/4.0/" }
           : {}),
         ...(r.doi ? { sameAs: `https://doi.org/${r.doi}` } : {}),
-        itemReviewed: r.covers.map((c) => {
+        about: r.covers.map((c) => {
           const it = o.item(c.kind, c.id, l);
           return { "@type": "CreativeWork", name: it.name, url: `${o.site}/${it.path}` };
         }),
