@@ -276,7 +276,30 @@ describe("a review on the pages", () => {
       "Reviewer, Example. “Review of History Globe: A fake set of articles for the tests.” In Vadym Arnaut, History Globe. https://historyglobe.app/en/reviews/2099-01-fake-review/ (published 14 January 2099). https://doi.org/10.5281/zenodo.0000000.",
     );
     const ld = JSON.stringify(pages("en")[1]?.ld);
-    expect(ld).toContain('"@type":"Review"');
+    // Not a schema.org Review: Google would hold it to the review-snippet rules (2026-12-02).
+    expect(ld).toContain('"@type":"CreativeWork"');
+    expect(ld).toContain('"about":[');
+    expect(ld).not.toContain('"Review"');
+    expect(ld).not.toContain("itemReviewed");
     expect(ld).not.toMatch(/rating/i);
+  });
+
+  it("names a reviewed page's reviews as works about it, never as schema.org reviews", () => {
+    const { reviews, byItem } = loadReviews(FIXTURES, current());
+    const r = reviews[0];
+    if (!r) throw new Error("no fixture");
+    const ld = itemReviewLd(
+      byItem.get("article:example-article"),
+      new Map(reviews.map((x) => [x.id, x])),
+      "https://historyglobe.app",
+      "en",
+    );
+    expect(ld).not.toHaveProperty("review");
+    expect(ld.subjectOf?.[0]).toMatchObject({
+      "@type": "CreativeWork",
+      datePublished: r.date,
+      url: `https://historyglobe.app/en/reviews/${r.id}/`,
+    });
+    expect(JSON.stringify(ld)).not.toContain('"Review"');
   });
 });

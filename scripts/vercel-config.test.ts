@@ -67,6 +67,24 @@ describe("vercel.json", () => {
       expect(frameAncestors("/", value), `/?embed=${value}`).toBe("'self'");
   });
 
+  it("keeps the map's own states out of the index, and the pages that tell them in", () => {
+    // Search Console 2026-12: /?place=…&locale=… and the like were read as soft 404s. They are
+    // the map's state, not pages; the place, tour and question pages are what is indexed.
+    const robots = (path: string, query: Record<string, string>) =>
+      headersFor(path, false, query).get("x-robots-tag");
+    for (const key of ["place", "tour", "lesson", "year", "locale"])
+      expect(robots("/", { [key]: "x" }), `/?${key}=`).toBe("noindex");
+    expect(robots("/", { place: "aa516c2", locale: "da" })).toBe("noindex");
+    expect(robots("/", {})).toBeUndefined();
+    for (const path of [
+      "/en/",
+      "/en/place/bethel/",
+      "/pt/q/how-far-jerusalem-to-jericho/",
+      "/docs/",
+    ])
+      expect(robots(path, { locale: "en" }), path).toBeUndefined();
+  });
+
   it("sends one Content-Security-Policy on every page", () => {
     for (const path of ["/", "/embed/v1", "/en/", "/docs/", "/data/places.geojson"])
       for (const embed of [false, true])
