@@ -135,7 +135,8 @@
     "attested": "Belagt: {{span}} ·",
     "tab_people": "Personer",
     "people_credit": "Hvem der boede her, ud fra versene (STEP Bible, CC BY 4.0)",
-    "go_to": "Vis {{name}} på kortet"
+    "go_to": "Vis {{name}} på kortet",
+    "travel": "Rejsedage herfra (modellen ORBIS)"
   },
   "time": {
     "play": "Afspil",
@@ -369,5 +370,14 @@
   "a11y": {
     "opened": "Åbnet: {{name}}"
   },
-  "tagline": "et atlas over bibelsk historie"
+  "tagline": "et atlas over bibelsk historie",
+  "travel": {
+    "title": "Rejsedage fra {{name}}",
+    "days": "dage på rejse",
+    "note": "Modellen ORBIS (Stanford): en almindelig sommerrejse omkring år 200 e.Kr., ad vej, flod eller hav. Et skøn, ikke en beretning.",
+    "none": "ORBIS’ netværk fører ingen steder hen herfra.",
+    "error": "Rejsedagene kunne ikke indlæses. Prøv igen senere.",
+    "tip_one": "≈ {{count}} rejsedag",
+    "tip_other": "≈ {{count}} rejsedage"
+  }
 }

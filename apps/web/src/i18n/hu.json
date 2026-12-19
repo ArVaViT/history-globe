@@ -135,7 +135,8 @@
     "attested": "Adatolt időszak: {{span}} ·",
     "tab_people": "Személyek",
     "people_credit": "Akik itt éltek, a versek alapján (STEP Bible, CC BY 4.0)",
-    "go_to": "{{name}} megjelenítése a térképen"
+    "go_to": "{{name}} megjelenítése a térképen",
+    "travel": "Úti napok innen (ORBIS-modell)"
   },
   "time": {
     "play": "Lejátszás",
@@ -369,5 +370,14 @@
   "a11y": {
     "opened": "Megnyitva: {{name}}"
   },
-  "tagline": "a bibliai történelem atlasza"
+  "tagline": "a bibliai történelem atlasza",
+  "travel": {
+    "title": "Úti napok, kiindulás: {{name}}",
+    "days": "nap úton",
+    "note": "ORBIS-modell (Stanford): átlagos nyári utazás Kr. u. 200 körül, úton, folyón vagy tengeren. Becslés, nem feljegyzés.",
+    "none": "Az ORBIS hálózata innen nem vezet tovább.",
+    "error": "Az úti napokat nem sikerült betölteni. Próbálja újra később.",
+    "tip_one": "≈ {{count}} nap út",
+    "tip_other": "≈ {{count}} nap út"
+  }
 }

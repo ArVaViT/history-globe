@@ -106,6 +106,12 @@ OTHER_SOURCES = {
         "url": "https://pleiades.stoa.org",
         "read_by": "content/pleiades.json, content/ancient-sites.json",
     },
+    "orbis": {
+        "license": "CC-BY-3.0",
+        "credit": "Travel times: ORBIS (v2) Network Edge and Node Tables (Meeks, Scheidel, Weiland and Arcenas 2014), Stanford Digital Repository, CC BY 3.0",
+        "url": "https://purl.stanford.edu/mn425tz9757",
+        "read_by": "pipeline/orbis/build.py (SHA-256 pinned, output in git: content/orbis-graph.json)",
+    },
 }
 
 

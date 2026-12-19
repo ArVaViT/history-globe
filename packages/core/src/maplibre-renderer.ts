@@ -28,6 +28,7 @@ import {
   type PolityName,
   type Renderer,
   type RendererEvents,
+  type TravelPoint,
 } from "./renderer.ts";
 import { currentLegWay, type RouteLeg, routeLines } from "./route-lines.ts";
 import { stopDiscs } from "./route-stops.ts";
@@ -718,6 +719,19 @@ export class MapLibreRenderer implements Renderer {
     });
   }
 
+  setTravel(points: readonly TravelPoint[] | null): void {
+    this.whenLoaded(() => {
+      void this.map.getSource<GeoJSONSource>("travel")?.setData({
+        type: "FeatureCollection",
+        features: (points ?? []).map((p) => ({
+          type: "Feature",
+          properties: { band: p.band },
+          geometry: { type: "Point", coordinates: [p.at[0], p.at[1]] },
+        })),
+      });
+    });
+  }
+
   setHiddenNames(ids: readonly string[]): void {
     this.whenLoaded(() => {
       this.map.setGlobalStateProperty("hiddenNames", [...ids]);
@@ -1074,6 +1088,7 @@ export class MapLibreRenderer implements Renderer {
       // No battles or events on the sheet: their marks crowd round the stops and cover the
       // numbers of a lesson sheet; the sheet is the tour's.
       hide("battle-icon");
+      hide("travel-band");
       hide("event-mark-halo");
       hide("event-mark");
       // The edge labels were worked out for the screen's view, not the sheet's.

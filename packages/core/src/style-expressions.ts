@@ -514,3 +514,8 @@ export const ROAD_MINZOOM = { major: 5, minor: 7 } as const;
 export const BATTLE_YEAR_WINDOW = 5;
 /** An event's ring round its place's mark, in px: clear of the great towns' own rings. */
 export const EVENT_RING = 15;
+/**
+ * The travel-time bands (within 3, 7, 14, 30 days, further), near to far: dark to light along
+ * one warm hue, so the order reads without a key and in grey; far places fade into the land.
+ */
+export const TRAVEL_COLORS = ["#7a1f12", "#b03a1e", "#d4682c", "#e3a55a", "#efd9a8"] as const;

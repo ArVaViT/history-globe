@@ -135,7 +135,8 @@
     "attested": "Nakatala: {{span}} ·",
     "tab_people": "Tao",
     "people_credit": "Sino ang namuhay dito, ayon sa mga talata (STEP Bible, CC BY 4.0)",
-    "go_to": "Ipakita sa mapa: {{name}}"
+    "go_to": "Ipakita sa mapa: {{name}}",
+    "travel": "Mga araw ng paglalakbay mula rito (modelong ORBIS)"
   },
   "time": {
     "play": "I-play",
@@ -369,5 +370,14 @@
   "a11y": {
     "opened": "Binuksan: {{name}}"
   },
-  "tagline": "atlas ng kasaysayan ng Biblia"
+  "tagline": "atlas ng kasaysayan ng Biblia",
+  "travel": {
+    "title": "Mga araw ng paglalakbay mula sa {{name}}",
+    "days": "araw ng paglalakbay",
+    "note": "Modelong ORBIS (Stanford): karaniwang paglalakbay sa tag-araw noong mga 200 AD, sa daan, ilog o dagat. Isang tantiya, hindi isang tala.",
+    "none": "Hindi humahantong saanman mula rito ang network ng ORBIS.",
+    "error": "Hindi ma-load ang mga araw ng paglalakbay. Subukang muli mamaya.",
+    "tip_one": "≈ {{count}} araw ng paglalakbay",
+    "tip_other": "≈ {{count}} araw ng paglalakbay"
+  }
 }

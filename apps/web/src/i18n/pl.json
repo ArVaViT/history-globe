@@ -149,7 +149,8 @@
     "attested": "Poświadczone: {{span}} ·",
     "tab_people": "Osoby",
     "people_credit": "Kto tu mieszkał, według wersetów (STEP Bible, CC BY 4.0)",
-    "go_to": "Pokaż {{name}} na mapie"
+    "go_to": "Pokaż {{name}} na mapie",
+    "travel": "Dni podróży stąd (model ORBIS)"
   },
   "time": {
     "play": "Odtwórz",
@@ -391,5 +392,16 @@
   "a11y": {
     "opened": "Otwarto: {{name}}"
   },
-  "tagline": "atlas historii biblijnej"
+  "tagline": "atlas historii biblijnej",
+  "travel": {
+    "title": "Dni podróży z: {{name}}",
+    "days": "dni w drodze",
+    "note": "Model ORBIS (Stanford): przeciętna letnia podróż około 200 r. n.e. drogą, rzeką lub morzem. Szacunek, nie relacja.",
+    "none": "Sieć ORBIS nie prowadzi stąd nigdzie.",
+    "error": "Nie udało się wczytać dni podróży. Spróbuj później.",
+    "tip_one": "≈ {{count}} dzień podróży",
+    "tip_few": "≈ {{count}} dni podróży",
+    "tip_many": "≈ {{count}} dni podróży",
+    "tip_other": "≈ {{count}} dnia podróży"
+  }
 }

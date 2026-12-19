@@ -565,6 +565,46 @@ exports[`style > is built as before 1`] = `
       "type": "fill",
     },
     {
+      "id": "travel-band",
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "band",
+          ],
+          0,
+          "#7a1f12",
+          1,
+          "#b03a1e",
+          2,
+          "#d4682c",
+          3,
+          "#e3a55a",
+          "#efd9a8",
+        ],
+        "circle-opacity": 0.9,
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear",
+          ],
+          [
+            "zoom",
+          ],
+          3,
+          5,
+          7,
+          9,
+        ],
+        "circle-stroke-color": "#2b2418",
+        "circle-stroke-opacity": 0.6,
+        "circle-stroke-width": 0.8,
+      },
+      "source": "travel",
+      "type": "circle",
+    },
+    {
       "id": "measure-halo",
       "layout": {
         "line-cap": "round",
@@ -20404,6 +20444,14 @@ exports[`style > is built as before 1`] = `
     },
     "sites": {
       "data": "/data/sites.geojson",
+      "type": "geojson",
+    },
+    "travel": {
+      "attribution": "<a href="https://purl.stanford.edu/mn425tz9757">ORBIS</a> (Meeks, Scheidel, Weiland and Arcenas 2014, CC BY 3.0)",
+      "data": {
+        "features": [],
+        "type": "FeatureCollection",
+      },
       "type": "geojson",
     },
     "water": {

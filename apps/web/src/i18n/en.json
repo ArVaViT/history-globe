@@ -135,7 +135,8 @@
     "attested": "Attested: {{span}} ·",
     "tab_people": "People",
     "people_credit": "Who lived here, from the verses (STEP Bible, CC BY 4.0)",
-    "go_to": "Show {{name}} on the map"
+    "go_to": "Show {{name}} on the map",
+    "travel": "Days of travel from here (ORBIS model)"
   },
   "time": {
     "play": "Play",
@@ -369,5 +370,14 @@
   "a11y": {
     "opened": "Opened: {{name}}"
   },
-  "tagline": "an atlas of biblical history"
+  "tagline": "an atlas of biblical history",
+  "travel": {
+    "title": "Days of travel from {{name}}",
+    "days": "days of travel",
+    "note": "ORBIS model (Stanford): an average summer journey around AD 200, by road, river or sea. An estimate, not a record.",
+    "none": "ORBIS's network leads nowhere from here.",
+    "error": "The days of travel could not be loaded. Try again later.",
+    "tip_one": "≈ {{count}} day of travel",
+    "tip_other": "≈ {{count}} days of travel"
+  }
 }

@@ -1028,6 +1028,16 @@ writes.push([
   }),
 ]);
 
+// ORBIS's travel network (pipeline/orbis/build.py), as built into git: fetched by the map only
+// when a reader opens the days of travel from a place.
+// Each node it draws must be a place or an ancient site of this build, or its button would
+// quietly go (an ancient site's id regenerated).
+const orbisGraph = readFileSync(join(root, "content/orbis-graph.json"), "utf8");
+for (const [node, ours] of (JSON.parse(orbisGraph) as { nodes: [number, string | null][] }).nodes)
+  if (ours && !known.has(ours) && !ancientIds.has(ours))
+    errors.push(`orbis-places.json: node ${String(node)} names ${ours}, not on the map`);
+writes.push([join(out, "orbis.json"), orbisGraph]);
+
 // The events at a place or an ancient site, drawn on the map in their years when the events
 // layer is on (events.geojson); one told again as a battle (`event` in battles.yaml) is drawn
 // once, as the battle, and one on a battlefield is in battles.geojson already. `place` is the

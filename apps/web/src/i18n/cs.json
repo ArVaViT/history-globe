@@ -149,7 +149,8 @@
     "attested": "Doloženo: {{span}} ·",
     "tab_people": "Lidé",
     "people_credit": "Kdo zde žil, podle veršů (STEP Bible, CC BY 4.0)",
-    "go_to": "Ukázat {{name}} na mapě"
+    "go_to": "Ukázat {{name}} na mapě",
+    "travel": "Dny cesty odsud (model ORBIS)"
   },
   "time": {
     "play": "Přehrát",
@@ -391,5 +392,16 @@
   "a11y": {
     "opened": "Otevřeno: {{name}}"
   },
-  "tagline": "atlas biblických dějin"
+  "tagline": "atlas biblických dějin",
+  "travel": {
+    "title": "Dny cesty z: {{name}}",
+    "days": "dní na cestě",
+    "note": "Model ORBIS (Stanford): běžná letní cesta kolem roku 200 n. l. po silnici, řece nebo moři. Odhad, ne záznam.",
+    "none": "Síť ORBIS odsud nikam nevede.",
+    "error": "Dny cesty se nepodařilo načíst. Zkuste to později.",
+    "tip_one": "≈ {{count}} den cesty",
+    "tip_few": "≈ {{count}} dny cesty",
+    "tip_many": "≈ {{count}} dne cesty",
+    "tip_other": "≈ {{count}} dní cesty"
+  }
 }

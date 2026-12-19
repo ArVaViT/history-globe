@@ -135,7 +135,8 @@
     "attested": "Atestado: {{span}} ·",
     "tab_people": "Pessoas",
     "people_credit": "Quem viveu aqui, segundo os versículos (STEP Bible, CC BY 4.0)",
-    "go_to": "Mostrar {{name}} no mapa"
+    "go_to": "Mostrar {{name}} no mapa",
+    "travel": "Dias de viagem a partir daqui (modelo ORBIS)"
   },
   "time": {
     "play": "Reproduzir",
@@ -369,5 +370,14 @@
   "a11y": {
     "opened": "Aberto: {{name}}"
   },
-  "tagline": "atlas de história bíblica"
+  "tagline": "atlas de história bíblica",
+  "travel": {
+    "title": "Dias de viagem a partir de {{name}}",
+    "days": "dias de viagem",
+    "note": "Modelo ORBIS (Stanford): uma viagem de verão comum por volta de 200 d.C., por estrada, rio ou mar. Uma estimativa, não um registro.",
+    "none": "A rede do ORBIS não leva a lado nenhum a partir daqui.",
+    "error": "Não foi possível carregar os dias de viagem. Tente mais tarde.",
+    "tip_one": "≈ {{count}} dia de viagem",
+    "tip_other": "≈ {{count}} dias de viagem"
+  }
 }
