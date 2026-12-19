@@ -89,7 +89,7 @@ export function factMismatches(file: string, text: string, facts: Facts): string
  * The names a source goes by in the credits, by its id in the manifest. A source the build
  * starts to read must be added here, and so be credited, before the check passes.
  */
-export const SOURCE_NAMES: Readonly<Record<string, string>> = {
+const SOURCE_NAMES: Readonly<Record<string, string>> = {
   openbible: "OpenBible.info",
   openbible_modern: "OpenBible.info",
   cliopatria: "Cliopatria",

@@ -366,14 +366,6 @@ export function booleanOp(a: Ring[], b: Ring[], op: Op): Ring[][] {
   return assemble(chain(kept));
 }
 
-/** The rings of MultiPolygon or Polygon coordinates, flattened. */
-export const ringsOf = (geometry: { type: string; coordinates: unknown }): Ring[] =>
-  geometry.type === "MultiPolygon"
-    ? (geometry.coordinates as Ring[][]).flat()
-    : geometry.type === "Polygon"
-      ? (geometry.coordinates as Ring[])
-      : [];
-
 /** Every place where a ring of the shape crosses itself or another ring of it. */
 export function selfCrossings(rings: Ring[]): Pt[] {
   const segs: { a: Pt; b: Pt; ring: number; i: number; n: number }[] = [];

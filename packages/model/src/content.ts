@@ -31,7 +31,7 @@ const approxYear = z.string().transform((s, ctx) => {
     return z.NEVER;
   }
 });
-export type ApproxYear = z.output<typeof approxYear>;
+type ApproxYear = z.output<typeof approxYear>;
 
 /** An exact year: where the slider goes. "c. 47 AD" is refused, not rounded silently. */
 const yearLabel = approxYear.transform(({ year, approximate }, ctx) => {

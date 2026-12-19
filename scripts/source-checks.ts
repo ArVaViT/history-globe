@@ -5,13 +5,13 @@
 // build-content.ts. Each takes the English line and one translation and returns what is wrong.
 
 /** English words that are ours to translate when they are not part of a published title. */
-export const ENGLISH_WORDS: readonly string[] = [
+const ENGLISH_WORDS: readonly string[] = [
   ...["the", "of", "and", "with", "from", "which", "where", "between", "by", "on", "see"],
   ...["also", "after", "into", "their", "its", "in", "to", "for", "at", "near", "about"],
   ...["ed.", "tr.", "n.", "p."],
 ];
 /** Places in an ancient or medieval text, ours to translate even inside a modern citation. */
-export const LOCATOR_WORDS: readonly string[] = ["text", "obv.", "rev.", "ch.", "part", "map"];
+const LOCATOR_WORDS: readonly string[] = ["text", "obv.", "rev.", "ch.", "part", "map"];
 
 // A word without the punctuation around it; capitals kept, so "The" of a title and the
 // initial "P." are not the words "the" and "p.".
@@ -45,7 +45,7 @@ export function copied(en: string, t: string, min = 3): boolean[] {
 }
 
 /** Words that are also the language's own ("in" in German, "to" in Polish, "at" in Tagalog). */
-export const OWN_WORDS: Readonly<Partial<Record<string, readonly string[]>>> = {
+const OWN_WORDS: Readonly<Partial<Record<string, readonly string[]>>> = {
   cs: ["in", "n.", "text", "to"],
   da: ["at", "by", "for", "to"],
   de: ["in", "n."],
@@ -64,7 +64,7 @@ export const OWN_WORDS: Readonly<Partial<Record<string, readonly string[]>>> = {
   vi: ["tr."],
 };
 /** Lines whose English words stay in every language, and why. */
-export const ENGLISH_KEPT: ReadonlyMap<string, string> = new Map([
+const ENGLISH_KEPT: ReadonlyMap<string, string> = new Map([
   [
     "Pliny the Elder, Natural History 34.2 ('in Cypro, ubi prima aeris inventio')",
     "Pliny's Latin, quoted",

@@ -120,7 +120,7 @@ export interface FocusRequest extends Focus {
   readonly frame?: readonly string[];
 }
 
-export function clampYear(year: number): number {
+function clampYear(year: number): number {
   if (!Number.isFinite(year)) return DEFAULT_STATE.year;
   return Math.min(YEAR_MAX, Math.max(YEAR_MIN, Math.round(year)));
 }

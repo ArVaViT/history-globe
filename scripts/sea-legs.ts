@@ -33,9 +33,9 @@ export interface WaterLike {
 }
 
 /** A run of land in the middle shorter than this is a cape cut close or an old shore. */
-export const SLIVER_KM = 2;
+const SLIVER_KM = 2;
 /** The landfall allowed at an end beyond twice the town's distance from the shore. */
-export const ENDS_KM = 5;
+const ENDS_KM = 5;
 /** How often the way is sampled. */
 const STEP_KM = 0.5;
 
@@ -113,7 +113,7 @@ export function seaLegCrossing(
  * lake walked across (Bethlehem to Moab over the Dead Sea); a river or a lake's tip a
  * simplified shore leaves on the line is shorter.
  */
-export const WATER_KM = 3;
+const WATER_KM = 3;
 
 /** Why a way on foot crosses the water, or null when it keeps to the land. */
 export function footLegCrossing(

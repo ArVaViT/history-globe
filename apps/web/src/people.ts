@@ -24,7 +24,7 @@ export interface Person {
 }
 
 /** How a person is tied to a place: lived or acted there, or named there by TIPNR. */
-export interface PlacePerson {
+interface PlacePerson {
   readonly person: number;
   /** 0 central to the place's story, 1 supporting, 2 a local figure, 3 founder or resident. */
   readonly tier: number;

@@ -171,7 +171,7 @@ export const polityColor: ExpressionSpecification = matchOf(
  * map is greyed lightly, beyond the outer one more.
  */
 const FOCUS_INNER = { cx: 28, cy: 32, rx: 36, ry: 17 } as const;
-export const FOCUS = { cx: 28, cy: 32, rx: 40.5, ry: 19.5 } as const;
+const FOCUS = { cx: 28, cy: 32, rx: 40.5, ry: 19.5 } as const;
 
 /** Whether a point is inside the focus mask's outer ring (scripts/build-content.ts). */
 export function inFocus(lon: number, lat: number): boolean {
@@ -278,7 +278,7 @@ export const IS_SELECTED: ExpressionSpecification = [
 ];
 
 /** The stops of the running tour; empty when none runs (or the state is not set). */
-export const TOUR_PLACES: ExpressionSpecification = [
+const TOUR_PLACES: ExpressionSpecification = [
   "coalesce",
   ["global-state", "tourPlaces"],
   ["literal", []],
@@ -383,17 +383,7 @@ export const isLandmark: ExpressionSpecification = [
  * a filter sees the zoom of its tile, an integer, so 5.2 would behave as 6 and a
  * mid-rank place (Corinth, Ephesus) would stay hidden at zoom 5.9.
  */
-export const minZoomByRank: ExpressionSpecification = [
-  "match",
-  ["get", "rank"],
-  0,
-  3,
-  1,
-  5,
-  2,
-  6,
-  9,
-];
+const minZoomByRank: ExpressionSpecification = ["match", ["get", "rank"], 0, 3, 1, 5, 2, 6, 9];
 
 /**
  * Rank sets the zoom a place appears from; a tour's or a chapter's places show from zoom 2

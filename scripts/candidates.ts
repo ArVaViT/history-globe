@@ -50,14 +50,14 @@ export interface CandidatePlace {
 export type HandChoice = { kind: "site" } | { kind: "same_as"; target: string } | undefined;
 
 /** A rival at or above this share makes even a likely place list its candidates. */
-export const RIVAL_SHARE = 10;
+const RIVAL_SHARE = 10;
 
 /**
  * For the wording "more of OpenBible's assessments name it": the votes of the map's candidate
  * must exceed the leader's by this factor (Ezion-geber's Tell el-Kheleifeh 28 to 15 does;
  * Hukkok's Yaquq 15 to 12 does not, and says the count is close).
  */
-export const CLEAR_MARGIN = 1.5;
+const CLEAR_MARGIN = 1.5;
 
 /** A candidate's share as compared: the decimal one where the build gives it. */
 const shareOf = (s: Candidate | undefined) => s?.share_fine ?? s?.share ?? 0;
@@ -134,7 +134,7 @@ export function reasonOf(
 }
 
 /** A candidate's name in the language, or the English one marked as such. */
-export function labelOf(s: Candidate, l: SiteLocale): { text: string; english: boolean } {
+function labelOf(s: Candidate, l: SiteLocale): { text: string; english: boolean } {
   const own = l === "en" ? s.label : s[`label_${l}`];
   return own === undefined ? { text: s.label, english: true } : { text: own, english: false };
 }
@@ -149,7 +149,7 @@ export function distanceText(km: number, l: SiteLocale): string {
 }
 
 /** One row of the list, before it is written as HTML. */
-export interface CandidateRow {
+interface CandidateRow {
   readonly label: { text: string; english: boolean };
   /** The share without the per cent sign, or undefined where OpenBible rates none. */
   readonly share?: string | undefined;

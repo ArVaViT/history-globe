@@ -34,10 +34,10 @@ export const RESERVED_FIXED: readonly string[] = [
 ];
 
 /** The page of a place that carries an article, in every language. */
-export const articlePagePattern = (slug: string): string => `/*/place/${slug}/`;
+const articlePagePattern = (slug: string): string => `/*/place/${slug}/`;
 
 /** Every reserved path: the fixed ones, then the place pages with an article, by slug. */
-export function reservedPaths(articleSlugs: Iterable<string>): string[] {
+function reservedPaths(articleSlugs: Iterable<string>): string[] {
   return [...RESERVED_FIXED, ...[...new Set(articleSlugs)].sort().map(articlePagePattern)];
 }
 
@@ -57,7 +57,7 @@ export const isReserved = (path: string, articleSlugs: Iterable<string>): boolea
   reservedPaths(articleSlugs).some((p) => patternMatches(p, path));
 
 /** The crawlers that gather text to train models: kept off the reserved paths. */
-export const TRAINING_CRAWLERS: readonly string[] = [
+const TRAINING_CRAWLERS: readonly string[] = [
   "GPTBot",
   "ClaudeBot",
   "anthropic-ai",
@@ -84,7 +84,7 @@ export const TRAINING_CRAWLERS: readonly string[] = [
 ];
 
 /** The search and answer engines that cite their sources. */
-export const ANSWER_ENGINES: readonly string[] = [
+const ANSWER_ENGINES: readonly string[] = [
   "OAI-SearchBot",
   "ChatGPT-User",
   "Claude-SearchBot",

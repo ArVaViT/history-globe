@@ -17,7 +17,7 @@ export interface LayerVisibility {
   readonly events: boolean;
 }
 
-export interface TourState {
+interface TourState {
   readonly id: string;
   readonly step: number;
 }
@@ -76,7 +76,7 @@ export const DEFAULT_STATE: GlobeState = {
   camera: null,
 };
 
-export type Listener = (state: GlobeState, previous: GlobeState) => void;
+type Listener = (state: GlobeState, previous: GlobeState) => void;
 
 export interface Store {
   readonly get: () => GlobeState;

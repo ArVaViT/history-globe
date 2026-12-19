@@ -43,7 +43,7 @@ export function osisText(osis: string): string {
 }
 
 /** "Gen.12.6" → text, for the whole Bible in one USFM zip. */
-export function readBible(zip: string): Map<string, string> {
+function readBible(zip: string): Map<string, string> {
   const verses = new Map<string, string>();
   const listing = execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" }).split("\n");
   for (const name of listing.filter((n) => n.endsWith(".usfm"))) {
@@ -845,7 +845,7 @@ export function readEdition(src: BibleSource, cache: string): Map<string, string
  * in Ps 116 and 147 («[ (По Слав.147) ] (1) Слави», «(4) Изпроважда»), a chapter heading
  * run into Ezra 5:17 («… за това. Глава 6») and compounds broken over a line («по- напред»).
  */
-export const REPAIRS: Readonly<Partial<Record<Locale, readonly (readonly [RegExp, string])[]>>> = {
+const REPAIRS: Readonly<Partial<Record<Locale, readonly (readonly [RegExp, string])[]>>> = {
   cs: [
     [/È/g, "Č"],
     [/Ï/g, "Ď"],

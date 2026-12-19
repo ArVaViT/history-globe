@@ -182,7 +182,7 @@ type SiteProps = {
 } & Readonly<Record<`label_${string}`, unknown>>;
 
 /** Each retired id of a merged record (ADR 0022) → the place it is merged into. */
-export function aliasesOf(
+function aliasesOf(
   features: readonly { readonly properties: Pick<PlaceProps, "id" | "aliases"> }[],
 ): Map<string, string> {
   return new Map(

@@ -106,7 +106,7 @@ const PICKED_NAMED: ExpressionSpecification = [
  * source (majors.ts), and left out of the town layers here. Placed with the other towns,
  * Tyre's name and the room kept round it took Damascus off the map at zoom 4.
  */
-export const MAJOR_TOWN: ExpressionSpecification = [
+const MAJOR_TOWN: ExpressionSpecification = [
   "all",
   isSettlement,
   ["==", ["get", "rank"], 0],
@@ -116,7 +116,7 @@ export const MAJOR_TOWN: ExpressionSpecification = [
   NOT_TOURING,
 ];
 /** The great town keeps its ring at the tile's zoom (majors.ts thinMajors, `keep`). */
-export const MAJOR_KEPT: ExpressionSpecification = [
+const MAJOR_KEPT: ExpressionSpecification = [
   "any",
   [">=", ["zoom"], LAST_ZOOM],
   ["==", ["%", ["floor", ["/", ["to-number", ["get", "keep"], 0], ["^", 2, ["zoom"]]]], 2], 1],

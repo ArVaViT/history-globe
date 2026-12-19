@@ -30,7 +30,7 @@ export interface RelatedPlace {
  * sea, a river or a road has a point too, but "12 km from Galilee" says nothing, and a gate
  * or a pool inside Jerusalem is part of the town, not a place near it.
  */
-export const POINT_KINDS: ReadonlySet<string> = new Set([
+const POINT_KINDS: ReadonlySet<string> = new Set([
   "settlement",
   "mountain",
   "hill",
@@ -45,7 +45,7 @@ export const POINT_KINDS: ReadonlySet<string> = new Set([
   "cliff",
 ]);
 /** Kinds the map shows from farther out: a town's frame would show only part of them. */
-export const WIDE_KINDS: ReadonlySet<string> = new Set([
+const WIDE_KINDS: ReadonlySet<string> = new Set([
   "region",
   "people group",
   "mountain range",
@@ -60,7 +60,7 @@ export const WIDE_KINDS: ReadonlySet<string> = new Set([
 export const NEARBY_MAX = 6;
 export const NEARBY_KM = 40;
 /** Closer than this, two points are one place (another record on its point, an alias). */
-export const SAME_POINT_KM = 1;
+const SAME_POINT_KM = 1;
 
 /** Whether a point is sure enough to measure from or to. */
 const measurable = (p: RelatedPlace, strict: boolean) => {
@@ -197,7 +197,7 @@ export function stateAt(states: readonly State[], at: Pt, year: number): State |
  * the nearest within MAP_YEAR_REACH that has one (a decade apart first), else the asked year,
  * with no state named. The caption and the shapes drawn are of the same year.
  */
-export const MAP_YEAR_REACH = 150;
+const MAP_YEAR_REACH = 150;
 export function yearWithState(
   states: readonly State[],
   at: Pt,
