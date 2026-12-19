@@ -92,7 +92,7 @@ const RussianLabel = z
   .string()
   .min(1)
   .refine((s) => !/[A-Za-z"]/.test(s) && !s.includes("  "), {
-    message: "Cyrillic only, no straight quotes or double spaces",
+    error: "Cyrillic only, no straight quotes or double spaces",
   });
 
 /**
@@ -249,19 +249,19 @@ export const PolityOverridesFile = z.strictObject({
           sources,
         })
         .refine((c) => (c.within === undefined) !== (c.without === undefined), {
-          message: "a clip has either `within` or `without`",
+          error: "a clip has either `within` or `without`",
         })
         .refine(
           (c) =>
             (c.without === undefined && c.to === undefined) ||
             (c.first_year !== undefined && c.last_year !== undefined),
-          { message: "`without` and `to` need first_year and last_year" },
+          { error: "`without` and `to` need first_year and last_year" },
         )
         .refine((c) => c.to === undefined || c.leaves_blank === undefined, {
-          message: "land given `to` a polity is not left blank",
+          error: "land given `to` a polity is not left blank",
         })
         .refine((c) => c.drawn_from_cut === undefined || c.to !== undefined, {
-          message: "`drawn_from_cut` needs `to`",
+          error: "`drawn_from_cut` needs `to`",
         }),
     )
     .optional(),
@@ -491,20 +491,20 @@ export const PlaceLifeFile = z.strictObject({
         sources,
       })
       .refine((p) => p.from !== undefined || p.until !== undefined || p.gap !== undefined, {
-        message: "give from, until, gap or a combination",
+        error: "give from, until, gap or a combination",
       })
       .refine((p) => !p.gap || p.gap.from.year <= p.gap.until.year, {
-        message: "the gap must not end before it starts",
+        error: "the gap must not end before it starts",
       })
       .refine(
         (p) =>
           !p.gap ||
           ((!p.from || p.from.year < p.gap.from.year) &&
             (!p.until || p.gap.until.year < p.until.year)),
-        { message: "the gap must lie inside the years the place stood" },
+        { error: "the gap must lie inside the years the place stood" },
       )
       .refine((p) => !p.from || !p.until || p.from.year <= p.until.year, {
-        message: "from must not be after until",
+        error: "from must not be after until",
       }),
   ),
 });
@@ -525,7 +525,7 @@ export const TourFile = z.strictObject({
    * With it come `sources` and a `story` at every stop (build-content.ts checks both).
    */
   intro: inLanguages(z.array(z.string().min(60).max(1200)).min(1).max(3))
-    .refine(sameParagraphs, { message: "every language has as many paragraphs as the English" })
+    .refine(sameParagraphs, { error: "every language has as many paragraphs as the English" })
     .optional(),
   /** The works the intro and the stories rest on, beside the passages they retell. */
   sources: z.array(z.string().min(3)).min(1).optional(),
@@ -605,10 +605,10 @@ export const TourFile = z.strictObject({
     )
     .min(2)
     .refine((stops) => stops.every((s) => (s.ref === undefined) !== (s.source === undefined)), {
-      message: "every stop has a verse (ref) or a source, not both",
+      error: "every stop has a verse (ref) or a source, not both",
     })
     .refine((stops) => stops.every((s) => !s.via || s.by !== "untold"), {
-      message: 'a leg "by: untold" has no waypoints (via): its way is not told',
+      error: 'a leg "by: untold" has no waypoints (via): its way is not told',
     })
     .refine(
       (stops) =>
@@ -618,7 +618,7 @@ export const TourFile = z.strictObject({
             (!s.sailed && !s.took && Boolean(stops[i + 1]?.sailed ?? stops[i + 1]?.took)),
         ),
       {
-        message:
+        error:
           "within_next only on a leg with no days of its own, before a leg whose days the text gives (sailed or took)",
       },
     ),
@@ -631,7 +631,7 @@ const paragraphs = z.array(z.string().min(60).max(900)).min(2).max(6);
 
 /** Fact-checked in our pipeline; a scholar's review is a file of its own (content/reviews). */
 const checked = z.literal("checked", {
-  message: '"checked": a review goes into content/reviews, not into the text',
+  error: '"checked": a review goes into content/reviews, not into the text',
 });
 
 /**
@@ -667,7 +667,7 @@ export const PhotosFile = z.strictObject({
          */
         credit_with_author: z.literal(true).optional(),
         license: z.string().regex(/^(Public domain|CC0( 1\.0)?|CC BY \d\.\d)$/, {
-          message: "only public domain, CC0 or CC BY (no share-alike, ADR 0008)",
+          error: "only public domain, CC0 or CC BY (no share-alike, ADR 0008)",
         }),
         license_url: httpsUrl.optional(),
         /**
@@ -682,11 +682,11 @@ export const PhotosFile = z.strictObject({
       // CC BY asks for a link to the licence: it is required, and it must be the licence
       // and version named, in its canonical form.
       .refine((p) => !p.credit_with_author || (p.credit !== undefined && p.author), {
-        message: "credit_with_author needs both a credit and an author",
+        error: "credit_with_author needs both a credit and an author",
         path: ["credit_with_author"],
       })
       .refine((p) => p.license_url === photoLicenceUrl(p.license), {
-        message: "license_url must be the named licence's canonical URL (none for public domain)",
+        error: "license_url must be the named licence's canonical URL (none for public domain)",
         path: ["license_url"],
       }),
   ),
@@ -715,7 +715,7 @@ export const ArticleFile = z.strictObject({
   place: placeId,
   title: localized,
   body: inLanguages(paragraphs).refine(sameParagraphs, {
-    message: "every language has as many paragraphs as the English",
+    error: "every language has as many paragraphs as the English",
   }),
   scripture: z.array(osis).min(1),
   sources: z.array(z.string().min(3)).min(1),
@@ -733,7 +733,7 @@ export const QuestionFile = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   question: localized,
   answer: inLanguages(z.array(z.string().min(40).max(900)).min(1).max(4)).refine(sameParagraphs, {
-    message: "every language has as many paragraphs as the English",
+    error: "every language has as many paragraphs as the English",
   }),
   /**
    * The view the page's button opens: a place, a year, a chapter's places, and for a "how
@@ -747,7 +747,7 @@ export const QuestionFile = z.strictObject({
       ref: osis.optional(),
       measure: z
         .tuple([placeId, placeId])
-        .refine(([from, to]) => from !== to, { message: "a distance needs two different places" })
+        .refine(([from, to]) => from !== to, { error: "a distance needs two different places" })
         .optional(),
     })
     .optional(),
