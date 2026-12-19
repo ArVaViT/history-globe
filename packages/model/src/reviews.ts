@@ -39,14 +39,14 @@ export type ReviewKind = (typeof REVIEW_KINDS)[number];
  * A calendar date of our own time, YYYY-MM-DD, that exists (not 2026-02-30). Compared as
  * text: the form sorts as the dates do. Not a historical year (ADR 0003 is about those).
  */
-const day = z.iso.date().regex(/^20/, { message: "a date of our own time" });
+const day = z.iso.date().regex(/^20/, { error: "a date of our own time" });
 /** A git commit by its hash, short or full. */
-const commitSha = z.string().regex(/^[0-9a-f]{7,40}$/, { message: "a commit hash" });
+const commitSha = z.string().regex(/^[0-9a-f]{7,40}$/, { error: "a commit hash" });
 
 /** The short hash of an item's English text (scripts/content-hash.ts): 12 hex digits. */
-const itemHash = z.string().regex(/^[0-9a-f]{12}$/, { message: "a 12-digit hex hash" });
+const itemHash = z.string().regex(/^[0-9a-f]{12}$/, { error: "a 12-digit hex hash" });
 /** A language tag for the reviewer's own words: "en", "de", "pt-BR". */
-const lang = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, { message: "a language tag" });
+const lang = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, { error: "a language tag" });
 
 /** An ORCID iD whose check digit is right (ISO 7064 11,2), as 0000-0002-1825-0097. */
 export function isOrcid(s: string): boolean {
@@ -91,7 +91,7 @@ const item = z.union([
 export const ReviewFile = z
   .strictObject({
     /** Stable, in the address (/en/reviews/<id>/): the month and a short name of the set. */
-    id: z.string().regex(/^\d{4}-\d{2}-[a-z0-9-]+$/, { message: "YYYY-MM-name" }),
+    id: z.string().regex(/^\d{4}-\d{2}-[a-z0-9-]+$/, { error: "YYYY-MM-name" }),
     /** The set reviewed, in our words ("The Lycus valley and the churches of Revelation"). */
     title: ours,
     reviewer: z.strictObject({
@@ -111,7 +111,7 @@ export const ReviewFile = z
        */
       affiliation: z.string().min(1).optional(),
       url: httpsUrl.optional(),
-      orcid: z.string().refine(isOrcid, { message: "not a valid ORCID iD" }).optional(),
+      orcid: z.string().refine(isOrcid, { error: "not a valid ORCID iD" }).optional(),
     }),
     /** The date of the reviewer's report. */
     date: day,
@@ -169,19 +169,19 @@ export const ReviewFile = z
     status: z.enum(["published", "corrections-in-progress"]),
   })
   .refine((r) => r.version.date <= r.date, {
-    message: "the version read must not be later than the review",
+    error: "the version read must not be later than the review",
   })
   .refine((r) => r.date <= r.consent.date, {
-    message: "consent is given to the final text, after the review",
+    error: "consent is given to the final text, after the review",
   })
   .refine((r) => r.scope.checked.every((s) => !r.scope.not_checked.includes(s)), {
-    message: "an aspect cannot be both checked and not checked",
+    error: "an aspect cannot be both checked and not checked",
   })
   .refine((r) => !r.scope.languages || r.scope.checked.includes("translations"), {
-    message: "scope.languages names the translations read, so translations must be checked",
+    error: "scope.languages names the translations read, so translations must be checked",
   })
   .refine((r) => r.licence === "CC-BY-4.0" || !r.full_review, {
-    message: "a full review is published only under CC BY 4.0",
+    error: "a full review is published only under CC BY 4.0",
   });
 export type ReviewFile = z.output<typeof ReviewFile>;
 

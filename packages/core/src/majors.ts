@@ -77,7 +77,7 @@ export function thinMajors(
   const point = (f: Feature): f is PlaceFeature => f.geometry.type === "Point";
   const all = places.features.filter(point);
   const majors = all
-    .filter((f) => isMajor(f.properties) && !outOfTime(f.properties as Life, year))
+    .filter((f) => isMajor(f.properties) && !outOfTime(f.properties, year))
     .filter((f) => f.properties["id"] !== selected)
     .sort(
       (a, b) =>

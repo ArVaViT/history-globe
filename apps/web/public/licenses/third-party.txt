@@ -5,10 +5,10 @@ The UI icons: see lucide-icons.txt.
 In the app (assets/):
   react 19.3.1 (MIT)
   react-dom 19.3.1 (MIT)
-  rolldown 1.2.19 (MIT)
+  rolldown 1.5.1 (MIT)
   scheduler 0.28.0 (MIT)
   tailwindcss 4.3.5 (MIT)
-  vite 8.3.8 (MIT)
+  vite 8.4.4 (MIT)
 
 In MapLibre GL JS (vendor/maplibre-gl-6.11.2/):
   @mapbox/point-geometry 1.1.0 (ISC)
@@ -31,12 +31,12 @@ In MapLibre GL JS (vendor/maplibre-gl-6.11.2/):
   tinyqueue 3.0.0 (ISC)
 
 In the fonts (assets/, docs/fonts/):
-  @fontsource-variable/golos-text 5.3.0 (OFL-1.1)
-  @fontsource-variable/literata 5.3.0 (OFL-1.1)
-  @fontsource-variable/onest 5.3.1 (OFL-1.1)
+  @fontsource-variable/golos-text 5.3.1 (OFL-1.1)
+  @fontsource-variable/literata 5.3.1 (OFL-1.1)
+  @fontsource-variable/onest 5.3.2 (OFL-1.1)
 
 ==============================================================================
-@fontsource-variable/golos-text 5.3.0 (OFL-1.1), in the fonts (assets/, docs/fonts/)
+@fontsource-variable/golos-text 5.3.1 (OFL-1.1), in the fonts (assets/, docs/fonts/)
 ==============================================================================
 
 Copyright 2019 The Golos Text Project Authors (https://github.com/googlefonts/golos-text)
@@ -134,7 +134,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==============================================================================
-@fontsource-variable/literata 5.3.0 (OFL-1.1), in the fonts (assets/, docs/fonts/)
+@fontsource-variable/literata 5.3.1 (OFL-1.1), in the fonts (assets/, docs/fonts/)
 ==============================================================================
 
 Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata) Literata-Italic[opsz,wght].ttf: Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
@@ -232,7 +232,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==============================================================================
-@fontsource-variable/onest 5.3.1 (OFL-1.1), in the fonts (assets/, docs/fonts/)
+@fontsource-variable/onest 5.3.2 (OFL-1.1), in the fonts (assets/, docs/fonts/)
 ==============================================================================
 
 Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
@@ -1236,7 +1236,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-rolldown 1.2.19 (MIT), in the app (assets/)
+rolldown 1.5.1 (MIT), in the app (assets/)
 ==============================================================================
 
 MIT License
@@ -1338,7 +1338,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ==============================================================================
-vite 8.3.8 (MIT), in the app (assets/)
+vite 8.4.4 (MIT), in the app (assets/)
 ==============================================================================
 
 # Vite core license
