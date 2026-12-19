@@ -29,7 +29,8 @@
     "places": "Locuri",
     "routes": "Trasee",
     "roads": "Drumuri romane",
-    "battles": "Bătălii"
+    "battles": "Bătălii",
+    "events": "Evenimente"
   },
   "tours": {
     "distance_from": "≈ {{km}} km în linie dreaptă de la oprirea anterioară",
@@ -141,7 +142,8 @@
     "attested": "Atestat: {{span}} ·",
     "tab_people": "Oameni",
     "people_credit": "Cine a locuit aici, după versete (STEP Bible, CC BY 4.0)",
-    "go_to": "Arată {{name}} pe hartă"
+    "go_to": "Arată {{name}} pe hartă",
+    "travel": "Zile de drum de aici (modelul ORBIS)"
   },
   "time": {
     "play": "Pornește",
@@ -379,5 +381,15 @@
   "a11y": {
     "opened": "Deschis: {{name}}"
   },
-  "tagline": "un atlas al istoriei biblice"
+  "tagline": "un atlas al istoriei biblice",
+  "travel": {
+    "title": "Zile de drum de la {{name}}",
+    "days": "zile pe drum",
+    "note": "Modelul ORBIS (Stanford): o călătorie obișnuită de vară pe la anul 200 d.Hr., pe drum, râu sau mare. O estimare, nu o mărturie.",
+    "none": "Rețeaua ORBIS nu duce nicăieri de aici.",
+    "error": "Zilele de drum nu s-au putut încărca. Încearcă mai târziu.",
+    "tip_one": "≈ {{count}} zi de drum",
+    "tip_few": "≈ {{count}} zile de drum",
+    "tip_other": "≈ {{count}} de zile de drum"
+  }
 }

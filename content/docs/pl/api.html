@@ -64,6 +64,43 @@ description: Miejsca, wymieniające je wersety, wydarzenia i trasy jako pliki JS
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          jedno miejsce: jego rekord jak w <code>places.json</code>, wersety, które je wymieniają, w
+          kolejności Biblii, oraz identyfikatory jego wydarzeń, bitew, tras (z każdym przystankiem w
+          tym miejscu, liczonym od 1) i pytań; stary identyfikator scalonego rekordu (zob.
+          <code>aliases</code>) nie ma własnego pliku
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>miejsca z <code>places.json</code> jako punkty GeoJSON (RFC 7946), dla map i GIS</td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          trasy jako GeoJSON, dla map i GIS: podróż jako linie od przystanku do przystanku, każdy
+          odcinek oznaczony <code>land</code>, <code>sea</code> lub <code>untold</code> (tekst nie
+          mówi, którędy, więc linia jest prosta); trasa, która nie jest podróżą, jak Kościoły, do
+          których trafił list, jako jej przystanki
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          wydarzenia z <code>events.json</code>, które mają miejsce lub miasto świata starożytnego,
+          jako punkty GeoJSON, każde z rekordem jako właściwościami; wydarzenia bez miejsca w nim
+          nie ma
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          bitwy z <code>battles.json</code> jako punkty GeoJSON w ich miejscu, każda z rekordem jako
+          właściwościami
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           werset → miejsca, które wymienia, jeden plik na księgę (<code>Gen</code>,

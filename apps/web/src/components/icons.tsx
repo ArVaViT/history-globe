@@ -233,5 +233,12 @@ export const Swords = icon(
     <path d="m3 19 2 2" />
   </>,
 );
+/** A dated event's mark on the map: a ring round a dot (the events layer). */
+export const CircleDot = icon(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="12" r="1" />
+  </>,
+);
 export const ChevronRight = icon(<path d="m9 18 6-6-6-6" />);
 export const ChevronLeft = icon(<path d="m15 18-6-6 6-6" />);

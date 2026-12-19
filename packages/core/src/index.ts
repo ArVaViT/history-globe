@@ -22,8 +22,15 @@ export {
   type PolityName,
   type Renderer,
   type RendererEvents,
+  type TravelPoint,
 } from "./renderer.ts";
 export { stopLegs, type RouteLeg } from "./route-lines.ts";
 export { DEFAULT_STATE, type GlobeState, type LayerVisibility } from "./state.ts";
-export { MAP_FONT, MAP_FONT_ITALIC, NT_FROM, POLITY_COLORS } from "./style-expressions.ts";
+export {
+  MAP_FONT,
+  MAP_FONT_ITALIC,
+  NT_FROM,
+  POLITY_COLORS,
+  TRAVEL_COLORS,
+} from "./style-expressions.ts";
 export { buildStyle, type StyleOptions } from "./style.ts";

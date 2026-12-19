@@ -5,8 +5,11 @@
  * The candidate sites of a place whose location is not settled, as its static page lists
  * them (scripts/build-pages.ts): every candidate the data build ships (sites.geojson, the
  * best six of OpenBible's), with its share of OpenBible's assessment, its distance from the
- * map's point, the one the map's point stands on and why, OpenBible's vote count, and the
- * works that argue for it where the place's article cites them (content/candidate-sources.json).
+ * map's point, the one the map's point stands on and why, and the works that argue for it
+ * where the place's article cites them (content/candidate-sources.json). OpenBible's vote
+ * count is not shown beside each: it counts assessments, not the share, and beside the share
+ * read as a contradiction (Naur 8 % with 10 votes, Sahab 50 % with 6). It speaks only where
+ * the map's choice rests on it (`reasonOf`).
  *
  * Which places: a disputed one; a tentative one (OpenBible's score under 600); or one where a
  * rival holds a tenth of the assessment or more (Cana: Kafr Kanna). Capernaum, Tell Hum 100
@@ -153,7 +156,6 @@ export interface CandidateRow {
   readonly onMap: boolean;
   /** Distance from the map's point, in words; undefined on the map's own candidate. */
   readonly distance?: string | undefined;
-  readonly votes?: string | undefined;
   /** The works the article cites for this candidate, in the language. */
   readonly sources: readonly string[];
 }
@@ -180,7 +182,12 @@ export function candidateList(
 ): CandidateList {
   const w = CANDIDATE_WORDS[l];
   const onMap = mapCandidate(p, sites);
-  const ordered = onMap ? [onMap, ...sites.filter((s) => s !== onMap)] : [...sites];
+  // A rival OpenBible rates at 0 % is left out, as the card leaves it out
+  // (apps/web/src/components/PlaceCard.tsx), unless the article argues for it.
+  const listed = sites.filter(
+    (s) => s !== onMap && (s.share === undefined || shareOf(s) > 0 || sources(s.ref).length > 0),
+  );
+  const ordered = onMap ? [onMap, ...listed] : listed;
   const fmt = new Intl.NumberFormat(l);
   const rows = ordered.map((s) => ({
     label: labelOf(s, l),
@@ -190,7 +197,6 @@ export function candidateList(
         : shareText(l, { share: s.share, share_fine: s.share_fine }),
     onMap: s === onMap,
     distance: s === onMap ? undefined : distanceText(distanceKm(p.at, s.at), l),
-    votes: s.votes === undefined ? undefined : w.votes(fmt.format(s.votes)),
     sources: sources(s.ref),
   }));
   const reason = reasonOf(sites, onMap, hand);
@@ -392,8 +398,7 @@ export function candidatesHtml(
       : r.distance
         ? ` <span class="dist">· ${e(r.distance)}</span>`
         : "";
-    const refs = [...r.sources, ...(r.votes ? [r.votes] : [])];
-    const ref = refs.length ? `<span class="ref">${refs.map(e).join(" · ")}</span>` : "";
+    const ref = r.sources.length ? `<span class="ref">${r.sources.map(e).join(" · ")}</span>` : "";
     return `<li${r.onMap ? ' class="on-map"' : ""}>${name}${share}${where}${ref}</li>`;
   });
   return `

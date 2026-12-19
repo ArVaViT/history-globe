@@ -66,6 +66,45 @@ description: Los lugares, los versículos que los nombran, los acontecimientos y
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          un lugar: su registro tal como en <code>places.json</code>, los versículos que lo nombran,
+          en el orden de la Biblia, y los ids de sus acontecimientos, batallas, rutas (con cada
+          parada allí, contadas desde 1) y preguntas; el id antiguo de un registro fusionado (véase
+          <code>aliases</code>) no tiene archivo propio
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          los lugares de <code>places.json</code> como puntos GeoJSON (RFC 7946), para mapas y SIG
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          las rutas como GeoJSON, para mapas y SIG: un viaje como líneas de parada en parada, cada
+          tramo marcado <code>land</code>, <code>sea</code> o <code>untold</code> (el texto no dice
+          el camino, así que la línea es recta); una ruta que no es un viaje, como las iglesias a
+          las que fue una carta, como sus paradas
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          los acontecimientos de <code>events.json</code> que tienen un lugar o una ciudad del mundo
+          antiguo, como puntos GeoJSON, cada uno con su registro como propiedades; un acontecimiento
+          sin lugar no está
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          las batallas de <code>battles.json</code> como puntos GeoJSON en su lugar, cada una con su
+          registro como propiedades
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           un versículo → los lugares que nombra, un archivo por libro (<code>Gen</code>,

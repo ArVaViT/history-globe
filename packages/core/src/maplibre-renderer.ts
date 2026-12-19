@@ -28,11 +28,12 @@ import {
   type PolityName,
   type Renderer,
   type RendererEvents,
+  type TravelPoint,
 } from "./renderer.ts";
 import { currentLegWay, type RouteLeg, routeLines } from "./route-lines.ts";
 import { stopDiscs } from "./route-stops.ts";
 import { DEFAULT_STATE, type LayerVisibility } from "./state.ts";
-import { ROAD_MINZOOM, ROADS_FROM } from "./style-expressions.ts";
+import { EVENT_RING, ROAD_MINZOOM, ROADS_FROM } from "./style-expressions.ts";
 import { buildStyle, layersInGroup, seaLabels, type StyleOptions } from "./style.ts";
 import { WheelClassifier } from "./wheel.ts";
 
@@ -174,6 +175,8 @@ export class MapLibreRenderer implements Renderer {
   };
   private year: number;
   private battles: "no" | "loading" | "yes" = "no";
+  /** The dated events' marks (events.geojson): loaded the first time their layer is on. */
+  private eventMarks: "no" | "loading" | "yes" = "no";
   /** The Bible alone (a setting): the places, events and battles it does not name off. */
   private bibleOnly = false;
   /** Whether the route has stops, and whether their discs are drawn (the routes layer on). */
@@ -208,6 +211,7 @@ export class MapLibreRenderer implements Renderer {
       routes: layersInGroup(style, "routes"),
       roads: layersInGroup(style, "roads"),
       battles: layersInGroup(style, "battles"),
+      events: layersInGroup(style, "events"),
     };
     this.allPlaces = o.places;
     this.places = o.places;
@@ -263,6 +267,7 @@ export class MapLibreRenderer implements Renderer {
       // A link may open close in, on a Roman year, without moving the map afterwards.
       this.loadRoads();
       this.loadBattles();
+      this.loadEvents();
     });
     this.installReady();
     this.installPointer();
@@ -380,18 +385,35 @@ export class MapLibreRenderer implements Renderer {
         )
       );
     };
-    // A battle's mark opens the place it was fought at (its card tells the battle). A little
-    // room round the point: a finger on a phone lands near the mark, not on it.
-    const battleAt = (e: MapMouseEvent) =>
-      this.loaded && this.battles === "yes" && this.layers.battles
-        ? (this.map.queryRenderedFeatures(
-            [
-              [e.point.x - 8, e.point.y - 8],
-              [e.point.x + 8, e.point.y + 8],
-            ],
-            { layers: ["battle-icon"] },
-          )[0]?.properties as Record<string, unknown> | undefined)
-        : undefined;
+    // A battle's mark opens the place it was fought at (its card tells the battle), and an
+    // event's the place it happened at; both are named on hover with their year. A little
+    // room round the point: a finger on a phone lands near the mark, not on it. An event's
+    // ring is caught only on the ring itself, not over the disc inside it: a neighbour's dot
+    // or name within the ring (Bethlehem by Jerusalem) stays the neighbour's, and so does one
+    // that lies on the ring itself, zoomed out: the place under the pointer comes first.
+    const battleAt = (e: MapMouseEvent) => {
+      if (!this.loaded) return undefined;
+      const box = (r: number): [maplibregl.PointLike, maplibregl.PointLike] => [
+        [e.point.x - r, e.point.y - r],
+        [e.point.x + r, e.point.y + r],
+      ];
+      if (this.battles === "yes" && this.layers.battles) {
+        const battle = this.map.queryRenderedFeatures(box(8), { layers: ["battle-icon"] })[0];
+        if (battle) return battle.properties as Record<string, unknown>;
+      }
+      if (this.eventMarks !== "yes" || !this.layers.events) return undefined;
+      const onRing = this.map
+        .queryRenderedFeatures(box(EVENT_RING + 6), { layers: ["event-mark"] })
+        .find((f) => {
+          if (f.geometry.type !== "Point") return false;
+          const at = this.map.project(f.geometry.coordinates as [number, number]);
+          return Math.abs(Math.hypot(at.x - e.point.x, at.y - e.point.y) - EVENT_RING) <= 6;
+        });
+      if (!onRing) return undefined;
+      const under = (placeAt(e)?.properties as { id?: string } | undefined)?.id;
+      if (under !== undefined && under !== onRing.properties["place"]) return undefined;
+      return onRing.properties as Record<string, unknown>;
+    };
     // A click on the map itself, told apart from a drag's release, a press that stopped the
     // camera and a double-click (empty-click.ts).
     const empty = emptyClicks(() => {
@@ -461,8 +483,9 @@ export class MapLibreRenderer implements Renderer {
       if (fid !== this.hoveredFeatureId) this.setHoverState(fid);
       const pid = (f?.properties as { id?: string } | undefined)?.id ?? null;
       // Over no place, the states under the pointer: their labels often give way to town
-      // names. "No state here" is sent once, not on every mouse move.
-      const states = pid ? null : this.politiesAtPixel(e.point);
+      // names. "No state here" is sent once, not on every mouse move. Over a battle's or an
+      // event's mark its own tip is enough: two tips at once covered the map.
+      const states = pid || named ? null : this.politiesAtPixel(e.point);
       if (states || this.polityShown) {
         this.polityShown = states !== null;
         this.events.emit("hoverPolity", states, states ? at : null);
@@ -662,6 +685,15 @@ export class MapLibreRenderer implements Renderer {
     });
   }
 
+  /** The events' marks (some hundred kB, every language) load only once their layer is on. */
+  private loadEvents(): void {
+    if (!this.loaded || !this.layers.events || this.eventMarks !== "no") return;
+    this.eventMarks = "loading";
+    void this.fill("events", "events.geojson").then((ok) => {
+      this.eventMarks = ok ? "yes" : "no";
+    });
+  }
+
   /**
    * The Bible alone (a setting): the places of the ancient world it does not name, and the
    * battles it does not tell, step off the map.
@@ -684,6 +716,19 @@ export class MapLibreRenderer implements Renderer {
       this.majorsNow = "";
       this.fillMajors();
       this.edgeDirty = true;
+    });
+  }
+
+  setTravel(points: readonly TravelPoint[] | null): void {
+    this.whenLoaded(() => {
+      void this.map.getSource<GeoJSONSource>("travel")?.setData({
+        type: "FeatureCollection",
+        features: (points ?? []).map((p) => ({
+          type: "Feature",
+          properties: { band: p.band },
+          geometry: { type: "Point", coordinates: [p.at[0], p.at[1]] },
+        })),
+      });
     });
   }
 
@@ -792,6 +837,7 @@ export class MapLibreRenderer implements Renderer {
       this.map.setTerrain(layers.relief ? TERRAIN : null);
       this.loadRoads();
       this.loadBattles();
+      this.loadEvents();
     });
   }
 
@@ -1039,9 +1085,12 @@ export class MapLibreRenderer implements Renderer {
           this.map.setPaintProperty(x.id, x.key, x.to);
         }
       }
-      // No battles on the sheet: their swords crowd round the stops and cover the numbers of
-      // a lesson sheet; the sheet is the tour's.
+      // No battles or events on the sheet: their marks crowd round the stops and cover the
+      // numbers of a lesson sheet; the sheet is the tour's.
       hide("battle-icon");
+      hide("travel-band");
+      hide("event-mark-halo");
+      hide("event-mark");
       // The edge labels were worked out for the screen's view, not the sheet's.
       void this.map
         .getSource<GeoJSONSource>("polity-edge-labels")

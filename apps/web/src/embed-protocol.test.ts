@@ -101,7 +101,7 @@ describe("the embed protocol, as a host's untrusted messages reach it", () => {
         year: Number.NaN,
         tour: "no-such-tour",
         place: "a15257a",
-        layers: { relief: false, roads: "off", battles: false },
+        layers: { relief: false, roads: "off", battles: false, events: true },
         camera: { center: [35.2, 100], zoom: 99 },
       },
     });
@@ -109,6 +109,8 @@ describe("the embed protocol, as a host's untrusted messages reach it", () => {
       ["selectPlace", "a15257a"],
       ["setLayer", "relief", false],
       ["setLayer", "battles", false],
+      // A layer off by default is set the same way.
+      ["setLayer", "events", true],
     ]);
     // The latitude held to the map's 85°, the zoom to 22.
     expect(flyTo).toHaveBeenCalledWith({ center: [expect.closeTo(35.2, 6), 85], zoom: 22 }, 1200);

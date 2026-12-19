@@ -68,6 +68,47 @@ description: Les lieux, les versets qui les nomment, les événements et les par
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          un lieu : son enregistrement tel que dans <code>places.json</code>, les versets qui le
+          nomment, dans l’ordre de la Bible, et les identifiants de ses événements, batailles,
+          parcours (avec chaque étape qu’ils y font, comptée à partir de 1) et questions ; l’ancien
+          identifiant d’un enregistrement fusionné (voir <code>aliases</code>) n’a pas de fichier à
+          lui
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          les lieux de <code>places.json</code> en points GeoJSON (RFC 7946), pour les cartes et les
+          SIG
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          les parcours en GeoJSON, pour les cartes et les SIG : un voyage en lignes d’étape en
+          étape, chaque trajet marqué <code>land</code>, <code>sea</code> ou <code>untold</code> (le
+          texte ne dit pas le chemin, la ligne est donc droite) ; un parcours qui n’est pas un
+          voyage, comme les Églises auxquelles une lettre fut adressée, en ses étapes
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          les événements de <code>events.json</code> qui ont un lieu ou une ville du monde antique,
+          en points GeoJSON, chacun avec son enregistrement pour propriétés ; un événement sans lieu
+          n’y est pas
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          les batailles de <code>battles.json</code> en points GeoJSON à leur lieu, chacune avec son
+          enregistrement pour propriétés
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           un verset → les lieux qu’il nomme, un fichier par livre (<code>Gen</code>,

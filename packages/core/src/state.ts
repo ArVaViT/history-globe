@@ -13,6 +13,8 @@ export interface LayerVisibility {
   readonly roads: boolean;
   /** Battles and sieges, each in its years (content/battles.yaml). */
   readonly battles: boolean;
+  /** Dated events (content/events.yaml), each in its years; off until the reader turns it on. */
+  readonly events: boolean;
 }
 
 export interface TourState {
@@ -67,6 +69,7 @@ export const DEFAULT_STATE: GlobeState = {
     routes: true,
     roads: true,
     battles: true,
+    events: false,
   },
   tour: null,
   focus: null,

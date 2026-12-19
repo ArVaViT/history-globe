@@ -12,7 +12,10 @@ export interface UrlView {
   readonly place?: string;
   readonly camera?: Camera;
   readonly locale?: Locale;
-  /** `hide=relief,roads`: the listed layers off (older links: `layers=`, the listed on). */
+  /**
+   * `hide=relief,roads`: the listed layers off (older links: `layers=`, the listed on);
+   * `show=events`: a layer off by default (OPT_IN_LAYERS) turned on.
+   */
   readonly layers?: LayerVisibility;
   /** A tour to start (its id is checked against the loaded tours). */
   readonly tour?: string;
@@ -53,13 +56,23 @@ export const LAYERS = [
 /** The layers an older `layers=` link could list: a layer added since stays on in it. */
 const LISTED_LAYERS: readonly string[] = ["borders", "places", "relief", "routes", "roads"];
 
-const layersWhere = (on: (layer: (typeof LAYERS)[number]) => boolean): LayerVisibility => ({
+/**
+ * The layers off until the reader turns them on: a link names them in `show=` when they are on,
+ * so the default view keeps a short link and `hide=` keeps meaning what it always meant.
+ */
+export const OPT_IN_LAYERS = ["events"] as const satisfies readonly (keyof LayerVisibility)[];
+
+const layersWhere = (
+  on: (layer: (typeof LAYERS)[number]) => boolean,
+  shown: readonly string[] = [],
+): LayerVisibility => ({
   borders: on("borders"),
   places: on("places"),
   relief: on("relief"),
   routes: on("routes"),
   roads: on("roads"),
   battles: on("battles"),
+  events: shown.includes("events"),
 });
 
 const LOCALE_KEY = "hg:locale";
@@ -154,10 +167,15 @@ export function readUrl(
   const hidden = p.get("hide")?.split(",");
   // `ancient` in an older link is passed over: the ancient world's places are places now.
   const listed = p.get("layers")?.split(",");
+  const shown = (p.get("show")?.split(",") ?? []).filter((l) =>
+    (OPT_IN_LAYERS as readonly string[]).includes(l),
+  );
   if (hidden?.some((l) => (LAYERS as readonly string[]).includes(l))) {
-    view.layers = layersWhere((l) => !hidden.includes(l));
+    view.layers = layersWhere((l) => !hidden.includes(l), shown);
   } else if (listed?.some((l) => (LAYERS as readonly string[]).includes(l))) {
-    view.layers = layersWhere((l) => listed.includes(l) || !LISTED_LAYERS.includes(l));
+    view.layers = layersWhere((l) => listed.includes(l) || !LISTED_LAYERS.includes(l), shown);
+  } else if (shown.length > 0) {
+    view.layers = layersWhere(() => true, shown);
   }
   const tour = p.get("tour");
   if (tour && /^[a-z0-9-]{1,40}$/.test(tour)) {
@@ -215,6 +233,9 @@ export function viewSearch(view: WritableView, current = ""): string {
   p.delete("layers");
   if (off.length > 0) p.set("hide", off.join(","));
   else p.delete("hide");
+  const on = view.layers ? OPT_IN_LAYERS.filter((l) => view.layers?.[l]) : [];
+  if (on.length > 0) p.set("show", on.join(","));
+  else p.delete("show");
   if (view.tour) p.set("tour", view.tour);
   else p.delete("tour");
   // A lesson's places and name stay in the link while one of its places is open (a

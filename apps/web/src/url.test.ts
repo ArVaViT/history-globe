@@ -91,6 +91,7 @@ describe("layers and tour in the link", () => {
       routes: true,
       roads: true,
       battles: true,
+      events: false,
     });
     expect(readUrl("?hide=nonsense").layers).toBeUndefined();
     // The ancient world was a layer of its own: its places are places now.
@@ -105,8 +106,31 @@ describe("layers and tour in the link", () => {
       routes: false,
       roads: false,
       battles: true,
+      events: false,
     });
     expect(readUrl("?layers=nonsense").layers).toBeUndefined();
+  });
+
+  it("reads a layer off by default as on only when show= names it, and writes it back", () => {
+    const on = readUrl("?show=events").layers;
+    expect(on).toEqual({
+      borders: true,
+      places: true,
+      relief: true,
+      routes: true,
+      roads: true,
+      battles: true,
+      events: true,
+    });
+    expect(readUrl("?hide=relief&show=events").layers).toMatchObject({
+      relief: false,
+      events: true,
+    });
+    expect(readUrl("?show=nonsense").layers).toBeUndefined();
+    expect(readUrl("?show=relief").layers).toBeUndefined();
+    const q = new URLSearchParams(viewSearch({ ...view, ...(on ? { layers: on } : {}) }));
+    expect(q.get("show")).toBe("events");
+    expect(q.has("hide")).toBe(false);
   });
 
   it("reads a tour id and rejects anything else", () => {
@@ -122,8 +146,10 @@ describe("layers and tour in the link", () => {
       routes: true,
       roads: true,
       battles: true,
+      events: false,
     };
     expect(new URLSearchParams(viewSearch({ ...view, layers: all })).has("hide")).toBe(false);
+    expect(new URLSearchParams(viewSearch({ ...view, layers: all })).has("show")).toBe(false);
     const q = new URLSearchParams(
       viewSearch({ ...view, layers: { ...all, relief: false }, tour: "paul-1" }, "?layers=x"),
     );

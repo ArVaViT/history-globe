@@ -19,7 +19,7 @@ import {
   candidateKm,
   distanceKm,
 } from "@hg/model";
-import { ArrowLeft, MapPin, Ruler, X, ZoomIn } from "./icons";
+import { ArrowLeft, MapPin, Milestone, Ruler, X, ZoomIn } from "./icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "../i18n";
 import {
@@ -99,6 +99,7 @@ export function PlaceCard({
   photo,
   polities,
   onMeasure,
+  onTravel,
   onLesson,
   pleiades,
   onPerson,
@@ -144,6 +145,8 @@ export function PlaceCard({
   pleiades?: PleiadesLink | undefined;
   /** Opens the distance tool with this place as its first end. */
   onMeasure?: (() => void) | undefined;
+  /** Colours the map by the days of travel from here (ORBIS), where the network reaches it. */
+  onTravel?: (() => void) | undefined;
   /** Opens the lesson tool, this place just added to the lesson. */
   onLesson?: (() => void) | undefined;
   /** Moves the timeline to a year: from a faded place, to one where it stands. */
@@ -324,6 +327,16 @@ export function PlaceCard({
               className="rounded-full p-1.5 text-ink-soft hover:bg-paper-2 hover:text-ink"
             >
               <Ruler className="size-[18px]" />
+            </button>
+          )}
+          {onTravel && (
+            <button
+              onClick={onTravel}
+              aria-label={t("place.travel")}
+              title={t("place.travel")}
+              className="rounded-full p-1.5 text-ink-soft hover:bg-paper-2 hover:text-ink"
+            >
+              <Milestone className="size-[18px]" />
             </button>
           )}
           <button

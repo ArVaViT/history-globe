@@ -36,6 +36,13 @@ Roman roads
   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified: clipped to
   12W-75E, 8N-50N, geometry simplified, segments merged by name (pipeline/roads).
 
+Travel times (the map's "days of travel")
+  Meeks, Scheidel, Weiland and Arcenas. (2014). ORBIS (v2) Network Edge and Node
+  Tables. Stanford Digital Repository. Available at: http://purl.stanford.edu/mn425tz9757.
+  Licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Modified:
+  nodes matched to the map's places (content/orbis-places.json), days rounded to
+  hundredths (pipeline/orbis).
+
 Periods in which places are attested
   Roger Bagnall et al. (eds.), Pleiades: A Gazetteer of Past Places,
   https://pleiades.stoa.org (the form of citation Pleiades asks for). Data

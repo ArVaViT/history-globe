@@ -61,6 +61,16 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "CC-BY-4.0 AND CC-BY-3.0-US"
 
+# Part 3, ORBIS's travel network (CC BY 3.0) and our match of its nodes to the map's places.
+[[annotations]]
+path = ["content/orbis-graph.json", "content/orbis-places.json"]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2026 Vadym Arnaut",
+  "2014 Meeks, Scheidel, Weiland and Arcenas (ORBIS, Stanford University)",
+]
+SPDX-License-Identifier = "CC-BY-4.0 AND CC-BY-3.0"
+
 # Part 3, data built on other open sets, which keep their credit.
 [[annotations]]
 path = "content/tipnr.json"

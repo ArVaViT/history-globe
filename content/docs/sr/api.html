@@ -61,6 +61,42 @@ description: Места, стихови који их помињу, догађа
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          једно место: његов запис као у <code>places.json</code>, стихове који га помињу, по реду
+          Библије, и ИД-ове његових догађаја, битака, тура (са сваком њиховом станицом на том месту,
+          бројано од 1) и питања; стари ИД спојеног записа (види <code>aliases</code>) нема своју
+          датотеку
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>места из <code>places.json</code> као GeoJSON тачке (RFC 7946), за мапе и ГИС</td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          туре као GeoJSON, за мапе и ГИС: путовање као линије од станице до станице, свака деоница
+          означена са <code>land</code>, <code>sea</code> или <code>untold</code> (текст не каже
+          којим путем, па је линија права); тура која није путовање, попут цркава којима је послата
+          посланица, као њене станице
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          догађаје из <code>events.json</code> који имају место или град старог света, као GeoJSON
+          тачке, сваки са својим записом као својствима; догађаја без места у њему нема
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          битке из <code>battles.json</code> као GeoJSON тачке на њиховом месту, свака са својим
+          записом као својствима
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           стих → места која помиње, једна датотека по књизи (<code>Gen</code>, <code>1Kgs</code>,

@@ -215,9 +215,11 @@ export function placeRelatedHtml<
     if (m) {
       const when = formatYear(m.year, l);
       const state = m.state ? (m.state[l] ?? m.state.en) : undefined;
-      // The year and its state, when the picture draws states; the credits of what it draws.
+      // The year and the state the map draws there, when the picture draws states; the credits
+      // of what it draws. Worded as what the map shows ("Borders of states, 1160 BC: …"), not
+      // "Who ruled here": Cliopatria's outlines are coarse, and a claim of rule read as more.
       const caption = state
-        ? `${(dict[l].place.rulers ?? "").replace("{{span}}", when)}${w.colon}${state}`
+        ? `${dict[l].layers.borders ?? ""}, ${when}${w.colon}${state}`
         : m.drawn.states
           ? `${dict[l].layers.borders ?? ""}, ${when}`
           : "";

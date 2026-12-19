@@ -2,7 +2,7 @@
 // Additional terms under section 7: see LICENSING.md
 
 import { YEAR_MAX, YEAR_MIN, type Engine, type LonLat, type Renderer } from "@hg/core";
-import { formatYear, pick, placeName as nameOf } from "@hg/model";
+import { formatYear, orbisYear, pick, placeName as nameOf } from "@hg/model";
 import { X } from "./components/icons";
 import type { Tool } from "./components/ToolsPanel";
 import {
@@ -21,7 +21,7 @@ import { Panel } from "./components/Panel";
 import { Header, HeaderButton } from "./components/Header";
 import { Player } from "./components/Player";
 
-import { loadData, type LoadedData } from "./data";
+import { cachedJson, loadData, type LoadedData } from "./data";
 import { firstPaint } from "./first-paint";
 import { focusNextFrame, LIVE_ID, useCardFocus } from "./focus";
 import { offerAgentTools } from "./webmcp";
@@ -60,6 +60,9 @@ const PersonCard = lazy(() =>
 );
 const PlaceCard = lazy(() =>
   import("./components/PlaceCard").then((m) => ({ default: m.PlaceCard })),
+);
+const TravelView = lazy(() =>
+  import("./components/TravelView").then((m) => ({ default: m.TravelView })),
 );
 const TourStopCard = lazy(() =>
   import("./components/TourStopCard").then((m) => ({ default: m.TourStopCard })),
@@ -131,6 +134,13 @@ export function App({ link }: { link: UrlView }) {
   const [moreOpen, setMoreOpen] = useState(readMore);
   // The tool open (its menu or one of them), or none.
   const [tool, setTool] = useState<Tool | null>(null);
+  // The days of travel from a place (ORBIS), open from its card in the Roman centuries. A trial
+  // until ADR 0024 is accepted: offered only on a link that asks for it (`labs=travel`).
+  const [travelLab] = useState(() =>
+    new URLSearchParams(location.search).get("labs")?.split(",").includes("travel"),
+  );
+  const [travelFrom, setTravelFrom] = useState<string | null>(null);
+  const [travelDays, setTravelDays] = useState<ReadonlyMap<string, number> | null>(null);
   // The distance tool: the first place opened is one end, the next the other; a third
   // opened is a new other end, measured from the same first.
   const [measure, setMeasure] = useState<{ from: string | null; to: string | null }>({
@@ -486,6 +496,32 @@ export function App({ link }: { link: UrlView }) {
     globe?.renderer.setBibleOnly(bibleOnly);
   }, [globe, bibleOnly]);
   const selected = state.selectedPlace ? data?.byId.get(state.selectedPlace)?.props : undefined;
+  // The places ORBIS's network reaches, fetched when a card opens in the Roman centuries: the
+  // card offers the days of travel only from one of them.
+  const romanYear = orbisYear(state.year);
+  // Out of the Roman centuries the view closes, and does not come back by itself.
+  if (!romanYear && travelFrom !== null) setTravelFrom(null);
+  const [orbisPlaces, setOrbisPlaces] = useState<ReadonlySet<string> | null>(null);
+  useEffect(() => {
+    if (!travelLab || !romanYear || !state.selectedPlace || orbisPlaces) return;
+    let live = true;
+    void cachedJson<{ nodes: [number, string | null][] }>("orbis.json")
+      .then((g) => {
+        if (live) setOrbisPlaces(new Set(g.nodes.flatMap(([, id]) => (id ? [id] : []))));
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [travelLab, romanYear, state.selectedPlace, orbisPlaces]);
+  // The ancient sites outside the Bible are not drawn in the Bible mode: no disc for them either.
+  const travelPoint = useCallback(
+    (id: string) => {
+      const place = data?.byId.get(id);
+      return place && !(bibleOnly && place.props.ancient) ? place.info.at : undefined;
+    },
+    [data, bibleOnly],
+  );
   // The place picked wears the ring that breathes out from it (still for a reader who asked
   // for less motion), on the site as in the map-only frame: the eye finds the place without a
   // mark that covers its neighbours. A place named in an article, under the pointer, takes the
@@ -724,11 +760,39 @@ export function App({ link }: { link: UrlView }) {
 
           <Suspense fallback={null}>
             {hoverPlace && hover && (
-              <HoverTip place={hoverPlace} at={hover.at} locale={state.locale} />
+              <HoverTip
+                place={hoverPlace}
+                at={hover.at}
+                locale={state.locale}
+                note={(() => {
+                  const days = travelFrom ? travelDays?.get(hoverPlace.id) : undefined;
+                  // A model's figure to the day reads as fact: whole days, never under one.
+                  return days === undefined
+                    ? undefined
+                    : t("travel.tip", { count: Math.max(1, Math.round(days)) });
+                })()}
+              />
             )}
             {globe && <PolityTip renderer={globe.renderer} locale={state.locale} />}
             {globe && <BattleTip renderer={globe.renderer} locale={state.locale} />}
           </Suspense>
+
+          {globe && travelFrom && romanYear && (
+            <div className="hg-travel absolute left-3 z-[5]">
+              <Suspense fallback={null}>
+                <TravelView
+                  from={travelFrom}
+                  name={placeLabel(travelFrom) ?? ""}
+                  renderer={globe.renderer}
+                  pointOf={travelPoint}
+                  onDays={setTravelDays}
+                  onClose={() => {
+                    setTravelFrom(null);
+                  }}
+                />
+              </Suspense>
+            </div>
+          )}
 
           {error && (
             <Panel className="absolute top-1/2 left-1/2 -translate-1/2 px-6 py-4 text-ink">
@@ -1158,6 +1222,15 @@ export function App({ link }: { link: UrlView }) {
                         onLesson={() => {
                           openTool("lesson");
                         }}
+                        onTravel={
+                          travelLab && romanYear && orbisPlaces?.has(selected.id)
+                            ? () => {
+                                setTravelFrom(selected.id);
+                                // On a phone the card would cover the map it colours.
+                                if (narrow || sideways) engine.selectPlace(null);
+                              }
+                            : undefined
+                        }
                         photo={shortFrame ? undefined : data.photos[selected.id]}
                         onPerson={(i) => {
                           setPlaying(false);

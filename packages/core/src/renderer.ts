@@ -29,6 +29,12 @@ export function polityText(p: PolityName, locale: string): { name: string; vassa
   return { name: p.names?.[locale] ?? p.name, ...(vassal ? { vassal } : {}) };
 }
 
+/** A place reached in the travel-time view: where it is and its band of days (0–4). */
+export interface TravelPoint {
+  readonly at: LonLat;
+  readonly band: number;
+}
+
 export interface BattleInfo {
   /** The battle's name in each language the data has it in; English always. */
   readonly names: Readonly<Partial<Record<Locale, string>>> & { readonly en: string };
@@ -90,6 +96,11 @@ export interface Renderer {
   setBibleOnly(on: boolean): void;
   /** Names kept off the map (a quiz's answers until given): place ids, or none. */
   setHiddenNames(ids: readonly string[]): void;
+  /**
+   * Days of travel from a place (the ORBIS model, packages/model/src/orbis.ts): each place it
+   * reaches coloured by its band, 0 (within 3 days) to 4 (over 30); null takes them off.
+   */
+  setTravel(points: readonly TravelPoint[] | null): void;
   setRoute(
     coordinates: readonly LonLat[],
     currentIndex: number,

@@ -27,7 +27,8 @@
     "places": "Platser",
     "routes": "Rutter",
     "roads": "Romerska vägar",
-    "battles": "Strider"
+    "battles": "Strider",
+    "events": "Händelser"
   },
   "tours": {
     "distance_from": "≈ {{km}} km fågelvägen från föregående stopp",
@@ -134,7 +135,8 @@
     "attested": "Belagd: {{span}} ·",
     "tab_people": "Personer",
     "people_credit": "Vilka som bodde här, enligt verserna (STEP Bible, CC BY 4.0)",
-    "go_to": "Visa {{name}} på kartan"
+    "go_to": "Visa {{name}} på kartan",
+    "travel": "Resdagar härifrån (modellen ORBIS)"
   },
   "time": {
     "play": "Spela",
@@ -368,5 +370,14 @@
   "a11y": {
     "opened": "Öppnat: {{name}}"
   },
-  "tagline": "en atlas över Bibelns historia"
+  "tagline": "en atlas över Bibelns historia",
+  "travel": {
+    "title": "Resdagar från {{name}}",
+    "days": "dagar på resa",
+    "note": "Modellen ORBIS (Stanford): en vanlig sommarresa omkring år 200 e.Kr., på väg, flod eller hav. En uppskattning, inte en uppteckning.",
+    "none": "ORBIS:s nätverk leder ingenstans härifrån.",
+    "error": "Resdagarna kunde inte läsas in. Försök igen senare.",
+    "tip_one": "≈ {{count}} resdag",
+    "tip_other": "≈ {{count}} resdagar"
+  }
 }

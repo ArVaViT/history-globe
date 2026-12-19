@@ -63,6 +63,46 @@ description: De plaatsen, de verzen die ze noemen, de gebeurtenissen en de route
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          één plaats: haar record zoals in <code>places.json</code>, de verzen die haar noemen, in
+          de volgorde van de Bijbel, en de id’s van haar gebeurtenissen, veldslagen, routes (met
+          elke halte daar, geteld vanaf 1) en vragen; de oude id van een samengevoegd record (zie
+          <code>aliases</code>) heeft geen eigen bestand
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          de plaatsen van <code>places.json</code> als GeoJSON-punten (RFC 7946), voor kaarten en
+          GIS
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          de routes als GeoJSON, voor kaarten en GIS: een reis als lijnen van halte tot halte, elk
+          traject aangeduid als <code>land</code>, <code>sea</code> of <code>untold</code> (de tekst
+          noemt de weg niet, dus de lijn is recht); een route die geen reis is, zoals de gemeenten
+          waar een brief heen ging, als haar haltes
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          de gebeurtenissen van <code>events.json</code> met een plaats of een stad van de oude
+          wereld, als GeoJSON-punten, elk met haar record als eigenschappen; een gebeurtenis zonder
+          plaats staat er niet in
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          de veldslagen van <code>battles.json</code> als GeoJSON-punten op hun plaats, elk met zijn
+          record als eigenschappen
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           een vers → de plaatsen die het noemt, één bestand per boek (<code>Gen</code>,
