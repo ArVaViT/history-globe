@@ -6,7 +6,7 @@ import type { Camera, Engine, Renderer } from "@hg/core";
 import { chapterFocus, chapterOf, withoutYear } from "./chapter";
 import type { LoadedData } from "./data";
 import type { EmbedView } from "./embed";
-import { cameraInRange, LAYERS } from "./url";
+import { cameraInRange, LAYERS, OPT_IN_LAYERS } from "./url";
 
 const viewOf = (engine: Engine): EmbedView => {
   const s = engine.store.get();
@@ -122,7 +122,7 @@ export function attachEmbed(
     )
       engine.selectPlace(place);
     if (v.layers)
-      for (const k of LAYERS) {
+      for (const k of [...LAYERS, ...OPT_IN_LAYERS]) {
         const on = v.layers[k];
         if (typeof on === "boolean" && on !== s.layers[k]) engine.setLayer(k, on);
       }

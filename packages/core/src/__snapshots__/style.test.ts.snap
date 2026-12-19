@@ -12221,6 +12221,162 @@ exports[`style > is built as before 1`] = `
       "filter": [
         "all",
         [
+          ">=",
+          [
+            "global-state",
+            "year",
+          ],
+          [
+            "-",
+            [
+              "get",
+              "year",
+            ],
+            5,
+          ],
+        ],
+        [
+          "<=",
+          [
+            "global-state",
+            "year",
+          ],
+          [
+            "+",
+            [
+              "get",
+              "year",
+            ],
+            5,
+          ],
+        ],
+        [
+          "any",
+          [
+            "!",
+            [
+              "boolean",
+              [
+                "global-state",
+                "bibleOnly",
+              ],
+              false,
+            ],
+          ],
+          [
+            "has",
+            "ref",
+          ],
+        ],
+      ],
+      "id": "event-mark-halo",
+      "metadata": {
+        "group": "events",
+      },
+      "paint": {
+        "circle-opacity": 0,
+        "circle-radius": 15,
+        "circle-stroke-color": "#f6efe1",
+        "circle-stroke-opacity": 0.85,
+        "circle-stroke-width": 5,
+      },
+      "source": "events",
+      "type": "circle",
+    },
+    {
+      "filter": [
+        "all",
+        [
+          ">=",
+          [
+            "global-state",
+            "year",
+          ],
+          [
+            "-",
+            [
+              "get",
+              "year",
+            ],
+            5,
+          ],
+        ],
+        [
+          "<=",
+          [
+            "global-state",
+            "year",
+          ],
+          [
+            "+",
+            [
+              "get",
+              "year",
+            ],
+            5,
+          ],
+        ],
+        [
+          "any",
+          [
+            "!",
+            [
+              "boolean",
+              [
+                "global-state",
+                "bibleOnly",
+              ],
+              false,
+            ],
+          ],
+          [
+            "has",
+            "ref",
+          ],
+        ],
+      ],
+      "id": "event-mark",
+      "metadata": {
+        "group": "events",
+      },
+      "paint": {
+        "circle-opacity": 0,
+        "circle-radius": 15,
+        "circle-stroke-color": "#b88a2e",
+        "circle-stroke-opacity": [
+          "case",
+          [
+            "boolean",
+            [
+              "get",
+              "approx",
+            ],
+            false,
+          ],
+          0.8,
+          1,
+        ],
+        "circle-stroke-width": [
+          "case",
+          [
+            "boolean",
+            [
+              "get",
+              "approx",
+            ],
+            false,
+          ],
+          2,
+          3,
+        ],
+      },
+      "source": "events",
+      "type": "circle",
+    },
+    {
+      "filter": [
+        "all",
+        [
           "all",
           [
             "all",
@@ -18556,6 +18712,13 @@ exports[`style > is built as before 1`] = `
         "https://example.test/{z}/{x}/{y}.webp",
       ],
       "type": "raster-dem",
+    },
+    "events": {
+      "data": {
+        "features": [],
+        "type": "FeatureCollection",
+      },
+      "type": "geojson",
     },
     "majors": {
       "data": {

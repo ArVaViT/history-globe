@@ -48,6 +48,7 @@ import {
   labelledAtZoom,
   LABEL_PADDING,
   BATTLE_YEAR_WINDOW,
+  EVENT_RING,
   HOVER_STATE,
   ROAD_MINZOOM,
   ROADS_FROM,
@@ -837,6 +838,52 @@ const LABEL_LAYERS: LayerSpecification[] = [
       "text-halo-blur": 0.6,
     },
   },
+  {
+    // Dated events (events.geojson) within BATTLE_YEAR_WINDOW of the year: a gold ring round
+    // their place's own mark, so it is read as that place's, not a neighbour's (a ring set
+    // beside it sat under Samaria's name for Jerusalem's tunnel on a phone). A full line for a
+    // year the sources give, a thinner, fainter one for a "c." one; a light halo under it, as under the names, so the
+    // gold holds on the tan of the land. Named only on hover, as on the
+    // slider: a label on every mark is the clutter this map avoids. Drawn under the towns'
+    // names, so a ring never covers one. Under "the Bible alone",
+    // only the events it tells (with a `ref`). The layer is off until the reader turns it on.
+    id: "event-mark-halo",
+    type: "circle",
+    source: "events",
+    metadata: { group: "events" },
+    filter: [
+      "all",
+      [">=", YEAR, ["-", ["get", "year"], BATTLE_YEAR_WINDOW]],
+      ["<=", YEAR, ["+", ["get", "year"], BATTLE_YEAR_WINDOW]],
+      ["any", ["!", ["boolean", ["global-state", "bibleOnly"], false]], ["has", "ref"]],
+    ],
+    paint: {
+      "circle-radius": EVENT_RING,
+      "circle-opacity": 0,
+      "circle-stroke-color": T.halo,
+      "circle-stroke-width": 5,
+      "circle-stroke-opacity": 0.85,
+    },
+  },
+  {
+    id: "event-mark",
+    type: "circle",
+    source: "events",
+    metadata: { group: "events" },
+    filter: [
+      "all",
+      [">=", YEAR, ["-", ["get", "year"], BATTLE_YEAR_WINDOW]],
+      ["<=", YEAR, ["+", ["get", "year"], BATTLE_YEAR_WINDOW]],
+      ["any", ["!", ["boolean", ["global-state", "bibleOnly"], false]], ["has", "ref"]],
+    ],
+    paint: {
+      "circle-radius": EVENT_RING,
+      "circle-opacity": 0,
+      "circle-stroke-color": T.gold,
+      "circle-stroke-width": ["case", ["boolean", ["get", "approx"], false], 2, 3],
+      "circle-stroke-opacity": ["case", ["boolean", ["get", "approx"], false], 0.8, 1],
+    },
+  },
   placeLabel(false),
   {
     // Battles and sieges within BATTLE_YEAR_WINDOW of the year, beside their place. Placed
@@ -1125,6 +1172,8 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
       "roads-minor": { type: "geojson", data: { type: "FeatureCollection", features: [] } },
       // Filled once the map has loaded (MapLibreRenderer.loadBattles).
       battles: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+      // Filled when the events layer is first turned on (MapLibreRenderer.loadEvents).
+      events: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     },
     layers: [...BASE_LAYERS, ...WAY_LAYERS, ...LABEL_LAYERS],
   };

@@ -512,3 +512,5 @@ export const ROAD_MINZOOM = { major: 5, minor: 7 } as const;
 
 /** A battle shows this many years either side of its own: one step of the slider. */
 export const BATTLE_YEAR_WINDOW = 5;
+/** An event's ring round its place's mark, in px: clear of the great towns' own rings. */
+export const EVENT_RING = 15;

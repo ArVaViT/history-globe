@@ -1028,6 +1028,45 @@ writes.push([
   }),
 ]);
 
+// The events at a place or an ancient site, drawn on the map in their years when the events
+// layer is on (events.geojson); one told again as a battle (`event` in battles.yaml) is drawn
+// once, as the battle, and one on a battlefield is in battles.geojson already. `place` is the
+// card a click opens: the place, or the ancient site, which the map knows by the same id.
+writes.push([
+  join(out, "events.geojson"),
+  JSON.stringify({
+    type: "FeatureCollection",
+    features: events.flatMap((e) => {
+      if (battles.some((b) => b.event === e.id)) return [];
+      const place = e.place ?? e.site?.id;
+      const at = e.place
+        ? pointOf.get(e.place)
+        : e.site
+          ? ([e.site.lon, e.site.lat] as const)
+          : undefined;
+      if (!place || !at) return [];
+      return [
+        {
+          type: "Feature",
+          properties: {
+            id: e.id,
+            place,
+            year: e.year,
+            ...(e.approximate ? { approx: true } : {}),
+            en: e.title.en,
+            ru: e.title.ru,
+            ...Object.fromEntries(
+              NAME_LOCALES.flatMap((l) => (e.title[l] ? [[l, e.title[l]]] : [])),
+            ),
+            ...(e.ref ? { ref: e.ref } : {}),
+          },
+          geometry: { type: "Point", coordinates: [at[0], at[1]] },
+        },
+      ];
+    }),
+  }),
+]);
+
 // A tour stop the map draws faded in its year (not yet built, in ruins, gone, or
 // named only in the New Testament before its events: apps/web/src/data.ts beforeItsTime)
 // is almost always a wrong year. Warned, not refused: a stop at a ruin can be meant.

@@ -474,6 +474,25 @@ describe("marks and names never pile up", () => {
       if (l.type === "circle") expect(["places", "battles"]).not.toContain(l.source);
   });
 
+  it("shows an event's mark within a slider step of its year, under the Bible alone only if told", () => {
+    const mark = layerById("event-mark");
+    const fall = { year: -721, en: "The fall of Samaria" };
+    expect(passes(mark, { year: -721 }, 6, fall)).toBe(true);
+    expect(passes(mark, { year: -716 }, 6, fall)).toBe(true);
+    expect(passes(mark, { year: -726 }, 6, fall)).toBe(true);
+    expect(passes(mark, { year: -715 }, 6, fall)).toBe(false);
+    expect(passes(mark, { year: -727 }, 6, fall)).toBe(false);
+    // The Bible alone keeps only what it tells: Uruk's tablets go, Samaria with its verse stays.
+    expect(passes(mark, { year: -721, bibleOnly: true }, 6, fall)).toBe(false);
+    expect(passes(mark, { year: -721, bibleOnly: true }, 6, { ...fall, ref: "2Kgs.17.6" })).toBe(
+      true,
+    );
+    // Its own source and its own group: the events layer turns it on and off, nothing else.
+    expect(mark.type).toBe("circle");
+    expect("source" in mark && mark.source).toBe("events");
+    expect(mark.metadata).toEqual({ group: "events" });
+  });
+
   it("lets a mark give way, except the reader's picks and the great towns", () => {
     // The great towns are thinned among themselves in code (majors.ts), not by MapLibre.
     const allowed = new Set(["place-label-picked", "place-label-selected", "place-label-major"]);
