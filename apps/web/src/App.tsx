@@ -305,12 +305,17 @@ export function App({ link }: { link: UrlView }) {
 
   useEffect(() => {
     // The map's own words come from the dictionary, which a first switch to a language
-    // loads: the map is relabelled once it is in.
+    // loads: the map is relabelled once it is in, if it is still the map on screen (a globe
+    // made again meanwhile, as React's StrictMode does in development, has its own turn).
+    let live = true;
     void i18n.changeLanguage(state.locale).then(() => {
       // A quicker switch since then has the last word: no older language relabels the map.
-      if (i18n.language === state.locale) globe?.renderer.setLocale(state.locale);
+      if (live && i18n.language === state.locale) globe?.renderer.setLocale(state.locale);
     });
     document.documentElement.lang = state.locale;
+    return () => {
+      live = false;
+    };
   }, [i18n, state.locale, globe]);
 
   useUrlSync(globe, data, measured, link);
