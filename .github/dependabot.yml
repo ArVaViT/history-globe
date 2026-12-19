@@ -25,6 +25,13 @@ updates:
     ignore:
       # Pinned on purpose (ADR 0004): an upgrade is a PR of its own.
       - dependency-name: maplibre-gl
+      # MapLibre's own libraries, pinned to the versions maplibre-gl carries (geojson-vt
+      # models its tiling in scripts/water-tiles.test.ts): their majors come with MapLibre
+      # 6.13 or later, held back by the JS budget (#145).
+      - dependency-name: "@maplibre/geojson-vt"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@maplibre/maplibre-gl-style-spec"
+        update-types: ["version-update:semver-major"]
       # typescript-eslint does not support TypeScript 7 yet; lift this once it does.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
