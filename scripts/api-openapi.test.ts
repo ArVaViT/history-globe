@@ -29,6 +29,17 @@ const philippi = {
 };
 
 describe("the API description", () => {
+  it("gives each file the media type the host serves it with", () => {
+    const paths = spec.paths as Record<
+      string,
+      { get: { responses: { "200": { content: Record<string, unknown> } } } }
+    >;
+    for (const [path, item] of Object.entries(paths))
+      expect([path, Object.keys(item.get.responses["200"].content)]).toEqual([
+        path,
+        [path.endsWith(".geojson") ? "application/geo+json" : "application/json"],
+      ]);
+  });
   it("describes every file build-api.ts writes", () => {
     for (const path of [
       "/index.json",

@@ -161,7 +161,7 @@ const tipnr = (
 const spec = openApi("1") as {
   paths: Record<
     string,
-    { get: { responses: { "200": { content: { "application/json": { schema: object } } } } } }
+    { get: { responses: { "200": { content: Record<string, { schema: object }> } } } }
   >;
   components: { schemas: Record<string, object> };
 };
@@ -169,7 +169,9 @@ const schemaOf = (file: string) => {
   const path = `/${file
     .replace(/^(verses|chapters)\/[^/]+\.json$/, "$1/{book}.json")
     .replace(/^places\/[^/]+\.json$/, "places/{id}.json")}`;
-  return spec.paths[path]?.get.responses["200"].content["application/json"].schema;
+  // One media type per file: application/json, or application/geo+json for .geojson.
+  const content = spec.paths[path]?.get.responses["200"].content;
+  return content ? Object.values(content)[0]?.schema : undefined;
 };
 const apiErrors: string[] = [];
 const write = (file: string, value: unknown) => {
