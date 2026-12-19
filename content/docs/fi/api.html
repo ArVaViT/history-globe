@@ -66,6 +66,46 @@ description: Paikat, niitä mainitsevat jakeet, tapahtumat ja kierrokset JSON-ti
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          yksi paikka: sen tietue kuten tiedostossa <code>places.json</code>, sen mainitsevat jakeet
+          Raamatun järjestyksessä sekä sen tapahtumien, taistelujen, kierrosten (kunkin siellä
+          olevan pysäkin järjestysnumero 1:stä alkaen) ja kysymysten tunnisteet; yhdistetyn tietueen
+          vanhalla tunnisteella (ks. <code>aliases</code>) ei ole omaa tiedostoa
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          tiedoston <code>places.json</code> paikat GeoJSON-pisteinä (RFC 7946) karttoja ja
+          paikkatietojärjestelmiä varten
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          kierrokset GeoJSON-muodossa karttoja ja paikkatietojärjestelmiä varten: matka viivoina
+          pysäkiltä pysäkille, kukin osuus merkittynä <code>land</code>, <code>sea</code> tai
+          <code>untold</code> (teksti ei kerro reittiä, joten viiva on suora); kierros, joka ei ole
+          matka, kuten seurakunnat, joille kirje lähetettiin, pysäkkeinään
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          tiedoston <code>events.json</code> tapahtumat, joilla on paikka tai antiikin maailman
+          kaupunki, GeoJSON-pisteinä, kukin tietueensa ominaisuuksina; tapahtuma, jolla ei ole
+          paikkaa, ei ole mukana
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          tiedoston <code>battles.json</code> taistelut GeoJSON-pisteinä paikassaan, kukin
+          tietueensa ominaisuuksina
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           jae → sen mainitsemat paikat, yksi tiedosto kirjaa kohden (<code>Gen</code>,

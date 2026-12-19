@@ -10,6 +10,12 @@
  *   index.json           what is here, the licence and the credits it asks for
  *   places.json          every place: id, names in each language, kind, point, how many verses
  *                        name it, its page in each language
+ *   places/<id>.json     one place: its record, the verses that name it, its events, battles,
+ *                        tours and questions by id
+ *   places.geojson       places.json as GeoJSON points, for maps and GIS
+ *   events.geojson       events.json's events with a place, as GeoJSON points
+ *   battles.geojson      battles.json as GeoJSON points
+ *   tours.geojson        the tours as GeoJSON: a journey's legs as lines, other tours' stops
  *   verses/<Book>.json   "Gen.12.6" → the ids of the places that verse names, one file a book
  *   events.json          dated events, with `ref` where the Bible tells the event
  *   battles.json         battles and sieges: place, year, sides, outcome, `ref` where told
@@ -94,6 +100,7 @@ const content = JSON.parse(readFileSync(join(data, "content.json"), "utf8")) as 
     approximate?: boolean;
     title: Record<string, string>;
     people?: string[];
+    walked?: false;
     stops: {
       place: string;
       ref?: string;
@@ -128,6 +135,7 @@ const CREDIT = [
 // Fresh each build: a book or file that is gone must not linger.
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "verses"), { recursive: true });
+mkdirSync(join(out, "places"), { recursive: true });
 // The places' records in Wikidata (OpenBible's links, content/wikidata.json) and Pleiades.
 const wikidata = (
   JSON.parse(readFileSync(join(root, "content/wikidata.json"), "utf8")) as {
@@ -158,7 +166,9 @@ const spec = openApi("1") as {
   components: { schemas: Record<string, object> };
 };
 const schemaOf = (file: string) => {
-  const path = `/${file.replace(/^(verses|chapters)\/[^/]+\.json$/, "$1/{book}.json")}`;
+  const path = `/${file
+    .replace(/^(verses|chapters)\/[^/]+\.json$/, "$1/{book}.json")
+    .replace(/^places\/[^/]+\.json$/, "places/{id}.json")}`;
   return spec.paths[path]?.get.responses["200"].content["application/json"].schema;
 };
 const apiErrors: string[] = [];
@@ -254,40 +264,39 @@ const namesOf = (id: string): Record<string, string> => {
   const own = content.names[id] ?? {};
   return Object.fromEntries(LOCALES.flatMap((l) => (l !== "en" && own[l] ? [[l, own[l]]] : [])));
 };
-write(
-  "places.json",
-  canaries
-    .swap("api/v1/places.json", places, (f) => f.properties.id)
-    .map(({ properties: p, geometry: g }) =>
-      canaries.keys("api/v1/places.json", p.id, {
-        id: p.id,
-        name: p.name,
-        ...(content.names[p.id] ? { names: namesOf(p.id) } : {}),
-        // The first version's field, the same as names.ru: kept for the sites that read it.
-        ...(content.names[p.id]?.ru ? { name_ru: content.names[p.id]?.ru } : {}),
-        kind: p.kind,
-        lon: g.coordinates[0],
-        lat: g.coordinates[1],
-        ...(p.disputed ? { disputed: true } : {}),
-        // How sure the identification is, OpenBible's score of it, and the candidate sites
-        // (added 2026-11-25: readers ignore a new field).
-        ...(certaintyOf(p) ? { certainty: certaintyOf(p) } : {}),
-        ...(p.confidence !== undefined ? { confidence: p.confidence } : {}),
-        ...(sitesByPlace.has(p.id) ? { sites: sitesOf(p.id) } : {}),
-        // Another record of the same place under a repeated name (OpenBible keeps both).
-        ...(p.dup ? { duplicate: true } : {}),
-        // The ids of records merged into this one (ADR 0022): an id a reader kept still finds it.
-        ...(p.aliases?.length ? { aliases: p.aliases } : {}),
-        verses: p.verses,
-        // The same place in the gazetteers (added in version 1: readers ignore a new field).
-        ...(wikidata[p.id] ? { wikidata: wikidata[p.id] } : {}),
-        ...(pleiades[p.id]?.id ? { pleiades: pleiades[p.id]?.id } : {}),
-        ...(tipnr[p.id] ? { tipnr: tipnr[p.id] } : {}),
-        // A page only for a place some verse names (scripts/build-pages.ts writes no other).
-        ...(p.verses > 0 ? { page: pages(`place/${slugs.get(p.id) ?? p.id}/`) } : {}),
-      }),
-    ),
-);
+// The records once: places.json, each place's own file and places.geojson give the same.
+const placeRecords = canaries
+  .swap("api/v1/places.json", places, (f) => f.properties.id)
+  .map(({ properties: p, geometry: g }) =>
+    canaries.keys("api/v1/places.json", p.id, {
+      id: p.id,
+      name: p.name,
+      ...(content.names[p.id] ? { names: namesOf(p.id) } : {}),
+      // The first version's field, the same as names.ru: kept for the sites that read it.
+      ...(content.names[p.id]?.ru ? { name_ru: content.names[p.id]?.ru } : {}),
+      kind: p.kind,
+      lon: g.coordinates[0],
+      lat: g.coordinates[1],
+      ...(p.disputed ? { disputed: true } : {}),
+      // How sure the identification is, OpenBible's score of it, and the candidate sites
+      // (added 2026-11-25: readers ignore a new field).
+      ...(certaintyOf(p) ? { certainty: certaintyOf(p) } : {}),
+      ...(p.confidence !== undefined ? { confidence: p.confidence } : {}),
+      ...(sitesByPlace.has(p.id) ? { sites: sitesOf(p.id) } : {}),
+      // Another record of the same place under a repeated name (OpenBible keeps both).
+      ...(p.dup ? { duplicate: true } : {}),
+      // The ids of records merged into this one (ADR 0022): an id a reader kept still finds it.
+      ...(p.aliases?.length ? { aliases: p.aliases } : {}),
+      verses: p.verses,
+      // The same place in the gazetteers (added in version 1: readers ignore a new field).
+      ...(wikidata[p.id] ? { wikidata: wikidata[p.id] } : {}),
+      ...(pleiades[p.id]?.id ? { pleiades: pleiades[p.id]?.id } : {}),
+      ...(tipnr[p.id] ? { tipnr: tipnr[p.id] } : {}),
+      // A page only for a place some verse names (scripts/build-pages.ts writes no other).
+      ...(p.verses > 0 ? { page: pages(`place/${slugs.get(p.id) ?? p.id}/`) } : {}),
+    }),
+  );
+write("places.json", placeRecords);
 
 // Verse → places, a file per book: "Acts.16.12" → ["a49e1d0", …], in the order of the data.
 const books = new Map<string, Map<string, string[]>>();
@@ -317,38 +326,34 @@ for (const [book, verses] of books)
     ),
   );
 
-write(
-  "events.json",
-  (content.events ?? []).map((e) => ({
-    id: e.id,
-    year: e.year,
-    ...(e.approximate ? { approximate: true } : {}),
-    title: e.title,
-    ...(e.place ? { place: e.place, ...siteOf(e.place, `events.json ${e.id}`) } : {}),
-    // Or a site of the ancient world the Bible does not name: its name and where it is.
-    ...(e.site ? siteOf(e.site.id, `events.json ${e.id}`) : {}),
-    ...(e.ref ? { ref: e.ref } : {}),
-    sources: e.sources,
-  })),
-);
+const eventRecords = (content.events ?? []).map((e) => ({
+  id: e.id,
+  year: e.year,
+  ...(e.approximate ? { approximate: true } : {}),
+  title: e.title,
+  ...(e.place ? { place: e.place, ...siteOf(e.place, `events.json ${e.id}`) } : {}),
+  // Or a site of the ancient world the Bible does not name: its name and where it is.
+  ...(e.site ? siteOf(e.site.id, `events.json ${e.id}`) : {}),
+  ...(e.ref ? { ref: e.ref } : {}),
+  sources: e.sources,
+}));
+write("events.json", eventRecords);
 
-write(
-  "battles.json",
-  (content.battles ?? []).map((b) => ({
-    id: b.id,
-    year: b.year,
-    ...(b.approximate ? { approximate: true } : {}),
-    title: b.title,
-    place: b.place,
-    ...siteOf(b.place, `battles.json ${b.id}`),
-    // The event of events.json that tells the same story.
-    ...(b.event ? { event: b.event } : {}),
-    ...(b.ref ? { ref: b.ref } : {}),
-    sides: b.sides,
-    outcome: b.outcome,
-    sources: b.sources,
-  })),
-);
+const battleRecords = (content.battles ?? []).map((b) => ({
+  id: b.id,
+  year: b.year,
+  ...(b.approximate ? { approximate: true } : {}),
+  title: b.title,
+  place: b.place,
+  ...siteOf(b.place, `battles.json ${b.id}`),
+  // The event of events.json that tells the same story.
+  ...(b.event ? { event: b.event } : {}),
+  ...(b.ref ? { ref: b.ref } : {}),
+  sides: b.sides,
+  outcome: b.outcome,
+  sources: b.sources,
+}));
+write("battles.json", battleRecords);
 
 write(
   "tours.json",
@@ -548,6 +553,112 @@ for (const [book, inBook] of chapters)
     ),
   );
 
+// Each place on its own (places/{id}.json): its record, and what the other files say of it by
+// id, so a reader asks for one place without walking 66 books of verses. The events at an
+// ancient site have no place file (the site is no place of places.json).
+const verseOrder = (a: string, b: string) => {
+  const [ba = "", ca = 0, va = 0] = [a.split(".")[0], ...at(a)];
+  const [bb = "", cb = 0, vb = 0] = [b.split(".")[0], ...at(b)];
+  return canon(ba) - canon(bb) || ca - cb || va - vb;
+};
+// Every stop a tour makes at a place, counted from 1: Paul's journeys leave Antioch and come
+// back to it.
+const toursAt = new Map<string, { id: string; stops: number[] }[]>();
+for (const t of content.tours)
+  t.stops.forEach((s, i) => {
+    const list = toursAt.get(s.place) ?? [];
+    const entry = list.find((x) => x.id === t.id);
+    if (entry) entry.stops.push(i + 1);
+    else list.push({ id: t.id, stops: [i + 1] });
+    toursAt.set(s.place, list);
+  });
+// By id: the canaries may reorder the records (canary.ts).
+const recordOf = new Map(placeRecords.map((r) => [r.id, r]));
+// A place's id is a file's name: only OpenBible's form (a and six hex digits) is one.
+const PLACE_FILE = /^a[0-9a-f]{6}$/;
+for (const f of places) {
+  const id = f.properties.id;
+  if (!PLACE_FILE.test(id)) {
+    apiErrors.push(`places/${id}.json: the id is not a place id (a and six hex digits)`);
+    continue;
+  }
+  write(`places/${id}.json`, {
+    place: recordOf.get(id),
+    verses: [...new Set(f.properties.osis)].sort(verseOrder),
+    events: (content.events ?? []).filter((e) => e.place === id).map((e) => e.id),
+    battles: (content.battles ?? []).filter((b) => b.place === id).map((b) => b.id),
+    tours: toursAt.get(id) ?? [],
+    questions: questions.filter((q) => q.map?.place === id).map((q) => q.id),
+  });
+}
+write("places.geojson", {
+  type: "FeatureCollection",
+  features: placeRecords.map(({ lon, lat, ...properties }) => ({
+    type: "Feature",
+    geometry: { type: "Point", coordinates: [lon, lat] },
+    properties,
+  })),
+});
+
+// The tours for maps and GIS (tours.geojson): a journey as its legs, stop to stop, by the
+// points at sea a voyage keeps to; a tour that is no journey (walked: false: the churches the
+// letters went to, the councils) as its stops, unjoined, as the site draws it. A leg the text
+// does not tell (by: untold) is drawn straight, as on the map, and named so in `legs`.
+const pointOf = new Map<string, [number, number]>([
+  ...places.map((f) => [f.properties.id, f.geometry.coordinates] as [string, [number, number]]),
+  ...[...ancient.values()].map((s) => [s.id, [s.lon, s.lat]] as [string, [number, number]]),
+]);
+write("tours.geojson", {
+  type: "FeatureCollection",
+  features: content.tours.map((t) => {
+    const at = t.stops.map((s) => {
+      const p = pointOf.get(s.place);
+      if (!p) apiErrors.push(`tours.geojson ${t.id}: no point for ${s.place}`);
+      return p ?? [0, 0];
+    });
+    const common = {
+      id: t.id,
+      year: t.year,
+      ...(t.approximate ? { approximate: true } : {}),
+      title: t.title,
+      stops: t.stops.map((s) => s.place),
+    };
+    if (t.walked === false)
+      return {
+        type: "Feature",
+        geometry: { type: "MultiPoint", coordinates: at },
+        properties: { ...common, journey: false },
+      };
+    return {
+      type: "Feature",
+      geometry: {
+        type: "MultiLineString",
+        coordinates: t.stops.slice(1).map((s, i) => [at[i], ...(s.via ?? []), at[i + 1]]),
+      },
+      properties: {
+        ...common,
+        journey: true,
+        legs: t.stops.slice(1).map((s) => s.by ?? "land"),
+      },
+    };
+  }),
+});
+
+// The events and battles with a point, for maps and GIS: each record as events.json and
+// battles.json give it, at its place or ancient site. An event told at no place is left out.
+const pointsOf = (records: readonly { place?: string; site?: { id: string } }[]) => ({
+  type: "FeatureCollection",
+  features: records.flatMap((r) => {
+    const id = r.site?.id ?? r.place;
+    const at = id ? pointOf.get(id) : undefined;
+    return at
+      ? [{ type: "Feature", geometry: { type: "Point", coordinates: at }, properties: r }]
+      : [];
+  }),
+});
+write("events.geojson", pointsOf(eventRecords));
+write("battles.geojson", pointsOf(battleRecords));
+
 write("index.json", {
   name: "History Globe dataset",
   version: 1,
@@ -562,6 +673,16 @@ write("index.json", {
   files: {
     "places.json":
       "every place: id, name (English), names (each other language: ru, uk, …), kind, lon, lat, verses, page (each language); name_ru, the same as names.ru, is kept for the first version's readers",
+    "places/{id}.json":
+      "one place: its record as in places.json, the verses that name it (in the order of the Bible), and the ids of its events, battles, tours (with every stop there, from 1) and questions",
+    "places.geojson":
+      "the records of places.json as a GeoJSON FeatureCollection of points, for maps and GIS",
+    "events.geojson":
+      "the events of events.json that have a place or an ancient site, as GeoJSON points, the record as their properties",
+    "battles.geojson":
+      "the battles of battles.json as GeoJSON points at their place, the record as their properties",
+    "tours.geojson":
+      "the tours as GeoJSON: a journey as its legs (a MultiLineString, stop to stop, by the points at sea a voyage keeps to; legs says each one's kind: land, sea, untold), a tour that is no journey as its stops (a MultiPoint)",
     "verses/{Book}.json": "a verse (OSIS) → the ids of the places it names; one file a book",
     "events.json": "dated events; ref where the Bible tells the event",
     "battles.json": "battles and sieges: place, year, sides, outcome; ref where the Bible tells it",

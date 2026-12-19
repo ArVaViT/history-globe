@@ -61,6 +61,41 @@ description: Místa, verše, které je jmenují, události a trasy jako soubory 
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          jedno místo: jeho záznam jako v <code>places.json</code>, verše, které ho jmenují, v
+          pořadí Bible, a id jeho událostí, bitev, tras (s každou zastávkou tam, počítáno od 1) a
+          otázek; staré id sloučeného záznamu (viz <code>aliases</code>) vlastní soubor nemá
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>místa z <code>places.json</code> jako body GeoJSON (RFC 7946) pro mapy a GIS</td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          trasy jako GeoJSON pro mapy a GIS: cesta jako čáry od zastávky k zastávce, každý úsek
+          označený <code>land</code>, <code>sea</code> nebo <code>untold</code> (text cestu neuvádí,
+          proto je čára přímá); trasa, která není cestou, třeba sbory, jimž byl určen list, jako
+          její zastávky
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          události z <code>events.json</code>, které mají místo nebo město starověkého světa, jako
+          body GeoJSON, každá se svým záznamem jako vlastnostmi; událost bez místa v něm není
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          bitvy z <code>battles.json</code> jako body GeoJSON na jejich místě, každá se svým
+          záznamem jako vlastnostmi
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           verš → místa, která jmenuje, jeden soubor na knihu (<code>Gen</code>, <code>1Kgs</code>,

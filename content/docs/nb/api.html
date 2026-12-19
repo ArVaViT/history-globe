@@ -61,6 +61,42 @@ description: Stedene, versene som nevner dem, hendelsene og rutene som JSON-file
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          ett sted: posten som i <code>places.json</code>, versene som nevner det, i Bibelens
+          rekkefølge, og id-ene til hendelsene, slagene, rutene (med hvert stopp der, talt fra 1) og
+          spørsmålene; den gamle id-en til en sammenslått post (se <code>aliases</code>) har ingen
+          egen fil
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>stedene i <code>places.json</code> som GeoJSON-punkter (RFC 7946), for kart og GIS</td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          rutene som GeoJSON, for kart og GIS: en reise som linjer fra stopp til stopp, hver etappe
+          merket <code>land</code>, <code>sea</code> eller <code>untold</code> (teksten sier ikke
+          veien, så linjen er rett); en rute som ikke er en reise, som menighetene et brev gikk til,
+          som stoppene sine
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          hendelsene i <code>events.json</code> som har et sted eller en by i den antikke verden,
+          som GeoJSON-punkter, hver med posten sin som egenskaper; en hendelse uten sted er ikke med
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          slagene i <code>battles.json</code> som GeoJSON-punkter på stedet sitt, hvert med posten
+          sin som egenskaper
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           et vers → stedene det nevner, én fil per bok (<code>Gen</code>, <code>1Kgs</code>,

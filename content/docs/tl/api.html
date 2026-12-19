@@ -68,6 +68,47 @@ description: Ang mga lugar, ang mga talatang bumabanggit sa mga ito, ang mga pan
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          isang lugar: ang record nito gaya sa <code>places.json</code>, ang mga talatang
+          bumabanggit dito, ayon sa pagkakasunod sa Biblia, at ang mga id ng mga pangyayari,
+          labanan, paglalakbay (kasama ang bawat hintuan doon, bilang mula 1) at tanong nito; walang
+          sariling file ang lumang id ng record na pinagsama (tingnan ang <code>aliases</code>)
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          ang mga lugar ng <code>places.json</code> bilang mga GeoJSON point (RFC 7946), para sa mga
+          mapa at GIS
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          ang mga paglalakbay bilang GeoJSON, para sa mga mapa at GIS: ang isang biyahe bilang mga
+          linya mula hintuan hanggang hintuan, bawat bahagi ay may markang <code>land</code>,
+          <code>sea</code> o <code>untold</code> (hindi sinasabi ng teksto ang daan, kaya tuwid ang
+          linya); ang paglalakbay na hindi biyahe, gaya ng mga iglesyang pinadalhan ng isang sulat,
+          bilang mga hintuan nito
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          ang mga pangyayari sa <code>events.json</code> na may lugar o lungsod ng sinaunang
+          daigdig, bilang mga GeoJSON point, bawat isa ay may record nito bilang properties; wala
+          rito ang pangyayaring walang lugar
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          ang mga labanan sa <code>battles.json</code> bilang mga GeoJSON point sa kanilang lugar,
+          bawat isa ay may record nito bilang properties
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           isang talata → ang mga lugar na binabanggit nito, isang file bawat aklat

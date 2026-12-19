@@ -66,6 +66,47 @@ description: Các địa điểm, những câu Kinh Thánh nhắc đến chúng,
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          một địa điểm: bản ghi của nó như trong <code>places.json</code>, các câu Kinh Thánh nhắc
+          đến nó, theo thứ tự trong Kinh Thánh, cùng mã định danh của các sự kiện, trận đánh, hành
+          trình (kèm mọi điểm dừng tại đó, đếm từ 1) và câu hỏi của nó; mã cũ của một bản ghi đã
+          được gộp (xem <code>aliases</code>) không có tệp riêng
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          các địa điểm của <code>places.json</code> dưới dạng điểm GeoJSON (RFC 7946), dùng cho bản
+          đồ và GIS
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          các hành trình dưới dạng GeoJSON, dùng cho bản đồ và GIS: một chuyến đi là các đường nối
+          từ điểm dừng này đến điểm dừng kia, mỗi chặng được ghi là <code>land</code>,
+          <code>sea</code> hoặc <code>untold</code> (văn bản không cho biết đường đi, nên đường kẻ
+          là đường thẳng); một hành trình không phải chuyến đi, như các hội thánh mà một lá thư được
+          gửi đến, là các điểm dừng của nó
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          các sự kiện trong <code>events.json</code> có địa điểm hoặc thành phố của thế giới cổ đại,
+          dưới dạng điểm GeoJSON, mỗi sự kiện kèm bản ghi của nó làm thuộc tính; sự kiện không có
+          địa điểm thì không có trong tệp
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          các trận đánh trong <code>battles.json</code> dưới dạng điểm GeoJSON tại địa điểm của
+          chúng, mỗi trận kèm bản ghi của nó làm thuộc tính
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           một câu → các địa điểm câu ấy nhắc đến, mỗi sách một tệp (<code>Gen</code>,

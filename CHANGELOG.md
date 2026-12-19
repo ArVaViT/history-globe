@@ -9,6 +9,12 @@ pull requests on GitHub have them.
 
 ## Unreleased
 
+- New files in the API, nothing renamed or removed: `places/{id}.json`, one file a place (its
+  record as in `places.json`, the verses that name it in the order of the Bible, and the ids of
+  its events, battles, tours with every stop there, and questions); `places.geojson`,
+  `events.geojson` (the events with a place or an ancient site) and `battles.geojson` as GeoJSON
+  points with the records as properties; `tours.geojson`, a journey as its legs (land, sea or
+  untold) and a tour that is no journey as its stops. All in `openapi.json` and `index.json`.
 - The reservation of text and data mining is stated only where the articles and the answers
   are: `questions.json` and `articles/<language>.json` are sent with `tdm-reservation: 1`; the
   rest of the API and the data no longer are, and `/.well-known/tdmrep.json` says so. The

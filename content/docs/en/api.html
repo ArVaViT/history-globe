@@ -60,6 +60,44 @@ description: The places, the verses that name them, the events and the tours as 
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          one place: its record as in <code>places.json</code>, the verses that name it, in the
+          order of the Bible, and the ids of its events, battles, tours (with every stop there,
+          counted from 1) and questions; the old id of a merged record (see <code>aliases</code>)
+          has no file of its own
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          the places of <code>places.json</code> as GeoJSON points (RFC 7946), for maps and GIS
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          the tours as GeoJSON, for maps and GIS: a journey as lines from stop to stop, each leg
+          named <code>land</code>, <code>sea</code> or <code>untold</code> (the text does not tell
+          the way, so the line is straight); a tour that is no journey, such as the churches a
+          letter went to, as its stops
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          the events of <code>events.json</code> that have a place or an ancient site, as GeoJSON
+          points, each with its record as properties; an event told at no place is not in it
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          the battles of <code>battles.json</code> as GeoJSON points at their place, each with its
+          record as properties
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           a verse → the places it names, one file a book (<code>Gen</code>, <code>1Kgs</code>,

@@ -62,6 +62,42 @@ description: Місця, вірші, що їх називають, події т
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          одне місце: його запис як у <code>places.json</code>, вірші, що його називають, у порядку
+          Біблії, та id його подій, битв, екскурсій (з номерами всіх зупинок у цьому місці, рахуючи
+          з 1) і питань; старий id об’єднаного запису (див. <code>aliases</code>) власного файлу не
+          має
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>місця з <code>places.json</code> як точки GeoJSON (RFC 7946) — для мап і ГІС</td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          екскурсії в GeoJSON — для мап і ГІС: подорож — лінії від зупинки до зупинки, кожен
+          відрізок позначено <code>land</code>, <code>sea</code> або <code>untold</code> (текст не
+          каже, яким шляхом, тому лінія пряма); екскурсія, яка не є подорожжю, як-от церкви, куди
+          було надіслано послання, — її зупинки
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          події з <code>events.json</code>, що мають місце або місто стародавнього світу, як точки
+          GeoJSON, кожна із записом у властивостях; події без місця в ньому немає
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          битви з <code>battles.json</code> як точки GeoJSON на їхньому місці, кожна із записом у
+          властивостях
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           вірш → місця, які він називає, по файлу на книгу (<code>Gen</code>, <code>1Kgs</code>,

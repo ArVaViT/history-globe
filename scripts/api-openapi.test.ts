@@ -33,6 +33,11 @@ describe("the API description", () => {
     for (const path of [
       "/index.json",
       "/places.json",
+      "/places/{id}.json",
+      "/places.geojson",
+      "/tours.geojson",
+      "/events.geojson",
+      "/battles.geojson",
       "/verses/{book}.json",
       "/chapters/{book}.json",
       "/people.json",
@@ -51,6 +56,31 @@ describe("the API description", () => {
     expect(
       violations({ ...philippi, future: 1 }, { $ref: "#/components/schemas/Place" }, schemas),
     ).toEqual([]);
+  });
+
+  it("accepts one place's file and the GeoJSON, and refuses them broken", () => {
+    const detail = {
+      place: philippi,
+      verses: ["Acts.16.12", "Acts.20.6"],
+      events: [],
+      battles: [],
+      tours: [{ id: "paul-2", stops: [6] }],
+      questions: ["where-was-philippi"],
+    };
+    const of = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+    expect(violations(detail, of("PlaceDetail"), schemas)).toEqual([]);
+    expect(
+      violations({ ...detail, tours: [{ id: "paul-2" }] }, of("PlaceDetail"), schemas),
+    ).not.toEqual([]);
+    const { lon, lat, ...properties } = philippi;
+    const geo = {
+      type: "FeatureCollection",
+      features: [
+        { type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties },
+      ],
+    };
+    expect(violations(geo, of("PlacesGeoJson"), schemas)).toEqual([]);
+    expect(violations({ ...geo, type: "Feature" }, of("PlacesGeoJson"), schemas)).not.toEqual([]);
   });
 
   it("refuses a place that lost a field the importers read, or changed its type", () => {
