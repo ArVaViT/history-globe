@@ -2,7 +2,7 @@
 // Additional terms under section 7: see LICENSING.md
 
 /**
- * Every use of MapLibre's private members, in one place. MapLibre 6.11.2 (pinned, ADR 0004)
+ * Every use of MapLibre's private members, in one place. MapLibre 6.12.0 (pinned, ADR 0004)
  * has no public way to change its controls' language, to reach the credits' box or to write
  * the credits again after a source's changed: its controls read `map._locale` when they write
  * a title or the scale's unit, and keep their elements in private fields. An upgrade that

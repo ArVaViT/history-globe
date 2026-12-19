@@ -9,9 +9,9 @@
   },
   "dependencies": {
     "@hg/model": "workspace:*",
-    "maplibre-gl": "6.11.2"
+    "maplibre-gl": "6.12.0"
   },
   "devDependencies": {
-    "@maplibre/maplibre-gl-style-spec": "26.9.0"
+    "@maplibre/maplibre-gl-style-spec": "26.11.0"
   }
 }
