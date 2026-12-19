@@ -48,6 +48,8 @@ import {
   labelledAtZoom,
   LABEL_PADDING,
   BATTLE_YEAR_WINDOW,
+  EVENT_RING,
+  TRAVEL_COLORS,
   HOVER_STATE,
   ROAD_MINZOOM,
   ROADS_FROM,
@@ -518,6 +520,34 @@ const WAY_LAYERS: LayerSpecification[] = [
   // "Distance from here": a dashed straight line of its own, not a route (no lights, and
   // it shows whatever the routes switch says).
   {
+    // The days of travel from a place (ORBIS), while the reader has that view open: a disc
+    // under each place reached, coloured by its band: under a route's line and numbers, the
+    // towns' marks and every name.
+    id: "travel-band",
+    type: "circle",
+    source: "travel",
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 5, 7, 9],
+      "circle-color": [
+        "match",
+        ["get", "band"],
+        0,
+        TRAVEL_COLORS[0],
+        1,
+        TRAVEL_COLORS[1],
+        2,
+        TRAVEL_COLORS[2],
+        3,
+        TRAVEL_COLORS[3],
+        TRAVEL_COLORS[4],
+      ],
+      "circle-opacity": 0.9,
+      "circle-stroke-color": T.ink,
+      "circle-stroke-width": 0.8,
+      "circle-stroke-opacity": 0.6,
+    },
+  },
+  {
     id: "measure-halo",
     type: "line",
     source: "measure",
@@ -837,6 +867,52 @@ const LABEL_LAYERS: LayerSpecification[] = [
       "text-halo-blur": 0.6,
     },
   },
+  {
+    // Dated events (events.geojson) within BATTLE_YEAR_WINDOW of the year: a gold ring round
+    // their place's own mark, so it is read as that place's, not a neighbour's (a ring set
+    // beside it sat under Samaria's name for Jerusalem's tunnel on a phone). A full line for a
+    // year the sources give, a thinner, fainter one for a "c." one; a light halo under it, as under the names, so the
+    // gold holds on the tan of the land. Named only on hover, as on the
+    // slider: a label on every mark is the clutter this map avoids. Drawn under the towns'
+    // names, so a ring never covers one. Under "the Bible alone",
+    // only the events it tells (with a `ref`). The layer is off until the reader turns it on.
+    id: "event-mark-halo",
+    type: "circle",
+    source: "events",
+    metadata: { group: "events" },
+    filter: [
+      "all",
+      [">=", YEAR, ["-", ["get", "year"], BATTLE_YEAR_WINDOW]],
+      ["<=", YEAR, ["+", ["get", "year"], BATTLE_YEAR_WINDOW]],
+      ["any", ["!", ["boolean", ["global-state", "bibleOnly"], false]], ["has", "ref"]],
+    ],
+    paint: {
+      "circle-radius": EVENT_RING,
+      "circle-opacity": 0,
+      "circle-stroke-color": T.halo,
+      "circle-stroke-width": 5,
+      "circle-stroke-opacity": 0.85,
+    },
+  },
+  {
+    id: "event-mark",
+    type: "circle",
+    source: "events",
+    metadata: { group: "events" },
+    filter: [
+      "all",
+      [">=", YEAR, ["-", ["get", "year"], BATTLE_YEAR_WINDOW]],
+      ["<=", YEAR, ["+", ["get", "year"], BATTLE_YEAR_WINDOW]],
+      ["any", ["!", ["boolean", ["global-state", "bibleOnly"], false]], ["has", "ref"]],
+    ],
+    paint: {
+      "circle-radius": EVENT_RING,
+      "circle-opacity": 0,
+      "circle-stroke-color": T.gold,
+      "circle-stroke-width": ["case", ["boolean", ["get", "approx"], false], 2, 3],
+      "circle-stroke-opacity": ["case", ["boolean", ["get", "approx"], false], 0.8, 1],
+    },
+  },
   placeLabel(false),
   {
     // Battles and sieges within BATTLE_YEAR_WINDOW of the year, beside their place. Placed
@@ -1125,6 +1201,15 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
       "roads-minor": { type: "geojson", data: { type: "FeatureCollection", features: [] } },
       // Filled once the map has loaded (MapLibreRenderer.loadBattles).
       battles: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+      // The days of travel from a place, while that view is open (MapLibreRenderer.setTravel).
+      travel: {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+        attribution:
+          '<a href="https://purl.stanford.edu/mn425tz9757">ORBIS</a> (Meeks, Scheidel, Weiland and Arcenas 2014, CC BY 3.0)',
+      },
+      // Filled when the events layer is first turned on (MapLibreRenderer.loadEvents).
+      events: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     },
     layers: [...BASE_LAYERS, ...WAY_LAYERS, ...LABEL_LAYERS],
   };

@@ -27,7 +27,8 @@
     "places": "Orte",
     "routes": "Routen",
     "roads": "Römische Straßen",
-    "battles": "Schlachten"
+    "battles": "Schlachten",
+    "events": "Ereignisse"
   },
   "tours": {
     "distance_from": "≈ {{km}} km Luftlinie vom vorigen Halt",
@@ -134,7 +135,8 @@
     "attested": "Belegt: {{span}} ·",
     "tab_people": "Personen",
     "people_credit": "Wer hier lebte, nach den Versen (STEP Bible, CC BY 4.0)",
-    "go_to": "{{name}} auf der Karte zeigen"
+    "go_to": "{{name}} auf der Karte zeigen",
+    "travel": "Reisetage von hier (Modell ORBIS)"
   },
   "time": {
     "play": "Abspielen",
@@ -368,5 +370,14 @@
   "a11y": {
     "opened": "Geöffnet: {{name}}"
   },
-  "tagline": "ein Atlas der biblischen Geschichte"
+  "tagline": "ein Atlas der biblischen Geschichte",
+  "travel": {
+    "title": "Reisetage ab {{name}}",
+    "days": "Tage unterwegs",
+    "note": "Modell ORBIS (Stanford): eine durchschnittliche Sommerreise um 200 n. Chr. auf Straße, Fluss oder See. Eine Schätzung, kein Bericht.",
+    "none": "Von hier führt das Netz von ORBIS nirgendwohin.",
+    "error": "Die Reisetage ließen sich nicht laden. Versuchen Sie es später noch einmal.",
+    "tip_one": "≈ {{count}} Reisetag",
+    "tip_other": "≈ {{count}} Reisetage"
+  }
 }

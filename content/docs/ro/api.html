@@ -66,6 +66,44 @@ description: Locurile, versetele care le numesc, evenimentele și traseele, ca f
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          un loc: înregistrarea lui ca în <code>places.json</code>, versetele care îl numesc, în
+          ordinea Bibliei, și ID-urile evenimentelor, bătăliilor, traseelor (cu fiecare oprire de
+          acolo, numărată de la 1) și întrebărilor lui; ID-ul vechi al unei înregistrări contopite
+          (vezi <code>aliases</code>) nu are fișier propriu
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          locurile din <code>places.json</code> ca puncte GeoJSON (RFC 7946), pentru hărți și GIS
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          traseele ca GeoJSON, pentru hărți și GIS: o călătorie ca linii de la o oprire la alta,
+          fiecare porțiune marcată <code>land</code>, <code>sea</code> sau <code>untold</code>
+          (textul nu spune drumul, deci linia e dreaptă); un traseu care nu e o călătorie, precum
+          bisericile la care a mers o epistolă, ca opririle lui
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          evenimentele din <code>events.json</code> care au un loc sau un oraș al lumii antice, ca
+          puncte GeoJSON, fiecare cu înregistrarea sa ca proprietăți; un eveniment fără loc nu apare
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          bătăliile din <code>battles.json</code> ca puncte GeoJSON la locul lor, fiecare cu
+          înregistrarea sa ca proprietăți
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           un verset → locurile pe care le numește, câte un fișier pentru fiecare carte

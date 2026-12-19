@@ -12,10 +12,13 @@ export function HoverTip({
   place,
   at,
   locale,
+  note,
 }: {
   place: PlaceProps;
   at: { x: number; y: number };
   locale: Locale;
+  /** A line more, below: the days of travel to it while that view is open. */
+  note?: string | undefined;
 }) {
   const { t } = useTranslation();
   // A place of the ancient world says what it was ("capital"; a city, nothing): the state
@@ -42,6 +45,7 @@ export function HoverTip({
         {kind && <span className="ml-1.5 font-sans text-[11px] text-paper/60">{kind}</span>}
       </div>
       {secondary && <div className="text-[11px] text-paper/70">{secondary}</div>}
+      {note && <div className="text-[11px] text-paper">{note}</div>}
     </div>
   );
 }

@@ -64,6 +64,45 @@ description: Die Orte, die Verse, die sie nennen, die Ereignisse und die Touren 
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          ein Ort: sein Datensatz wie in <code>places.json</code>, die Verse, die ihn nennen, in der
+          Reihenfolge der Bibel, und die IDs seiner Ereignisse, Schlachten, Touren (mit jeder
+          Station dort, gezählt ab 1) und Fragen; die alte ID eines zusammengeführten Datensatzes
+          (siehe <code>aliases</code>) hat keine eigene Datei
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          die Orte aus <code>places.json</code> als GeoJSON-Punkte (RFC 7946), für Karten und GIS
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          die Touren als GeoJSON, für Karten und GIS: eine Reise als Linien von Station zu Station,
+          jede Strecke als <code>land</code>, <code>sea</code> oder <code>untold</code> bezeichnet
+          (der Text nennt den Weg nicht, also ist die Linie gerade); eine Tour, die keine Reise ist,
+          etwa die Gemeinden, an die ein Brief ging, als ihre Stationen
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          die Ereignisse aus <code>events.json</code>, die einen Ort oder eine Stadt der antiken
+          Welt haben, als GeoJSON-Punkte, jedes mit seinem Datensatz als Eigenschaften; ein Ereignis
+          ohne Ort fehlt darin
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          die Schlachten aus <code>battles.json</code> als GeoJSON-Punkte an ihrem Ort, jede mit
+          ihrem Datensatz als Eigenschaften
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           ein Vers → die Orte, die er nennt, eine Datei pro Buch (<code>Gen</code>,

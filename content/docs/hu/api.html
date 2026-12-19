@@ -66,6 +66,47 @@ description: A helyek, az őket megnevező versek, az események és a túrák J
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          egy hely: a rekordja úgy, mint a <code>places.json</code> fájlban, a helyet megnevező
+          versek a Biblia sorrendjében, valamint eseményeinek, csatáinak, túráinak (minden ottani
+          megállóval, 1-től számozva) és kérdéseinek azonosítói; egy összevont rekord régi
+          azonosítójának (lásd <code>aliases</code>) nincs saját fájlja
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          a <code>places.json</code> helyei GeoJSON-pontokként (RFC 7946), térképekhez és
+          térinformatikai rendszerekhez (GIS)
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          a túrák GeoJSON-ként, térképekhez és térinformatikai rendszerekhez (GIS): egy utazás
+          vonalakként megállótól megállóig, minden szakasz <code>land</code>, <code>sea</code> vagy
+          <code>untold</code> jelöléssel (a szöveg nem mondja meg az utat, ezért a vonal egyenes);
+          az olyan túra, amely nem utazás, például a gyülekezetek, amelyeknek egy levél szólt, a
+          megállóiként
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          az <code>events.json</code> eseményei, amelyeknek van helyük vagy ókori városuk,
+          GeoJSON-pontokként, mindegyik a rekordjával mint tulajdonságokkal; a hely nélküli esemény
+          nincs benne
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          a <code>battles.json</code> csatái GeoJSON-pontokként a helyükön, mindegyik a rekordjával
+          mint tulajdonságokkal
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           egy vers → a megnevezett helyek, könyvenként egy fájl (<code>Gen</code>,

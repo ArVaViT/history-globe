@@ -343,7 +343,9 @@ describe("the blocks as HTML", () => {
 
   it("captions the map with the year and the state, in the language's punctuation", () => {
     const en = html.forPlace(cap, "en").map;
-    expect(en).toContain("Who ruled here, AD 30: Tetrarchy.");
+    // What the map draws, not a claim of rule: the outlines are coarse.
+    expect(en).toContain("Borders of states, AD 30: Tetrarchy.");
+    expect(en).not.toContain("Who ruled");
     expect(en).toContain('alt="Map: Capernaum and its surroundings"');
     expect(en).toContain("Map: Natural Earth; Cliopatria");
     const fr = html.forPlace(cap, "fr").map;

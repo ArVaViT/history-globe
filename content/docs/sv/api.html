@@ -61,6 +61,45 @@ description: Platserna, de verser som nämner dem, händelserna och rundturerna 
         </td>
       </tr>
       <tr>
+        <td><code>/api/v1/places/{id}.json</code></td>
+        <td>
+          en plats: dess post som i <code>places.json</code>, verserna som nämner den, i Bibelns
+          ordning, och id:na för dess händelser, strider, rundturer (med varje stopp där, räknat
+          från 1) och frågor; det gamla id:t för en sammanslagen post (se <code>aliases</code>) har
+          ingen egen fil
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/places.geojson</code></td>
+        <td>
+          platserna i <code>places.json</code> som GeoJSON-punkter (RFC 7946), för kartor och GIS
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/tours.geojson</code></td>
+        <td>
+          rundturerna som GeoJSON, för kartor och GIS: en resa som linjer från stopp till stopp,
+          varje sträcka märkt <code>land</code>, <code>sea</code> eller <code>untold</code> (texten
+          säger inte vägen, så linjen är rak); en rundtur som inte är en resa, som församlingarna
+          ett brev gick till, som dess stopp
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/events.geojson</code></td>
+        <td>
+          händelserna i <code>events.json</code> som har en plats eller en stad i antikens värld,
+          som GeoJSON-punkter, var och en med sin post som egenskaper; en händelse utan plats finns
+          inte med
+        </td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/battles.geojson</code></td>
+        <td>
+          striderna i <code>battles.json</code> som GeoJSON-punkter på sin plats, var och en med sin
+          post som egenskaper
+        </td>
+      </tr>
+      <tr>
         <td><code>/api/v1/verses/{Book}.json</code></td>
         <td>
           en vers → de platser den nämner, en fil per bok (<code>Gen</code>, <code>1Kgs</code>,

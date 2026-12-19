@@ -28,6 +28,7 @@ https://<globe-host>/embed/v1?year=30&place=af2161c&locale=ru
 | `camera`  | `lon,lat,zoom,pitch,bearing`                                      | the map opens here; with `place`, the place is selected without a flight                    |
 | `hide`    | comma list                                                        | listed layers off, the rest on (`relief,battles`)                                           |
 | `layers`  | comma list (older links)                                          | listed layers on, the rest off; a layer added later on                                      |
+| `show`    | comma list                                                        | listed layers that are off by default turned on (`events`)                                  |
 | `ref`     | OSIS chapter, range or book                                       | the chapter's places (`Acts.16`)                                                            |
 | `tour`    | tour id                                                           | start a guided tour                                                                         |
 | `stop`    | 2, 3, … (with `tour`)                                             | open the tour at that stop                                                                  |
@@ -37,8 +38,9 @@ https://<globe-host>/embed/v1?year=30&place=af2161c&locale=ru
 | `locale`  | one of the 21 site languages                                      | UI and names (`LOCALES`, `packages/model/src/locales.ts`)                                   |
 | `ui`      | `map`                                                             | map only: no card, no chapter bar, the year folded, the ring                                |
 
-Layers: `borders`, `places`, `relief`, `routes`, `roads`, `battles` (`ancient` in an older
-link is passed over: the ancient world's places are places, ADR 0018).
+Layers: `borders`, `places`, `relief`, `routes`, `roads`, `battles`, all on by default, and
+`events`, off by default (named in `show`, never in `hide`). `ancient` in an older link is passed
+over: the ancient world's places are places, ADR 0018.
 
 **Place ids.** A place of the Bible: OpenBible's id, `a` + 6 hex digits (`af2161c`). A place
 of the ancient world the Bible does not name (ADR 0018): its Pleiades number (`678146`,

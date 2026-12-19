@@ -27,7 +27,8 @@
     "places": "Plaatsen",
     "routes": "Routes",
     "roads": "Romeinse wegen",
-    "battles": "Veldslagen"
+    "battles": "Veldslagen",
+    "events": "Gebeurtenissen"
   },
   "tours": {
     "distance_from": "≈ {{km}} km hemelsbreed vanaf de vorige halte",
@@ -134,7 +135,8 @@
     "attested": "Genoemd: {{span}} ·",
     "tab_people": "Personen",
     "people_credit": "Wie hier woonde, volgens de verzen (STEP Bible, CC BY 4.0)",
-    "go_to": "{{name}} op de kaart tonen"
+    "go_to": "{{name}} op de kaart tonen",
+    "travel": "Reisdagen vanaf hier (model ORBIS)"
   },
   "time": {
     "play": "Afspelen",
@@ -368,5 +370,14 @@
   "a11y": {
     "opened": "Geopend: {{name}}"
   },
-  "tagline": "atlas van de bijbelse geschiedenis"
+  "tagline": "atlas van de bijbelse geschiedenis",
+  "travel": {
+    "title": "Reisdagen vanaf {{name}}",
+    "days": "dagen onderweg",
+    "note": "Model ORBIS (Stanford): een gemiddelde zomerreis rond 200 n.Chr., over weg, rivier of zee. Een schatting, geen verslag.",
+    "none": "Het netwerk van ORBIS leidt vanaf hier nergens heen.",
+    "error": "De reisdagen konden niet worden geladen. Probeer het later opnieuw.",
+    "tip_one": "≈ {{count}} reisdag",
+    "tip_other": "≈ {{count}} reisdagen"
+  }
 }

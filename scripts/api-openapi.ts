@@ -38,6 +38,44 @@ const book = {
   example: "Acts",
 };
 
+/** A GeoJSON FeatureCollection of points (RFC 7946) whose properties are records of `name`. */
+const pointsOf = (name: string) => ({
+  type: "object",
+  required: ["type", "features"],
+  properties: {
+    type: { const: "FeatureCollection" },
+    features: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["type", "geometry", "properties"],
+        properties: {
+          type: { const: "Feature" },
+          geometry: {
+            type: "object",
+            required: ["type", "coordinates"],
+            properties: {
+              type: { const: "Point" },
+              coordinates: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 },
+            },
+          },
+          properties: ref(name),
+        },
+      },
+    },
+  },
+});
+
+const placeId = {
+  name: "id",
+  in: "path",
+  required: true,
+  description:
+    "A place's id as places.json gives it (OpenBible's: `a` and six hex digits); a merged record's old id has no file of its own, see `aliases`",
+  schema: { type: "string", pattern: "^a[0-9a-f]{6}$" },
+  example: "a15257a",
+};
+
 export function openApi(version: string): object {
   return {
     openapi: "3.1.0",
@@ -62,6 +100,32 @@ export function openApi(version: string): object {
         type: "array",
         items: ref("Place"),
       }),
+      "/places/{id}.json": get(
+        "One place, with what names it",
+        "The place's record as in places.json, and what the other files say of it: the verses that name it (OSIS, in the order of the Bible), the ids of the events and battles at it, the tours that stop there (with every stop there, counted from 1) and the questions it answers. Ids join on the other files.",
+        ref("PlaceDetail"),
+        [placeId],
+      ),
+      "/places.geojson": get(
+        "Every place as GeoJSON",
+        "The records of places.json as a GeoJSON FeatureCollection (RFC 7946), for maps and GIS: each a Point at lon, lat, its properties the record without them.",
+        ref("PlacesGeoJson"),
+      ),
+      "/events.geojson": get(
+        "Events as GeoJSON",
+        "The events of events.json that have a place or an ancient site, as points there (RFC 7946); each feature's properties are the record as events.json gives it. An event told at no place is left out.",
+        pointsOf("Event"),
+      ),
+      "/battles.geojson": get(
+        "Battles as GeoJSON",
+        "The battles of battles.json as points at their place or ancient site (RFC 7946); each feature's properties are the record as battles.json gives it.",
+        pointsOf("Battle"),
+      ),
+      "/tours.geojson": get(
+        "The tours as GeoJSON",
+        "For maps and GIS (RFC 7946). A journey is a MultiLineString of its legs, stop to stop, by the points at sea a voyage keeps to, and `legs` names each leg's kind (land, sea, or untold: the text does not tell the way, the line is straight); a tour that is no journey (the churches a letter went to, the councils) is a MultiPoint of its stops. `stops` are the ids of places.json or of an ancient site (tours.json gives the site).",
+        ref("ToursGeoJson"),
+      ),
       "/verses/{book}.json": get(
         "Verses to places, one book",
         "A verse (OSIS) to the ids of the places it names; the verses in the order of the book, the ids in none.",
@@ -178,6 +242,117 @@ export function openApi(version: string): object {
             books: { type: "array", items: { type: "string" } },
           },
           required: ["name", "version", "license", "credit", "files", "books"],
+        },
+        PlaceDetail: {
+          type: "object",
+          required: ["place", "verses", "events", "battles", "tours", "questions"],
+          properties: {
+            place: ref("Place"),
+            verses: {
+              type: "array",
+              items: { type: "string" },
+              description: "OSIS references of the verses that name it, in the order of the Bible",
+            },
+            events: { type: "array", items: { type: "string" }, description: "ids in events.json" },
+            battles: {
+              type: "array",
+              items: { type: "string" },
+              description: "ids in battles.json",
+            },
+            tours: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["id", "stops"],
+                properties: {
+                  id: { type: "string", description: "id in tours.json" },
+                  stops: {
+                    type: "array",
+                    items: { type: "integer", minimum: 1 },
+                    description: "every stop the tour makes here, counted from 1",
+                  },
+                },
+              },
+            },
+            questions: {
+              type: "array",
+              items: { type: "string" },
+              description: "ids in questions.json whose map opens on this place",
+            },
+          },
+        },
+        ToursGeoJson: {
+          type: "object",
+          required: ["type", "features"],
+          properties: {
+            type: { const: "FeatureCollection" },
+            features: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["type", "geometry", "properties"],
+                properties: {
+                  type: { const: "Feature" },
+                  geometry: {
+                    type: "object",
+                    required: ["type", "coordinates"],
+                    properties: {
+                      type: { enum: ["MultiLineString", "MultiPoint"] },
+                      coordinates: { type: "array" },
+                    },
+                  },
+                  properties: {
+                    type: "object",
+                    required: ["id", "year", "title", "stops", "journey"],
+                    properties: {
+                      id: { type: "string" },
+                      year: { type: "integer" },
+                      approximate: { type: "boolean" },
+                      title: { type: "object", additionalProperties: { type: "string" } },
+                      stops: { type: "array", items: { type: "string" } },
+                      journey: { type: "boolean" },
+                      legs: {
+                        type: "array",
+                        items: { enum: ["land", "sea", "untold"] },
+                        description: "a journey's legs in order, the first from stop 1 to stop 2",
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        PlacesGeoJson: {
+          type: "object",
+          required: ["type", "features"],
+          properties: {
+            type: { const: "FeatureCollection" },
+            features: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["type", "geometry", "properties"],
+                properties: {
+                  type: { const: "Feature" },
+                  geometry: {
+                    type: "object",
+                    required: ["type", "coordinates"],
+                    properties: {
+                      type: { const: "Point" },
+                      coordinates: {
+                        type: "array",
+                        items: { type: "number" },
+                        minItems: 2,
+                        maxItems: 2,
+                      },
+                    },
+                  },
+                  properties: { type: "object", required: ["id", "name", "kind", "verses"] },
+                },
+              },
+            },
+          },
         },
         Place: {
           type: "object",

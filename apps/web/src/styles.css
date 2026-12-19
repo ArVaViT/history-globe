@@ -171,6 +171,33 @@ html:not(.hg-embed) body {
   bottom: calc(var(--hg-timeline-h) + 16px);
 }
 
+/* The key of the days of travel: over the map's bottom left, above the time slider; on a
+   phone, under the search bar, clear of the slider and of a card coming up from below. */
+.hg-travel {
+  bottom: calc(var(--hg-timeline-h) + 16px);
+  width: min(340px, calc(100vw - 24px));
+}
+@media (max-width: 767px) {
+  .hg-travel {
+    top: 76px;
+    bottom: auto;
+  }
+}
+/* A phone on its side has no height to spare: the key goes to the top right, small, without
+   its note (the card's button names the model). */
+@media (max-height: 520px) and (min-width: 768px) {
+  .hg-travel {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
+    width: 260px;
+  }
+  .hg-travel-note {
+    display: none;
+  }
+}
+
 /* The map's controls in the player, dressed as its own buttons: no frames, the same round
    hover, icons in the soft ink of « » and ⋯ rather than MapLibre's black. */
 .hg-map-slot .maplibregl-ctrl {

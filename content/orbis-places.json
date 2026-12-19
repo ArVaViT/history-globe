@@ -1,0 +1,1895 @@
+{
+  "_": "ORBIS v2 nodes (Meeks, Scheidel, Weiland and Arcenas 2014, CC BY 3.0) matched to History Globe places and ancient sites: by Pleiades id (the Pleiades place within 20 km whose title or an attested name is most like the node's, similarity 0.75 or more; within 50 km for a name alike to 0.95, where ORBIS rounded its point), else by a place of ours within 3 km with a similar name (`by`: fallback). Checked by sample. A node absent here routes but is not drawn. Augusta Treverorum, Durocortorum, Lutetia and Mogontiacum are left out: north of the map's 50° N, they are no ancient sites of it.",
+  "nodes": {
+    "50006": {
+      "id": "a184f3a",
+      "orbis": "Adramyttium",
+      "ours": "Adramyttium",
+      "by": "pleiades"
+    },
+    "50007": {
+      "id": "442451",
+      "orbis": "Aeclanum",
+      "ours": "Aeculanum",
+      "by": "pleiades"
+    },
+    "50008": {
+      "id": "af0ac29",
+      "orbis": "Aelana",
+      "ours": "Elath",
+      "by": "pleiades"
+    },
+    "50009": {
+      "id": "442452",
+      "orbis": "Aequum Tuticum",
+      "ours": "Aequum Tuticum",
+      "by": "pleiades"
+    },
+    "50010": {
+      "id": "432652",
+      "orbis": "Aesernia",
+      "ours": "Aesernia",
+      "by": "pleiades"
+    },
+    "50014": {
+      "id": "a5f4dfc",
+      "orbis": "Ake-Ptolemais",
+      "ours": "Acco",
+      "by": "pleiades"
+    },
+    "50015": {
+      "id": "413005",
+      "orbis": "Alba Fucens",
+      "ours": "Alba Fucens",
+      "by": "pleiades"
+    },
+    "50016": {
+      "id": "285412",
+      "orbis": "Albulae",
+      "ours": "Albulae",
+      "by": "pleiades"
+    },
+    "50017": {
+      "id": "aee7248",
+      "orbis": "Alexandria",
+      "ours": "Alexandria",
+      "by": "pleiades"
+    },
+    "50019": {
+      "id": "a91c509",
+      "orbis": "Alexandria Troas",
+      "ours": "Troas",
+      "by": "pleiades"
+    },
+    "50020": {
+      "id": "393374",
+      "orbis": "Altinum",
+      "ours": "Altinum",
+      "by": "pleiades"
+    },
+    "50021": {
+      "id": "324665",
+      "orbis": "Ammaedara",
+      "ours": "Haïdra",
+      "by": "pleiades"
+    },
+    "50023": {
+      "id": "619103",
+      "orbis": "Ancyra",
+      "ours": "Ancyra",
+      "by": "pleiades"
+    },
+    "50024": {
+      "id": "ae41ab4",
+      "orbis": "Antiochia",
+      "ours": "Antioch",
+      "by": "pleiades"
+    },
+    "50025": {
+      "id": "a6c704a",
+      "orbis": "Caesarea (Phrygia)",
+      "ours": "Antioch",
+      "by": "pleiades"
+    },
+    "50026": {
+      "id": "668335",
+      "orbis": "Apamea",
+      "ours": "Apamea",
+      "by": "pleiades"
+    },
+    "50029": {
+      "id": "511153",
+      "orbis": "Claudia Aprensis",
+      "ours": "Apros",
+      "by": "pleiades"
+    },
+    "50033": {
+      "id": "246173",
+      "orbis": "Aquae Terebellicae",
+      "ours": "Aquae Terebellicae",
+      "by": "pleiades"
+    },
+    "50034": {
+      "id": "187290",
+      "orbis": "Aquileia",
+      "ours": "Aquileia",
+      "by": "pleiades"
+    },
+    "50035": {
+      "id": "197130",
+      "orbis": "Aquincum",
+      "ours": "Aquincum",
+      "by": "pleiades"
+    },
+    "50040": {
+      "id": "148217",
+      "orbis": "Arelate",
+      "ours": "Arelate",
+      "by": "pleiades"
+    },
+    "50046": {
+      "id": "ac87d4c",
+      "orbis": "Ascalon",
+      "ours": "Ashkelon",
+      "by": "pleiades"
+    },
+    "50048": {
+      "id": "236352",
+      "orbis": "Asturica",
+      "ours": "Asturica Augusta",
+      "by": "pleiades"
+    },
+    "50049": {
+      "id": "413039",
+      "orbis": "Aternum",
+      "ours": "Aternum",
+      "by": "pleiades"
+    },
+    "50050": {
+      "id": "a1fe6e7",
+      "orbis": "Athenae",
+      "ours": "Athens",
+      "by": "pleiades"
+    },
+    "50052": {
+      "id": "383579",
+      "orbis": "Augusta Praetoria",
+      "ours": "Augusta Praetoria Salassorum",
+      "by": "pleiades"
+    },
+    "50053": {
+      "id": "177494",
+      "orbis": "Augusta Raurica",
+      "ours": "Augusta Raurica",
+      "by": "pleiades"
+    },
+    "50055": {
+      "id": "383580",
+      "orbis": "Augusta Taurinorum",
+      "ours": "Augusta Taurinorum",
+      "by": "pleiades"
+    },
+    "50056": {
+      "id": "118580",
+      "orbis": "Augusta Vindelicum",
+      "ours": "Augusta Vindelicorum",
+      "by": "pleiades"
+    },
+    "50058": {
+      "id": "256001",
+      "orbis": "Augustobriga",
+      "ours": "Augustobriga",
+      "by": "pleiades"
+    },
+    "50061": {
+      "id": "138207",
+      "orbis": "Avaricum",
+      "ours": "Avaricum",
+      "by": "pleiades"
+    },
+    "50062": {
+      "id": "177495",
+      "orbis": "Aventicum",
+      "ours": "Aventicum",
+      "by": "pleiades"
+    },
+    "50064": {
+      "id": "275599",
+      "orbis": "Banasa",
+      "ours": "Iulia Valentia Banasa",
+      "by": "pleiades"
+    },
+    "50069": {
+      "id": "432721",
+      "orbis": "Beneventum",
+      "ours": "Beneventum",
+      "by": "pleiades"
+    },
+    "50070": {
+      "id": "785986",
+      "orbis": "Berenice",
+      "ours": "Berenice Troglodytica",
+      "by": "pleiades"
+    },
+    "50072": {
+      "id": "658409",
+      "orbis": "Beroia",
+      "ours": "Aleppo",
+      "by": "pleiades"
+    },
+    "50073": {
+      "id": "678060",
+      "orbis": "Berytus",
+      "ours": "Berytus",
+      "by": "pleiades"
+    },
+    "50075": {
+      "id": "246247",
+      "orbis": "Bilbilis",
+      "ours": "Augusta Bilbilis",
+      "by": "pleiades"
+    },
+    "50078": {
+      "id": "393421",
+      "orbis": "Bononia",
+      "ours": "Felsina",
+      "by": "pleiades"
+    },
+    "50080": {
+      "id": "678073",
+      "orbis": "Bostra",
+      "ours": "Bostra",
+      "by": "pleiades"
+    },
+    "50085": {
+      "id": "197180",
+      "orbis": "Brigetio",
+      "ours": "Brigetio",
+      "by": "pleiades"
+    },
+    "50086": {
+      "id": "442509",
+      "orbis": "Brundisium",
+      "ours": "Brundisium",
+      "by": "pleiades"
+    },
+    "50087": {
+      "id": "314912",
+      "orbis": "Bulla Regia",
+      "ours": "Bulla Regia",
+      "by": "pleiades"
+    },
+    "50088": {
+      "id": "138248",
+      "orbis": "Burdigala",
+      "ours": "Burdigala",
+      "by": "pleiades"
+    },
+    "50089": {
+      "id": "197184",
+      "orbis": "Burnum",
+      "ours": "Burnum",
+      "by": "pleiades"
+    },
+    "50093": {
+      "id": "246344",
+      "orbis": "Caesaraugusta",
+      "ours": "Caesaraugusta",
+      "by": "pleiades"
+    },
+    "50094": {
+      "id": "a58735e",
+      "orbis": "Caesarea Maritima",
+      "ours": "Caesarea",
+      "by": "pleiades"
+    },
+    "50095": {
+      "id": "629035",
+      "orbis": "Caesarea (Cappadocia)",
+      "ours": "Caesarea Mazaca",
+      "by": "pleiades"
+    },
+    "50097": {
+      "id": "246279",
+      "orbis": "Calagurris",
+      "ours": "Calagurris",
+      "by": "pleiades"
+    },
+    "50100": {
+      "id": "187335",
+      "orbis": "Cambodunum",
+      "ours": "Cambodunum",
+      "by": "pleiades"
+    },
+    "50104": {
+      "id": "432754",
+      "orbis": "Capua",
+      "ours": "Capua",
+      "by": "pleiades"
+    },
+    "50105": {
+      "id": "128376",
+      "orbis": "Carnuntum",
+      "ours": "Carnuntum",
+      "by": "pleiades"
+    },
+    "50106": {
+      "id": "a6d9af3",
+      "orbis": "Carrhae",
+      "ours": "Haran",
+      "by": "pleiades"
+    },
+    "50107": {
+      "id": "aa56bd1",
+      "orbis": "Carthago",
+      "ours": "Carthage",
+      "by": "pleiades"
+    },
+    "50108": {
+      "id": "265849",
+      "orbis": "Carthago Nova",
+      "ours": "Carthago Nova",
+      "by": "pleiades"
+    },
+    "50111": {
+      "id": "265855",
+      "orbis": "Castulo",
+      "ours": "Castulo",
+      "by": "pleiades"
+    },
+    "50113": {
+      "id": "432773",
+      "orbis": "Caudium",
+      "ours": "Caudium",
+      "by": "pleiades"
+    },
+    "50117": {
+      "id": "520988",
+      "orbis": "Chalcedon",
+      "ours": "Chalcedon",
+      "by": "pleiades"
+    },
+    "50119": {
+      "id": "893974",
+      "orbis": "Circesium",
+      "ours": "Circesium",
+      "by": "pleiades"
+    },
+    "50120": {
+      "id": "305064",
+      "orbis": "Cirta",
+      "ours": "Cirta",
+      "by": "pleiades"
+    },
+    "50122": {
+      "id": "413096",
+      "orbis": "Clusium",
+      "ours": "Clusium",
+      "by": "pleiades"
+    },
+    "50123": {
+      "id": "a6bd641",
+      "orbis": "Clysma",
+      "ours": "Arsinoe",
+      "by": "pleiades"
+    },
+    "50129": {
+      "id": "520998",
+      "orbis": "Constantinopolis",
+      "ours": "Byzantium",
+      "by": "pleiades"
+    },
+    "50130": {
+      "id": "786010",
+      "orbis": "Coptos",
+      "ours": "Coptos",
+      "by": "pleiades"
+    },
+    "50131": {
+      "id": "256128",
+      "orbis": "Corduba",
+      "ours": "Corduba",
+      "by": "pleiades"
+    },
+    "50132": {
+      "id": "413105",
+      "orbis": "Corfinium",
+      "ours": "Corfinium",
+      "by": "pleiades"
+    },
+    "50135": {
+      "id": "305068",
+      "orbis": "Cuicul",
+      "ours": "Cuicul",
+      "by": "pleiades"
+    },
+    "50136": {
+      "id": "432808",
+      "orbis": "Cumae",
+      "ours": "Cumae",
+      "by": "pleiades"
+    },
+    "50138": {
+      "id": "a81cdb5",
+      "orbis": "Cyrene",
+      "ours": "Cyrene",
+      "by": "pleiades"
+    },
+    "50139": {
+      "id": "658446",
+      "orbis": "Cyrrhus",
+      "ours": "Cyrrhus",
+      "by": "pleiades"
+    },
+    "50140": {
+      "id": "a69c1d4",
+      "orbis": "Damascus",
+      "ours": "Damascus",
+      "by": "pleiades"
+    },
+    "50143": {
+      "id": "540726",
+      "orbis": "Delphi",
+      "ours": "Delphi",
+      "by": "pleiades"
+    },
+    "50145": {
+      "id": "246369",
+      "orbis": "Dertosa",
+      "ours": "Hibera",
+      "by": "pleiades"
+    },
+    "50146": {
+      "id": "216788",
+      "orbis": "Deultum",
+      "ours": "Develtos",
+      "by": "pleiades"
+    },
+    "50148": {
+      "id": "334536",
+      "orbis": "Diana Veteranorum",
+      "ours": "Diana Veteranorum",
+      "by": "pleiades"
+    },
+    "50149": {
+      "id": "207078",
+      "orbis": "Dierna",
+      "ours": "Castra Dierna",
+      "by": "pleiades"
+    },
+    "50150": {
+      "id": "a9674fc",
+      "orbis": "Thebai",
+      "ours": "Thebes",
+      "by": "pleiades"
+    },
+    "50153": {
+      "id": "609367",
+      "orbis": "Dorylaion",
+      "ours": "Dorylaeum",
+      "by": "pleiades"
+    },
+    "50154": {
+      "id": "207100",
+      "orbis": "Drobeta",
+      "ours": "Drobeta",
+      "by": "pleiades"
+    },
+    "50155": {
+      "id": "893990",
+      "orbis": "Dura",
+      "ours": "Dura-Europos",
+      "by": "pleiades"
+    },
+    "50159": {
+      "id": "481818",
+      "orbis": "Dyrrhachium",
+      "ours": "Dyrrachium",
+      "by": "pleiades"
+    },
+    "50161": {
+      "id": "658457",
+      "orbis": "Edessa",
+      "ours": "Edessa",
+      "by": "pleiades"
+    },
+    "50162": {
+      "id": "579920",
+      "orbis": "Eleusis",
+      "ours": "Eleusis",
+      "by": "pleiades"
+    },
+    "50163": {
+      "id": "256155",
+      "orbis": "Emerita Augusta",
+      "ours": "Emerita Augusta",
+      "by": "pleiades"
+    },
+    "50164": {
+      "id": "668261",
+      "orbis": "Emesa",
+      "ours": "Emesa",
+      "by": "pleiades"
+    },
+    "50167": {
+      "id": "246382",
+      "orbis": "Emporiae",
+      "ours": "Emporion",
+      "by": "pleiades"
+    },
+    "50169": {
+      "id": "a5feb15",
+      "orbis": "Ephesus",
+      "ours": "Ephesus",
+      "by": "pleiades"
+    },
+    "50170": {
+      "id": "ac62cbc",
+      "orbis": "Epiphaneia",
+      "ours": "Hamath",
+      "by": "pleiades"
+    },
+    "50174": {
+      "id": "413138",
+      "orbis": "Florentia",
+      "ours": "Florentia",
+      "by": "pleiades"
+    },
+    "50175": {
+      "id": "432839",
+      "orbis": "Formiae",
+      "ours": "Formiae",
+      "by": "pleiades"
+    },
+    "50176": {
+      "id": "157836",
+      "orbis": "Forum Iulii",
+      "ours": "Forum Iulii",
+      "by": "pleiades"
+    },
+    "50177": {
+      "id": "432846",
+      "orbis": "Fregellanum",
+      "ours": "Fregellae",
+      "by": "fallback_3km_name"
+    },
+    "50179": {
+      "id": "256177",
+      "orbis": "Gades",
+      "ours": "Gades",
+      "by": "pleiades"
+    },
+    "50181": {
+      "id": "aa8edd2",
+      "orbis": "Gaza",
+      "ours": "Gaza",
+      "by": "pleiades"
+    },
+    "50184": {
+      "id": "609351",
+      "orbis": "Germa",
+      "ours": "Germa",
+      "by": "pleiades"
+    },
+    "50187": {
+      "id": "501428",
+      "orbis": "Hadrianoupolis",
+      "ours": "Orestias",
+      "by": "pleiades"
+    },
+    "50188": {
+      "id": "324716",
+      "orbis": "Hadrumetum",
+      "ours": "Hadrumetum",
+      "by": "pleiades"
+    },
+    "50189": {
+      "id": "acd9137",
+      "orbis": "Heliopolis",
+      "ours": "Heliopolis",
+      "by": "pleiades"
+    },
+    "50190": {
+      "id": "678179",
+      "orbis": "Heliopolis (Baalbek)",
+      "ours": "Baalbek",
+      "by": "pleiades"
+    },
+    "50191": {
+      "id": "481861",
+      "orbis": "Heraklea",
+      "ours": "Heraclea Lyncestis",
+      "by": "pleiades"
+    },
+    "50192": {
+      "id": "abf97ba",
+      "orbis": "Herakleopolis",
+      "ours": "Hanes",
+      "by": "pleiades"
+    },
+    "50193": {
+      "id": "442613",
+      "orbis": "Herdoniae",
+      "ours": "Herdonia",
+      "by": "pleiades"
+    },
+    "50194": {
+      "id": "756574",
+      "orbis": "Hermopolis Magna",
+      "ours": "Hermopolis",
+      "by": "pleiades"
+    },
+    "50195": {
+      "id": "776181",
+      "orbis": "Hibis",
+      "ours": "Hibis",
+      "by": "pleiades"
+    },
+    "50198": {
+      "id": "305090",
+      "orbis": "Hippo Regius",
+      "ours": "Hippo Regius",
+      "by": "pleiades"
+    },
+    "50199": {
+      "id": "256210",
+      "orbis": "Hispalis",
+      "ours": "Hispalis",
+      "by": "pleiades"
+    },
+    "50200": {
+      "id": "216839",
+      "orbis": "Histria",
+      "ours": "Histria",
+      "by": "pleiades"
+    },
+    "50202": {
+      "id": "ae425aa",
+      "orbis": "Iconium",
+      "ours": "Iconium",
+      "by": "pleiades"
+    },
+    "50203": {
+      "id": "246431",
+      "orbis": "Ilerda",
+      "ours": "Ilerda",
+      "by": "pleiades"
+    },
+    "50204": {
+      "id": "550595",
+      "orbis": "Ilium",
+      "ours": "Troy",
+      "by": "pleiades"
+    },
+    "50206": {
+      "id": "295279",
+      "orbis": "Iol Caesarea",
+      "ours": "Iol Caesarea",
+      "by": "pleiades"
+    },
+    "50208": {
+      "id": "256231",
+      "orbis": "Italica",
+      "ours": "Italica",
+      "by": "pleiades"
+    },
+    "50212": {
+      "id": "187432",
+      "orbis": "Iuvavum",
+      "ours": "Iuvavum",
+      "by": "pleiades"
+    },
+    "50213": {
+      "id": "a15257a",
+      "orbis": "Jerusalem",
+      "ours": "Jerusalem",
+      "by": "pleiades"
+    },
+    "50217": {
+      "id": "776189",
+      "orbis": "Kellis",
+      "ours": "Kellis",
+      "by": "pleiades"
+    },
+    "50222": {
+      "id": "334570",
+      "orbis": "Lambaesis",
+      "ours": "Lambaesis",
+      "by": "pleiades"
+    },
+    "50223": {
+      "id": "501570",
+      "orbis": "Lampsacus",
+      "ours": "Lampsacus",
+      "by": "pleiades"
+    },
+    "50225": {
+      "id": "668290",
+      "orbis": "Laodicea",
+      "ours": "Laodicea ad Mare",
+      "by": "pleiades"
+    },
+    "50226": {
+      "id": "442629",
+      "orbis": "Larinum",
+      "ours": "Larinum",
+      "by": "pleiades"
+    },
+    "50227": {
+      "id": "540905",
+      "orbis": "Larissa",
+      "ours": "Larissa",
+      "by": "pleiades"
+    },
+    "50230": {
+      "id": "344448",
+      "orbis": "Lepcis Magna",
+      "ours": "Leptis Magna",
+      "by": "pleiades"
+    },
+    "50233": {
+      "id": "275666",
+      "orbis": "Lixus",
+      "ours": "Lixus",
+      "by": "pleiades"
+    },
+    "50236": {
+      "id": "177565",
+      "orbis": "Lousonna",
+      "ours": "Lousonna",
+      "by": "pleiades"
+    },
+    "50239": {
+      "id": "246477",
+      "orbis": "Lugdunum Convenarum",
+      "ours": "Lugdunum Convenarum",
+      "by": "pleiades"
+    },
+    "50243": {
+      "id": "a2c5cc7",
+      "orbis": "Lydda",
+      "ours": "Lod",
+      "by": "pleiades"
+    },
+    "50244": {
+      "id": "756593",
+      "orbis": "Lykopolis",
+      "ours": "Asyut",
+      "by": "pleiades"
+    },
+    "50245": {
+      "id": "599778",
+      "orbis": "Magnesia",
+      "ours": "Magnesia on the Maeander",
+      "by": "pleiades"
+    },
+    "50247": {
+      "id": "216878",
+      "orbis": "Marcianopolis",
+      "ours": "Marcianopolis",
+      "by": "pleiades"
+    },
+    "50250": {
+      "id": "148127",
+      "orbis": "Massilia",
+      "ours": "Massalia",
+      "by": "pleiades"
+    },
+    "50251": {
+      "id": "383706",
+      "orbis": "Mediolanum",
+      "ours": "Mediolanum",
+      "by": "pleiades"
+    },
+    "50254": {
+      "id": "a8ec269",
+      "orbis": "Memphis",
+      "ours": "Memphis",
+      "by": "pleiades"
+    },
+    "50256": {
+      "id": "432941",
+      "orbis": "Misenum",
+      "ours": "Misenum",
+      "by": "pleiades"
+    },
+    "50259": {
+      "id": "197389",
+      "orbis": "Mursa",
+      "ours": "Castra Mursa",
+      "by": "pleiades"
+    },
+    "50260": {
+      "id": "315085",
+      "orbis": "Musti",
+      "ours": "Musti",
+      "by": "pleiades"
+    },
+    "50261": {
+      "id": "383715",
+      "orbis": "Mutina",
+      "ours": "Mutina",
+      "by": "pleiades"
+    },
+    "50262": {
+      "id": "786069",
+      "orbis": "Myos Hormos",
+      "ours": "Myos Hormos",
+      "by": "pleiades"
+    },
+    "50263": {
+      "id": "207303",
+      "orbis": "Naissus",
+      "ours": "Naissus",
+      "by": "pleiades"
+    },
+    "50264": {
+      "id": "246347",
+      "orbis": "Narbo",
+      "ours": "Narbo",
+      "by": "pleiades"
+    },
+    "50266": {
+      "id": "197400",
+      "orbis": "Narona",
+      "ours": "Narona",
+      "by": "pleiades"
+    },
+    "50267": {
+      "id": "727169",
+      "orbis": "Naucratis",
+      "ours": "Naucratis",
+      "by": "pleiades"
+    },
+    "50268": {
+      "id": "433014",
+      "orbis": "Neapolis",
+      "ours": "Neapolis",
+      "by": "pleiades"
+    },
+    "50269": {
+      "id": "148142",
+      "orbis": "Nemausus",
+      "ours": "Nemausus",
+      "by": "pleiades"
+    },
+    "50271": {
+      "id": "511268",
+      "orbis": "Nicaea",
+      "ours": "Nicaea",
+      "by": "pleiades"
+    },
+    "50272": {
+      "id": "511337",
+      "orbis": "Nicomedia",
+      "ours": "Nicomedia",
+      "by": "pleiades"
+    },
+    "50273": {
+      "id": "af43cde",
+      "orbis": "Nicopolis",
+      "ours": "Nicopolis",
+      "by": "pleiades"
+    },
+    "50275": {
+      "id": "874623",
+      "orbis": "Nisibis",
+      "ours": "Nisibis",
+      "by": "pleiades"
+    },
+    "50276": {
+      "id": "216899",
+      "orbis": "Novae",
+      "ours": "Novae",
+      "by": "pleiades"
+    },
+    "50278": {
+      "id": "432985",
+      "orbis": "Nuceria",
+      "ours": "Nuceria",
+      "by": "pleiades"
+    },
+    "50279": {
+      "id": "413231",
+      "orbis": "Ocriculum",
+      "ours": "Ocriculum",
+      "by": "pleiades"
+    },
+    "50280": {
+      "id": "216904",
+      "orbis": "Odessus",
+      "ours": "Odessos",
+      "by": "pleiades"
+    },
+    "50281": {
+      "id": "344456",
+      "orbis": "Oea",
+      "ours": "Oea",
+      "by": "pleiades"
+    },
+    "50282": {
+      "id": "216907",
+      "orbis": "Oescus",
+      "ours": "Oescus",
+      "by": "pleiades"
+    },
+    "50283": {
+      "id": "256338",
+      "orbis": "Olisipo",
+      "ours": "Olisipo",
+      "by": "pleiades"
+    },
+    "50284": {
+      "id": "786079",
+      "orbis": "Omboi",
+      "ours": "Kom Ombo",
+      "by": "pleiades"
+    },
+    "50286": {
+      "id": "422995",
+      "orbis": "Ostia/Portus",
+      "ours": "Ostia",
+      "by": "pleiades"
+    },
+    "50288": {
+      "id": "736983",
+      "orbis": "Oxyrhynchus",
+      "ours": "Oxyrhynchus",
+      "by": "pleiades"
+    },
+    "50290": {
+      "id": "ad797fe",
+      "orbis": "Palmyra",
+      "ours": "Tadmor",
+      "by": "pleiades"
+    },
+    "50295": {
+      "id": "256358",
+      "orbis": "Pax Iulia",
+      "ours": "Pax Julia",
+      "by": "pleiades"
+    },
+    "50296": {
+      "id": "491687",
+      "orbis": "Pella",
+      "ours": "Pella",
+      "by": "pleiades"
+    },
+    "50297": {
+      "id": "aa32a17",
+      "orbis": "Pelusium",
+      "ours": "Pelusium",
+      "by": "pleiades"
+    },
+    "50300": {
+      "id": "a75d2c1",
+      "orbis": "Pergamum",
+      "ours": "Pergamum",
+      "by": "pleiades"
+    },
+    "50301": {
+      "id": "511357",
+      "orbis": "Perinthus",
+      "ours": "Perinthus",
+      "by": "pleiades"
+    },
+    "50302": {
+      "id": "697725",
+      "orbis": "Petra",
+      "ours": "Petra",
+      "by": "pleiades"
+    },
+    "50304": {
+      "id": "ae067b5",
+      "orbis": "Philadelpheia",
+      "ours": "Rabbah",
+      "by": "pleiades"
+    },
+    "50305": {
+      "id": "a49e1d0",
+      "orbis": "Philippi",
+      "ours": "Philippi",
+      "by": "pleiades"
+    },
+    "50306": {
+      "id": "216927",
+      "orbis": "Philippopolis",
+      "ours": "Philippopolis",
+      "by": "pleiades"
+    },
+    "50307": {
+      "id": "403253",
+      "orbis": "Pisae",
+      "ours": "Pisa",
+      "by": "pleiades"
+    },
+    "50311": {
+      "id": "197448",
+      "orbis": "Pola",
+      "ours": "Pola",
+      "by": "pleiades"
+    },
+    "50312": {
+      "id": "433032",
+      "orbis": "Pompeii",
+      "ours": "Pompeii",
+      "by": "pleiades"
+    },
+    "50316": {
+      "id": "207361",
+      "orbis": "Porolissum",
+      "ours": "Porolissum",
+      "by": "pleiades"
+    },
+    "50317": {
+      "id": "423012",
+      "orbis": "Portus",
+      "ours": "Portus",
+      "by": "pleiades"
+    },
+    "50318": {
+      "id": "207362",
+      "orbis": "Potaissa",
+      "ours": "Potaissa",
+      "by": "pleiades"
+    },
+    "50320": {
+      "id": "373879",
+      "orbis": "Ptolemais",
+      "ours": "Ptolemais in Cyrenaica",
+      "by": "pleiades"
+    },
+    "50321": {
+      "id": "756635",
+      "orbis": "Ptolemais Hermiou",
+      "ours": "Ptolemais Hermiou",
+      "by": "pleiades"
+    },
+    "50322": {
+      "id": "a4488e9",
+      "orbis": "Puteoli",
+      "ours": "Puteoli",
+      "by": "pleiades"
+    },
+    "50323": {
+      "id": "393480",
+      "orbis": "Ravenna",
+      "ours": "Ravenna",
+      "by": "pleiades"
+    },
+    "50326": {
+      "id": "a63bb26",
+      "orbis": "Regium",
+      "ours": "Rhegium",
+      "by": "pleiades"
+    },
+    "50327": {
+      "id": "afc8e7a",
+      "orbis": "Roma",
+      "ours": "Rome",
+      "by": "pleiades"
+    },
+    "50331": {
+      "id": "344282",
+      "orbis": "Sabratha",
+      "ours": "Sabratha",
+      "by": "pleiades"
+    },
+    "50332": {
+      "id": "266021",
+      "orbis": "Saguntum",
+      "ours": "Saguntum",
+      "by": "pleiades"
+    },
+    "50333": {
+      "id": "275696",
+      "orbis": "Sala",
+      "ours": "Sala",
+      "by": "pleiades"
+    },
+    "50334": {
+      "id": "305142",
+      "orbis": "Saldae",
+      "ours": "Saldae",
+      "by": "pleiades"
+    },
+    "50336": {
+      "id": "a49cd82",
+      "orbis": "Salona",
+      "ours": "Salona",
+      "by": "pleiades"
+    },
+    "50338": {
+      "id": "658587",
+      "orbis": "Samosata",
+      "ours": "Samosata",
+      "by": "pleiades"
+    },
+    "50340": {
+      "id": "aab4a5f",
+      "orbis": "Sardis",
+      "ours": "Sardis",
+      "by": "pleiades"
+    },
+    "50341": {
+      "id": "207425",
+      "orbis": "Sarmizegethusa",
+      "ours": "Sarmizegetusa Regia",
+      "by": "pleiades"
+    },
+    "50344": {
+      "id": "197501",
+      "orbis": "Scarbantia",
+      "ours": "Scarbantia",
+      "by": "pleiades"
+    },
+    "50346": {
+      "id": "a2a8df0",
+      "orbis": "Scythopolis",
+      "ours": "Beth-shan",
+      "by": "pleiades"
+    },
+    "50347": {
+      "id": "629075",
+      "orbis": "Sebasteia",
+      "ours": "Sebasteia",
+      "by": "pleiades"
+    },
+    "50350": {
+      "id": "207439",
+      "orbis": "Serdica",
+      "ours": "Serdica",
+      "by": "pleiades"
+    },
+    "50352": {
+      "id": "315152",
+      "orbis": "Sicca Veneria",
+      "ours": "Sicca",
+      "by": "pleiades"
+    },
+    "50353": {
+      "id": "639105",
+      "orbis": "Side",
+      "ours": "Side",
+      "by": "pleiades"
+    },
+    "50354": {
+      "id": "285521",
+      "orbis": "Siga",
+      "ours": "Siga",
+      "by": "pleiades"
+    },
+    "50356": {
+      "id": "207443",
+      "orbis": "Singidunum",
+      "ours": "Singidunum",
+      "by": "pleiades"
+    },
+    "50357": {
+      "id": "433122",
+      "orbis": "Sinuessa",
+      "ours": "Sinuessa",
+      "by": "pleiades"
+    },
+    "50359": {
+      "id": "207447",
+      "orbis": "Sirmium",
+      "ours": "Sirmium",
+      "by": "pleiades"
+    },
+    "50360": {
+      "id": "266043",
+      "orbis": "Sisapo",
+      "ours": "Sisapo",
+      "by": "pleiades"
+    },
+    "50362": {
+      "id": "305153",
+      "orbis": "Sitifis",
+      "ours": "Setifis",
+      "by": "pleiades"
+    },
+    "50363": {
+      "id": "a2e65fb",
+      "orbis": "Smyrna",
+      "ours": "Smyrna",
+      "by": "pleiades"
+    },
+    "50364": {
+      "id": "668376",
+      "orbis": "Soura",
+      "ours": "Sura",
+      "by": "pleiades"
+    },
+    "50367": {
+      "id": "491731",
+      "orbis": "Stobi",
+      "ours": "Stobi",
+      "by": "pleiades"
+    },
+    "50369": {
+      "id": "324816",
+      "orbis": "Sufetula",
+      "ours": "Sufetula",
+      "by": "pleiades"
+    },
+    "50373": {
+      "id": "a8a6a5b",
+      "orbis": "Syene",
+      "ours": "Syene",
+      "by": "pleiades"
+    },
+    "50376": {
+      "id": "619267",
+      "orbis": "Tabia",
+      "ours": "Tavium",
+      "by": "pleiades"
+    },
+    "50377": {
+      "id": "442810",
+      "orbis": "Tarentum",
+      "ours": "Tarentum",
+      "by": "pleiades"
+    },
+    "50379": {
+      "id": "246349",
+      "orbis": "Tarraco",
+      "ours": "Tarraco",
+      "by": "pleiades"
+    },
+    "50380": {
+      "id": "a666ea0",
+      "orbis": "Tarsus",
+      "ours": "Tarsus",
+      "by": "pleiades"
+    },
+    "50383": {
+      "id": "187578",
+      "orbis": "Tergeste",
+      "ours": "Tergeste",
+      "by": "pleiades"
+    },
+    "50384": {
+      "id": "315198",
+      "orbis": "Thagaste",
+      "ours": "Thagaste",
+      "by": "pleiades"
+    },
+    "50385": {
+      "id": "334636",
+      "orbis": "Thamugadi",
+      "ours": "Thamugadi",
+      "by": "pleiades"
+    },
+    "50386": {
+      "id": "541138",
+      "orbis": "Thebae",
+      "ours": "Boeotian Thebes",
+      "by": "pleiades"
+    },
+    "50389": {
+      "id": "afa9d8e",
+      "orbis": "Thessalonica",
+      "ours": "Thessalonica",
+      "by": "pleiades"
+    },
+    "50390": {
+      "id": "324831",
+      "orbis": "Theveste",
+      "ours": "Theveste",
+      "by": "pleiades"
+    },
+    "50391": {
+      "id": "315221",
+      "orbis": "Thuburnica",
+      "ours": "Thuburnica",
+      "by": "pleiades"
+    },
+    "50392": {
+      "id": "207495",
+      "orbis": "Tibiscum",
+      "ours": "Castrum Tibiscum",
+      "by": "pleiades"
+    },
+    "50394": {
+      "id": "305171",
+      "orbis": "Tubusuctu",
+      "ours": "Tubusuctu",
+      "by": "pleiades"
+    },
+    "50395": {
+      "id": "383798",
+      "orbis": "Ticinum",
+      "ours": "Ticinum",
+      "by": "pleiades"
+    },
+    "50396": {
+      "id": "275736",
+      "orbis": "Tingi",
+      "ours": "Tingis",
+      "by": "pleiades"
+    },
+    "50398": {
+      "id": "246694",
+      "orbis": "Tolosa",
+      "ours": "Tolosa",
+      "by": "pleiades"
+    },
+    "50399": {
+      "id": "217016",
+      "orbis": "Tomis",
+      "ours": "Tomis",
+      "by": "pleiades"
+    },
+    "50400": {
+      "id": "599987",
+      "orbis": "Tralles",
+      "ours": "Tralles",
+      "by": "pleiades"
+    },
+    "50401": {
+      "id": "857359",
+      "orbis": "Trapezus",
+      "ours": "Trapezus",
+      "by": "pleiades"
+    },
+    "50404": {
+      "id": "648801",
+      "orbis": "Tyana",
+      "ours": "Tyana",
+      "by": "pleiades"
+    },
+    "50405": {
+      "id": "a160272",
+      "orbis": "Tyrus",
+      "ours": "Tyre",
+      "by": "pleiades"
+    },
+    "50408": {
+      "id": "187608",
+      "orbis": "Veldidena",
+      "ours": "Veldidena",
+      "by": "pleiades"
+    },
+    "50414": {
+      "id": "383816",
+      "orbis": "Verona",
+      "ours": "Verona",
+      "by": "pleiades"
+    },
+    "50416": {
+      "id": "177657",
+      "orbis": "Vesontio",
+      "ours": "Vesontio",
+      "by": "pleiades"
+    },
+    "50417": {
+      "id": "452337",
+      "orbis": "Vibo Valentia",
+      "ours": "Hipponion",
+      "by": "pleiades"
+    },
+    "50419": {
+      "id": "207549",
+      "orbis": "Viminacium",
+      "ours": "Viminacium",
+      "by": "pleiades"
+    },
+    "50420": {
+      "id": "128537",
+      "orbis": "Vindobona",
+      "ours": "Vindobona",
+      "by": "pleiades"
+    },
+    "50423": {
+      "id": "197583",
+      "orbis": "Virunum",
+      "ours": "Virunum",
+      "by": "pleiades"
+    },
+    "50425": {
+      "id": "413389",
+      "orbis": "Volsinii",
+      "ours": "Volsinii",
+      "by": "pleiades"
+    },
+    "50426": {
+      "id": "275740",
+      "orbis": "Volubilis",
+      "ours": "Volubilis",
+      "by": "pleiades"
+    },
+    "50428": {
+      "id": "658636",
+      "orbis": "Zeugma",
+      "ours": "Zeugma",
+      "by": "pleiades"
+    },
+    "50429": {
+      "id": "167717",
+      "orbis": "Lugdunum",
+      "ours": "Lugdunum",
+      "by": "pleiades"
+    },
+    "50430": {
+      "id": "844944",
+      "orbis": "Heraclea Pontica",
+      "ours": "Heraclea Pontica",
+      "by": "fallback_3km_name"
+    },
+    "50431": {
+      "id": "a83fb1e",
+      "orbis": "Laodicea ad Lycum",
+      "ours": "Laodicea",
+      "by": "pleiades"
+    },
+    "50432": {
+      "id": "a2cd991",
+      "orbis": "Boubastis",
+      "ours": "Pi-beseth",
+      "by": "pleiades"
+    },
+    "50436": {
+      "id": "638804",
+      "orbis": "Cibyra",
+      "ours": "Kibyra",
+      "by": "pleiades"
+    },
+    "50437": {
+      "id": "aff04b8",
+      "orbis": "Perge",
+      "ours": "Perga",
+      "by": "pleiades"
+    },
+    "50438": {
+      "id": "639051",
+      "orbis": "Phaselis",
+      "ours": "Phaselis",
+      "by": "pleiades"
+    },
+    "50439": {
+      "id": "aa4b3e2",
+      "orbis": "Myra",
+      "ours": "Myra",
+      "by": "pleiades"
+    },
+    "50440": {
+      "id": "ade301b",
+      "orbis": "Patara",
+      "ours": "Patara",
+      "by": "pleiades"
+    },
+    "50441": {
+      "id": "639166",
+      "orbis": "Xanthos",
+      "ours": "Xanthos",
+      "by": "pleiades"
+    },
+    "50442": {
+      "id": "857018",
+      "orbis": "Amaseia",
+      "ours": "Amaseia",
+      "by": "pleiades"
+    },
+    "50444": {
+      "id": "138202",
+      "orbis": "Augustonemetum",
+      "ours": "Augustonemetum",
+      "by": "pleiades"
+    },
+    "50447": {
+      "id": "ac744c1",
+      "orbis": "Attalea",
+      "ours": "Attalia",
+      "by": "pleiades"
+    },
+    "50448": {
+      "id": "265883",
+      "orbis": "Ebusus",
+      "ours": "Ebusus",
+      "by": "pleiades"
+    },
+    "50450": {
+      "id": "265880",
+      "orbis": "Dianium",
+      "ours": "Hēmeroskopeion",
+      "by": "pleiades"
+    },
+    "50454": {
+      "id": "a6d306d",
+      "orbis": "Seleukeia Pieria",
+      "ours": "Seleucia",
+      "by": "pleiades"
+    },
+    "50455": {
+      "id": "a1e3697",
+      "orbis": "Syracusae",
+      "ours": "Syracuse",
+      "by": "pleiades"
+    },
+    "50458": {
+      "id": "857024",
+      "orbis": "Amisus",
+      "ours": "Amisus",
+      "by": "pleiades"
+    },
+    "50463": {
+      "id": "236493",
+      "orbis": "Iuliobriga",
+      "ours": "Juliobriga",
+      "by": "pleiades"
+    },
+    "50472": {
+      "id": "482027",
+      "orbis": "Ulpiana",
+      "ours": "Ulpiana",
+      "by": "pleiades"
+    },
+    "50474": {
+      "id": "285503",
+      "orbis": "Portus Magnus",
+      "ours": "Portus Magnus",
+      "by": "pleiades"
+    },
+    "50482": {
+      "id": "305095",
+      "orbis": "Igilgili",
+      "ours": "Igilgili",
+      "by": "pleiades"
+    },
+    "50486": {
+      "id": "471899",
+      "orbis": "Caralis",
+      "ours": "Carales",
+      "by": "pleiades"
+    },
+    "50491": {
+      "id": "324825",
+      "orbis": "Thaenae",
+      "ours": "Thaenae",
+      "by": "pleiades"
+    },
+    "50492": {
+      "id": "344439",
+      "orbis": "Meninge",
+      "ours": "Meninx",
+      "by": "pleiades"
+    },
+    "50507": {
+      "id": "462489",
+      "orbis": "Selinus",
+      "ours": "Selinunte",
+      "by": "pleiades"
+    },
+    "50513": {
+      "id": "462126",
+      "orbis": "Camarina",
+      "ours": "Kamarina",
+      "by": "pleiades"
+    },
+    "50516": {
+      "id": "462538",
+      "orbis": "Messana",
+      "ours": "Messana",
+      "by": "pleiades"
+    },
+    "50528": {
+      "id": "197263",
+      "orbis": "Epidaurum",
+      "ours": "Epidaurum",
+      "by": "pleiades"
+    },
+    "50535": {
+      "id": "481728",
+      "orbis": "Apollonia (Epirus)",
+      "ours": "Apollonia in Illyria",
+      "by": "pleiades"
+    },
+    "50537": {
+      "id": "530834",
+      "orbis": "Corcyra",
+      "ours": "Corcyra",
+      "by": "pleiades"
+    },
+    "50538": {
+      "id": "373786",
+      "orbis": "Euesperides",
+      "ours": "Euesperides",
+      "by": "pleiades"
+    },
+    "50545": {
+      "id": "373732",
+      "orbis": "Apollonia-Sozousa",
+      "ours": "Apollonia in Cyrenaica",
+      "by": "pleiades"
+    },
+    "50547": {
+      "id": "570702",
+      "orbis": "Tainaron Pr.",
+      "ours": "Tenarus",
+      "by": "fallback_3km_name"
+    },
+    "50548": {
+      "id": "570268",
+      "orbis": "Gythion",
+      "ours": "Gytheion",
+      "by": "pleiades"
+    },
+    "50549": {
+      "id": "a6f437a",
+      "orbis": "Corinthus",
+      "ours": "Corinth",
+      "by": "pleiades"
+    },
+    "50550": {
+      "id": "570316",
+      "orbis": "Isthmia",
+      "ours": "Isthmia",
+      "by": "pleiades"
+    },
+    "50555": {
+      "id": "540703",
+      "orbis": "Chalcis",
+      "ours": "Chalcis",
+      "by": "pleiades"
+    },
+    "50564": {
+      "id": "501634",
+      "orbis": "Thasos",
+      "ours": "Thasos",
+      "by": "pleiades"
+    },
+    "50569": {
+      "id": "550569",
+      "orbis": "Hephaistia",
+      "ours": "Hephaistia",
+      "by": "pleiades"
+    },
+    "50573": {
+      "id": "599587",
+      "orbis": "Delos",
+      "ours": "Delos",
+      "by": "pleiades"
+    },
+    "50577": {
+      "id": "589744",
+      "orbis": "Chersonasos",
+      "ours": "Chersonesos",
+      "by": "pleiades"
+    },
+    "50588": {
+      "id": "a4c2c75",
+      "orbis": "Chios",
+      "ours": "Chios",
+      "by": "fallback_3km_name"
+    },
+    "50590": {
+      "id": "550877",
+      "orbis": "Sigeion",
+      "ours": "Sigeion",
+      "by": "pleiades"
+    },
+    "50603": {
+      "id": "599811",
+      "orbis": "Myndos",
+      "ours": "Myndus",
+      "by": "pleiades"
+    },
+    "50606": {
+      "id": "ab793ce",
+      "orbis": "Cnidus",
+      "ours": "Cnidus",
+      "by": "pleiades"
+    },
+    "50608": {
+      "id": "599636",
+      "orbis": "Halicarnassus",
+      "ours": "Halicarnassus",
+      "by": "pleiades"
+    },
+    "50610": {
+      "id": "599550",
+      "orbis": "Bargylia",
+      "ours": "Bargylia",
+      "by": "pleiades"
+    },
+    "50611": {
+      "id": "216706",
+      "orbis": "Apollonia Pontica",
+      "ours": "Apollonia Pontica",
+      "by": "pleiades"
+    },
+    "50612": {
+      "id": "511218",
+      "orbis": "Cyzicus",
+      "ours": "Cyzicus",
+      "by": "pleiades"
+    },
+    "50613": {
+      "id": "a4218ee",
+      "orbis": "Rhodos",
+      "ours": "Rhodes",
+      "by": "pleiades"
+    },
+    "50614": {
+      "id": "638796",
+      "orbis": "Caunus",
+      "ours": "Caunus",
+      "by": "pleiades"
+    },
+    "50620": {
+      "id": "226800",
+      "orbis": "Tyras",
+      "ours": "Tyras",
+      "by": "pleiades"
+    },
+    "50621": {
+      "id": "226546",
+      "orbis": "Olbia (Borysthenes)",
+      "ours": "Olbia",
+      "by": "pleiades"
+    },
+    "50623": {
+      "id": "226646",
+      "orbis": "Kalos Limen",
+      "ours": "Kalos Limen",
+      "by": "pleiades"
+    },
+    "50624": {
+      "id": "648557",
+      "orbis": "Anemurium",
+      "ours": "Anemurium",
+      "by": "pleiades"
+    },
+    "50625": {
+      "id": "707462",
+      "orbis": "Amathous",
+      "ours": "Amathus",
+      "by": "pleiades"
+    },
+    "50626": {
+      "id": "844970",
+      "orbis": "Karambis Pr.",
+      "ours": "Carambis",
+      "by": "fallback_3km_name"
+    },
+    "50627": {
+      "id": "226564",
+      "orbis": "Chersonesos",
+      "ours": "Chersonesus",
+      "by": "pleiades"
+    },
+    "50631": {
+      "id": "648612",
+      "orbis": "Corycus",
+      "ours": "Corycus",
+      "by": "pleiades"
+    },
+    "50632": {
+      "id": "844984",
+      "orbis": "Cinolis",
+      "ours": "Cinolis",
+      "by": "pleiades"
+    },
+    "50636": {
+      "id": "ae023a9",
+      "orbis": "Ioppe",
+      "ours": "Joppa",
+      "by": "pleiades"
+    },
+    "50639": {
+      "id": "857321",
+      "orbis": "Sinope",
+      "ours": "Sinope",
+      "by": "pleiades"
+    },
+    "50643": {
+      "id": "a9a2541",
+      "orbis": "Byblos",
+      "ours": "Gebal",
+      "by": "pleiades"
+    },
+    "50644": {
+      "id": "658541",
+      "orbis": "Myriandros",
+      "ours": "Myriandrus",
+      "by": "pleiades"
+    },
+    "50646": {
+      "id": "854719",
+      "orbis": "Pantikapaion",
+      "ours": "Panticapaeum",
+      "by": "pleiades"
+    },
+    "50650": {
+      "id": "825397",
+      "orbis": "Tanais",
+      "ours": "Tanais",
+      "by": "pleiades"
+    },
+    "50651": {
+      "id": "857107",
+      "orbis": "Dioscurias",
+      "ours": "Dioscurias",
+      "by": "pleiades"
+    },
+    "50652": {
+      "id": "857275",
+      "orbis": "Phasis",
+      "ours": "Phasis",
+      "by": "pleiades"
+    },
+    "50660": {
+      "id": "785974",
+      "orbis": "Apollonopolis Magna",
+      "ours": "Edfu",
+      "by": "pleiades"
+    },
+    "50674": {
+      "id": "786059",
+      "orbis": "Latopolis",
+      "ours": "Esna",
+      "by": "pleiades"
+    },
+    "50682": {
+      "id": "716520",
+      "orbis": "Ammon",
+      "ours": "Siwa",
+      "by": "pleiades"
+    },
+    "50714": {
+      "id": "462410",
+      "orbis": "Panormus",
+      "ours": "Panormus",
+      "by": "pleiades"
+    },
+    "50715": {
+      "id": "462086",
+      "orbis": "Agrigentum",
+      "ours": "Akragas",
+      "by": "pleiades"
+    },
+    "50716": {
+      "id": "472048",
+      "orbis": "Aleria",
+      "ours": "Aleria",
+      "by": "pleiades"
+    },
+    "50741": {
+      "id": "530962",
+      "orbis": "Krane",
+      "ours": "Kranioi",
+      "by": "pleiades"
+    },
+    "50742": {
+      "id": "207173",
+      "orbis": "Horreum Margi",
+      "ours": "Horreum Margi",
+      "by": "pleiades"
+    },
+    "50744": {
+      "id": "266066",
+      "orbis": "Toletum",
+      "ours": "Toletum",
+      "by": "pleiades"
+    },
+    "50761": {
+      "id": "403212",
+      "orbis": "Populonium",
+      "ours": "Populonia",
+      "by": "pleiades"
+    },
+    "50791": {
+      "id": "a55027d",
+      "orbis": "Miletus",
+      "ours": "Miletus",
+      "by": "pleiades"
+    },
+    "50795": {
+      "id": "a8f60f3",
+      "orbis": "Patmos",
+      "ours": "Patmos",
+      "by": "fallback_3km_name"
+    }
+  }
+}

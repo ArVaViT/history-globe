@@ -3,7 +3,7 @@
 
 import type { Locale } from "@hg/model";
 import { Emitter } from "./emitter.ts";
-import type { Camera, LonLat, Renderer, RendererEvents } from "./renderer.ts";
+import type { Camera, LonLat, Renderer, RendererEvents, TravelPoint } from "./renderer.ts";
 import type { RouteLeg } from "./route-lines.ts";
 import type { LayerVisibility } from "./state.ts";
 
@@ -16,6 +16,7 @@ type Call =
   | { readonly op: "flyTo"; readonly center: LonLat; readonly zoom: number | undefined }
   | { readonly op: "bibleOnly"; readonly on: boolean }
   | { readonly op: "hiddenNames"; readonly ids: readonly string[] }
+  | { readonly op: "travel"; readonly count: number | null }
   | {
       readonly op: "route";
       readonly points: number;
@@ -56,6 +57,10 @@ export class FakeRenderer implements Renderer {
   setBibleOnly(on: boolean): void {
     this.calls.push({ op: "bibleOnly", on });
   }
+  setTravel(points: readonly TravelPoint[] | null): void {
+    this.calls.push({ op: "travel", count: points?.length ?? null });
+  }
+
   setHiddenNames(ids: readonly string[]): void {
     this.calls.push({ op: "hiddenNames", ids });
   }

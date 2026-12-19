@@ -29,7 +29,8 @@
     "places": "Luoghi",
     "routes": "Percorsi",
     "roads": "Strade romane",
-    "battles": "Battaglie"
+    "battles": "Battaglie",
+    "events": "Eventi"
   },
   "tours": {
     "distance_from": "≈ {{km}} km in linea retta dalla tappa precedente",
@@ -141,7 +142,8 @@
     "attested": "Attestato: {{span}} ·",
     "tab_people": "Persone",
     "people_credit": "Chi visse qui, dai versetti (STEP Bible, CC BY 4.0)",
-    "go_to": "Mostra {{name}} sulla mappa"
+    "go_to": "Mostra {{name}} sulla mappa",
+    "travel": "Giorni di viaggio da qui (modello ORBIS)"
   },
   "time": {
     "play": "Avvia",
@@ -379,5 +381,14 @@
   "a11y": {
     "opened": "Aperto: {{name}}"
   },
-  "tagline": "atlante di storia biblica"
+  "tagline": "atlante di storia biblica",
+  "travel": {
+    "title": "Giorni di viaggio da {{name}}",
+    "days": "giorni di viaggio",
+    "note": "Modello ORBIS (Stanford): un viaggio estivo medio intorno al 200 d.C., per strada, fiume o mare. Una stima, non una testimonianza.",
+    "none": "Da qui la rete di ORBIS non porta da nessuna parte.",
+    "error": "Non è stato possibile caricare i giorni di viaggio. Riprova più tardi.",
+    "tip_one": "≈ {{count}} giorno di viaggio",
+    "tip_other": "≈ {{count}} giorni di viaggio"
+  }
 }

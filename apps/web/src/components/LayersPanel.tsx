@@ -4,13 +4,14 @@
 import { iconDataUrl, type LayerVisibility } from "@hg/core";
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "../i18n";
-import { Check, MapIcon, MapPin, Milestone, Mountain, Route, Swords } from "./icons";
+import { Check, CircleDot, MapIcon, MapPin, Milestone, Mountain, Route, Swords } from "./icons";
 
 const ORDER = [
   "relief",
   "borders",
   "roads",
   "battles",
+  "events",
   "places",
   "routes",
 ] as const satisfies readonly (keyof LayerVisibility)[];
@@ -35,6 +36,7 @@ const LAYER_ICONS: Record<keyof LayerVisibility, (p: { className?: string }) => 
   borders: MapIcon,
   roads: Milestone,
   battles: Swords,
+  events: CircleDot,
   places: MapPin,
   routes: Route,
 };

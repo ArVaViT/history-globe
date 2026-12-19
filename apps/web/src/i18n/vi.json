@@ -25,7 +25,8 @@
     "places": "Địa điểm",
     "routes": "Lộ trình",
     "roads": "Đường La Mã",
-    "battles": "Các trận đánh"
+    "battles": "Các trận đánh",
+    "events": "Sự kiện"
   },
   "tours": {
     "distance_from": "≈ {{km}} km theo đường chim bay từ chặng trước",
@@ -127,7 +128,8 @@
     "attested": "Được chứng thực: {{span}} ·",
     "tab_people": "Nhân vật",
     "people_credit": "Ai đã sống ở đây, theo các câu Kinh Thánh (STEP Bible, CC BY 4.0)",
-    "go_to": "Hiện {{name}} trên bản đồ"
+    "go_to": "Hiện {{name}} trên bản đồ",
+    "travel": "Số ngày đi từ đây (mô hình ORBIS)"
   },
   "time": {
     "play": "Phát",
@@ -357,5 +359,13 @@
   "a11y": {
     "opened": "Đã mở: {{name}}"
   },
-  "tagline": "tập bản đồ lịch sử Kinh Thánh"
+  "tagline": "tập bản đồ lịch sử Kinh Thánh",
+  "travel": {
+    "title": "Số ngày đi từ {{name}}",
+    "days": "ngày đường",
+    "note": "Mô hình ORBIS (Stanford): một chuyến đi mùa hè bình thường vào khoảng năm 200 SCN, bằng đường bộ, đường sông hoặc đường biển. Đây là ước tính, không phải ghi chép.",
+    "none": "Từ đây mạng lưới ORBIS không dẫn đến đâu.",
+    "error": "Không tải được số ngày đi. Hãy thử lại sau.",
+    "tip_other": "≈ {{count}} ngày đường"
+  }
 }

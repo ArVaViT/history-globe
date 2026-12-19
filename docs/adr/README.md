@@ -29,3 +29,4 @@ Read the superseding record first. New records start from [0000-template.md](000
 | [0021](0021-the-js-budget-per-reader.md)                | The JS budget: 440 kB before the first frame, one language counted   | accepted                                         |
 | [0022](0022-one-place-one-record-old-ids-as-aliases.md) | One place, one record: a merged record's id lives on as an alias     | accepted                                         |
 | [0023](0023-thin-and-repeated-pages-out-of-search.md)   | Thin articles and repeated questions stay for readers, out of search | accepted                                         |
+| [0024](0024-days-of-travel-from-orbis.md)               | Days of travel from the ORBIS model                                  | proposed                                         |

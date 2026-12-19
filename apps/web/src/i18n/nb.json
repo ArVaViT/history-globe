@@ -27,7 +27,8 @@
     "places": "Steder",
     "routes": "Ruter",
     "roads": "Romerske veier",
-    "battles": "Slag"
+    "battles": "Slag",
+    "events": "Hendelser"
   },
   "tours": {
     "distance_from": "≈ {{km}} km i luftlinje fra forrige stopp",
@@ -134,7 +135,8 @@
     "attested": "Belagt: {{span}} ·",
     "tab_people": "Personer",
     "people_credit": "Hvem som bodde her, fra versene (STEP Bible, CC BY 4.0)",
-    "go_to": "Vis {{name}} på kartet"
+    "go_to": "Vis {{name}} på kartet",
+    "travel": "Reisedager herfra (modellen ORBIS)"
   },
   "time": {
     "play": "Spill av",
@@ -368,5 +370,14 @@
   "a11y": {
     "opened": "Åpnet: {{name}}"
   },
-  "tagline": "et atlas over bibelhistorien"
+  "tagline": "et atlas over bibelhistorien",
+  "travel": {
+    "title": "Reisedager fra {{name}}",
+    "days": "dager på reise",
+    "note": "Modellen ORBIS (Stanford): en vanlig sommerreise rundt år 200 e.Kr., på vei, elv eller sjø. Et anslag, ikke en beretning.",
+    "none": "Nettverket til ORBIS fører ingen steder herfra.",
+    "error": "Reisedagene kunne ikke lastes inn. Prøv igjen senere.",
+    "tip_one": "≈ {{count}} reisedag",
+    "tip_other": "≈ {{count}} reisedager"
+  }
 }

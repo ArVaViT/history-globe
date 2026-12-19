@@ -27,7 +27,8 @@
     "places": "Paikat",
     "routes": "Reitit",
     "roads": "Rooman tiet",
-    "battles": "Taistelut"
+    "battles": "Taistelut",
+    "events": "Tapahtumat"
   },
   "tours": {
     "distance_from": "≈ {{km}} km linnuntietä edelliseltä pysäkiltä",
@@ -134,7 +135,8 @@
     "attested": "Mainittu: {{span}} ·",
     "tab_people": "Henkilöt",
     "people_credit": "Täällä asuneet henkilöt jakeiden mukaan (STEP Bible, CC BY 4.0)",
-    "go_to": "Näytä {{name}} kartalla"
+    "go_to": "Näytä {{name}} kartalla",
+    "travel": "Matkapäivät täältä (ORBIS-malli)"
   },
   "time": {
     "play": "Toista",
@@ -368,5 +370,14 @@
   "a11y": {
     "opened": "Avattu: {{name}}"
   },
-  "tagline": "Raamatun historian atlas"
+  "tagline": "Raamatun historian atlas",
+  "travel": {
+    "title": "Matkapäivät paikasta {{name}}",
+    "days": "päivää matkalla",
+    "note": "ORBIS-malli (Stanford): tavallinen kesämatka noin vuonna 200 jKr. tietä, jokea tai merta pitkin. Arvio, ei aikalaistieto.",
+    "none": "ORBIS-verkosto ei johda täältä minnekään.",
+    "error": "Matkapäiviä ei voitu ladata. Yritä myöhemmin uudelleen.",
+    "tip_one": "≈ {{count}} matkapäivä",
+    "tip_other": "≈ {{count}} matkapäivää"
+  }
 }
