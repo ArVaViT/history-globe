@@ -17,7 +17,7 @@ export const INDEXNOW_KEY = "6d9683e9d67acb95f32d95c1adc7c3dd";
 /** The shared endpoint: one call reaches every engine in the protocol. */
 export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 /** The protocol's limit on one request. */
-export const INDEXNOW_BATCH = 10_000;
+const INDEXNOW_BATCH = 10_000;
 
 /** The addresses a sitemap lists (<loc>), with its XML entities read. */
 export function sitemapLocs(xml: string): string[] {

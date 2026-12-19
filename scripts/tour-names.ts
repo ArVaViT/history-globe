@@ -25,7 +25,7 @@ export interface LocaleForms {
 type Texts = Readonly<Partial<Record<string, string | readonly string[]>>>;
 
 /** A tour's texts in one language, piece by piece: the title, each intro paragraph, notes, stories. */
-export function tourUnits(t: TourFile, l: Locale): { where: string; text: string }[] {
+function tourUnits(t: TourFile, l: Locale): { where: string; text: string }[] {
   const at = (x: Texts | undefined): string | readonly string[] | undefined => x?.[l];
   const units: { where: string; text: string }[] = [];
   const add = (where: string, v: unknown) => {

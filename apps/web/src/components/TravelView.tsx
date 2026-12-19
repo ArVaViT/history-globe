@@ -9,7 +9,7 @@ import { cachedJson } from "../data";
 import { X } from "./icons";
 
 /** ORBIS's network (content/orbis-graph.json), fetched the first time a reader opens the view. */
-export const loadOrbis = () => cachedJson<OrbisGraph>("orbis.json");
+const loadOrbis = () => cachedJson<OrbisGraph>("orbis.json");
 
 /**
  * The days of travel from a place by the ORBIS model: the places it reaches coloured on the

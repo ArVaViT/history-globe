@@ -99,7 +99,7 @@ export function endsSentence(text: string, at: number): boolean {
 }
 
 /** The registry's shape: the file HG_CANARY_REGISTRY names. */
-export interface Registry {
+interface Registry {
   seed_fingerprint: string;
   stages: Record<
     string,

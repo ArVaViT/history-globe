@@ -27,7 +27,7 @@ export interface MapLayers {
   readonly polities: readonly MapPolity[];
 }
 
-export interface MapPolity {
+interface MapPolity {
   /** Polygons, each a list of rings (outer first). */
   readonly polygons: readonly (readonly Ring[])[];
   /** Shown when y0 ≤ year < y1 (ADR 0003, as the map's ERA_FILTER). */

@@ -24,7 +24,7 @@
 import { KM_PER_DAY, walkTime } from "./distance.ts";
 
 /** A knot in km an hour. */
-export const KNOT_KM = 1.852;
+const KNOT_KM = 1.852;
 /** Casson's fair-wind average, the lower end of 4–6 knots over open water (TAPA 82, p. 142). */
 export const SEA_FAIR_KNOTS = 4;
 /** Casson's average against the wind, "from less than 2 to 2½ knots" (TAPA 82, p. 143). */
@@ -36,7 +36,7 @@ export const seaKmPerDay = (knots: number): number => knots * KNOT_KM * 24;
 const MIN_KM = 2;
 
 /** Days the text gives for a voyage: Acts 20:6 «дней в пять», with its verse. */
-export interface ToldDays {
+interface ToldDays {
   readonly days: number;
   readonly about?: boolean | undefined;
   readonly ref: string;

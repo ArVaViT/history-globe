@@ -4,14 +4,14 @@
 import { ALL_LOCALES, type Locale } from "./locales.ts";
 
 /** How a language writes a year and a century (time.ts formatYear, formatCentury). */
-export interface YearWords {
+interface YearWords {
   readonly year: (y: number, bc: boolean) => string;
   /** `roman`: the century in Roman numerals, as several languages write it ("XI в."). */
   readonly century: (n: number, bc: boolean, roman: string) => string;
 }
 
 /** The words siteLabelIn builds a label from: the name always in its plain form. */
-export interface SiteWords {
+interface SiteWords {
   readonly same: (place: string) => string;
   readonly sameName: (place: string) => string;
   readonly within: (place: string, distance: string, unit: string) => string;

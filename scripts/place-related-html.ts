@@ -52,7 +52,7 @@ interface Question {
 }
 
 /** The maps' maker (place-related.ts `placeMaps`), or a stand-in in the tests. */
-export interface Maps {
+interface Maps {
   render(id: string, coords: Pt, kind: string, year: number): PlaceMap | undefined;
   finish(): { count: number; kb: number; largestKb: number; removed: number };
 }

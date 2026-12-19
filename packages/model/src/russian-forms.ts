@@ -15,7 +15,7 @@ export const withoutYo = (s: string) => s.replaceAll("ё", "е").replaceAll("Ё"
 
 const HUSH = /[гкхжшчщ]$/;
 /** The cases, as indexes into a name's forms (russianCases), in this order. */
-export const CASE = {
+const CASE = {
   nominative: 0,
   genitive: 1,
   dative: 2,
@@ -86,7 +86,7 @@ function possessiveCases(w: string): Cases | null {
   return null;
 }
 /** Words a name begins with that running text writes small: «на горе Синай». */
-export const COMMON =
+const COMMON =
   /^(Гора|Горы|Долина|Поток|Пустыня|Море|Озеро|Река|Ворота|Башня|Город|Источник|Холм|Земля|Страна|Дубрава|Лес|Пруд|Притвор|Улица)$/;
 
 /**

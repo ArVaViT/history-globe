@@ -127,7 +127,7 @@ export function foldText(s: string): string {
  * The parts of a quotation to look for: what stands between an ellipsis or a bracket (the
  * writer's omission or gloss), of at least `MIN_WORDS` words, folded.
  */
-export const MIN_WORDS = 4;
+const MIN_WORDS = 4;
 export function quotedParts(quotation: string): string[] {
   return quotation
     .split(/…|\.\.\.|\[[^\]]*\]|\([^)]*\)|[[\]()]/u)
@@ -168,7 +168,7 @@ export class FoldedBible {
 }
 
 /** Whether every part of a quotation is in the Bible, word for word. */
-export const inBible = (bible: FoldedBible, quotation: string): boolean =>
+const inBible = (bible: FoldedBible, quotation: string): boolean =>
   quotedParts(quotation).every((p) => bible.has(p));
 
 /**

@@ -28,7 +28,7 @@ import { LESSON } from "./lesson";
  * for them on every copy) and the address of the view. Built when asked, printed by the
  * browser on A4 (styles.css, `@page hg-sheet`), and taken away after.
  */
-export interface PrintSheet {
+interface PrintSheet {
   readonly locale: string;
   readonly title: string;
   /** The year and the period: "AD 50 · Early Roman". */
@@ -154,7 +154,7 @@ export function sheetCredits(attribution: string, locale: string): string {
   );
 }
 
-export async function printSheet(s: PrintSheet): Promise<void> {
+async function printSheet(s: PrintSheet): Promise<void> {
   const sheet = newSheet(
     `hg-sheet${s.blank ? " blank" : ""}`,
     s.locale,

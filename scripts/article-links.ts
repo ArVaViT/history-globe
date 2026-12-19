@@ -226,7 +226,7 @@ const A_GATE_OF = new RegExp(
 /** A ruler's numeral after a name: Rameses II, Ptolemy III. */
 const NUMERAL_AFTER = /^\s+(?:I{1,3}|IV|VI{0,3}|IX|XI{0,2})(?![\p{L}\p{N}])/u;
 const modern = (words: string) => new RegExp(`(?<![\\p{L}])(?:${words})(?![\\p{L}])`, "iu");
-export const REFUSE: Readonly<Record<string, Refusal>> = {
+const REFUSE: Readonly<Record<string, Refusal>> = {
   en: {
     before:
       /\b(?:son|sons|daughter|daughters|brother|brothers|father|mother|grandson|descendants?|wife|children) (?:of|from) $/iu,

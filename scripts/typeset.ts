@@ -21,7 +21,7 @@ const inText = (html: string, fix: (text: string) => string) =>
  * Russian typography in the text (not in tags, code or <pre>): a number keeps its unit
  * («586 г.», «35 КБ», «VIII в.»), «до н. э.» stays whole, and a dash its word before it.
  */
-export function typeset(html: string): string {
+function typeset(html: string): string {
   const NB = "\u00a0";
   return inText(html, (t) =>
     t
@@ -33,7 +33,7 @@ export function typeset(html: string): string {
 }
 
 /** English: a number keeps its BC, AD, km or KB. */
-export function typesetEnglish(html: string): string {
+function typesetEnglish(html: string): string {
   const NB = "\u00a0";
   return inText(html, (t) =>
     t.replace(/(\d) (BC|km|KB|MB)\b/g, `$1${NB}$2`).replace(/\bAD (\d)/g, `AD${NB}$1`),
@@ -41,7 +41,7 @@ export function typesetEnglish(html: string): string {
 }
 
 /** Ukrainian, as the Russian: «586 р.», «до н. е.» whole, a dash keeps its word before it. */
-export function typesetUkrainian(html: string): string {
+function typesetUkrainian(html: string): string {
   const NB = "\u00a0";
   return inText(html, (t) =>
     t
@@ -56,7 +56,7 @@ export function typesetUkrainian(html: string): string {
  * Serbian, as the Ukrainian: «586. п. н. е.» and «6. век» whole, a one-letter word («у», «с»)
  * on the next word, a dash keeps its word before it.
  */
-export function typesetSerbian(html: string): string {
+function typesetSerbian(html: string): string {
   const NB = "\u00a0";
   return inText(html, (t) =>
     t
@@ -73,7 +73,7 @@ export function typesetSerbian(html: string): string {
  * Bulgarian, as the Serbian, with the era as the content writes it: «586 г. пр.н.е.», «30 г. н.е.»
  * and «VI в. пр.н.е.» whole, a dash keeps its word before it.
  */
-export function typesetBulgarian(html: string): string {
+function typesetBulgarian(html: string): string {
   const NB = "\u00a0";
   return inText(html, (t) =>
     t

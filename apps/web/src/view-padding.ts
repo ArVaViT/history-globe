@@ -2,7 +2,7 @@
 // Additional terms under section 7: see LICENSING.md
 
 /** The widest screen laid out as a phone's: one below Tailwind's `md` (768 px). */
-export const NARROW_MAX_PX = 767;
+const NARROW_MAX_PX = 767;
 /** The same as a media query, for `useMedia`. */
 export const NARROW = `(max-width: ${String(NARROW_MAX_PX)}px)`;
 /** A phone on its side: wider than a phone upright, too short for a panel over the player. */

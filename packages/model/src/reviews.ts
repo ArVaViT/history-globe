@@ -17,7 +17,7 @@ import { httpsUrl } from "./https-url.ts";
  */
 
 /** What a reviewer can say they checked, or did not: a closed list, translated (review-words.ts). */
-export const REVIEW_SCOPES = [
+const REVIEW_SCOPES = [
   "identification",
   "dates",
   "archaeology",

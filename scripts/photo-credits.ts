@@ -73,7 +73,7 @@ export function plain(html: string): string {
 }
 
 /** One field of the metadata as plain text ("" when Commons has none). */
-export function field(meta: CommonsMeta, name: string): string {
+function field(meta: CommonsMeta, name: string): string {
   const value = meta[name]?.value;
   return typeof value === "string" ? plain(value) : "";
 }

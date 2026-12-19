@@ -53,7 +53,7 @@ export interface RouteLine {
  * The legs of a route, by the stop each leads to (`legs[i]` to stop i; null where no line
  * is drawn), or straight lines on foot when none are given (a way with no tour's data).
  */
-export function legsOrStraight(
+function legsOrStraight(
   coordinates: readonly LonLat[],
   legs: readonly (RouteLeg | null | undefined)[] | undefined,
 ): (RouteLeg | null)[] {
