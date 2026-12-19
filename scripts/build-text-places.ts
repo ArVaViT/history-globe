@@ -609,12 +609,19 @@ const occurrences = (text: string, s: string) => {
   for (let i = text.indexOf(s); i >= 0; i = text.indexOf(s, i + s.length)) n++;
   return n;
 };
+// A phrase is counted once per language: the same forms come back for many places.
+const counted = perLang(() => new Map<string, number>());
+const occurrencesIn = (l: Lang, s: string) => {
+  let n = counted[l].get(s);
+  if (n === undefined) counted[l].set(s, (n = occurrences(whole[l], s)));
+  return n;
+};
 const aWord = (form: string, l: Lang) => {
   // A phrase is ordinary when the text writes it all small («великое море»); "mount Zion",
   // the KJV's way, still names Zion.
   if (form.includes(" ")) {
-    const small = occurrences(whole[l], form.toLowerCase());
-    return small > 0 && small >= occurrences(whole[l], form);
+    const small = occurrencesIn(l, form.toLowerCase());
+    return small > 0 && small >= occurrencesIn(l, form);
   }
   const lower = form.charAt(0).toLowerCase() + form.slice(1);
   const small = seen[l].get(lower) ?? 0;
@@ -658,20 +665,50 @@ const osisOf = new Map(shown.map((f) => [f.properties.id, new Set(f.properties.o
  * few mentions, Bethsaida's among them, so it is half, not most.)
  */
 const AGREE = 0.5;
+/** The place and the other records of its site: the same in every language, found once. */
+const kins = new Map<string, string[]>();
+const kinOf = (id: string) => {
+  let kin = kins.get(id);
+  if (!kin) kins.set(id, (kin = [...osisOf.keys()].filter((o) => o === id || near(o, id))));
+  return kin;
+};
 const agreement = (form: string, id: string, l: Lang) => {
-  const re = new RegExp(
-    `(?<![\\p{L}\\p{N}-])${form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}]|-\\p{L})`,
-    "u",
-  );
-  const kin = [...osisOf.keys()].filter((o) => o === id || near(o, id));
+  let re: RegExp | undefined;
+  const kin = kinOf(id);
   let hits = 0;
   let agree = 0;
-  for (const [ref, text] of cited[l]) {
-    if (!text.includes(form) || !re.test(text)) continue;
+  for (const [ref, text] of withPair(l, form)) {
+    if (!text.includes(form)) continue;
+    re ??= new RegExp(
+      `(?<![\\p{L}\\p{N}-])${form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}]|-\\p{L})`,
+      "u",
+    );
+    if (!re.test(text)) continue;
     hits++;
     if (kin.some((o) => osisOf.get(o)?.has(ref))) agree++;
   }
   return { hits, agree };
+};
+
+/**
+ * The cited verses that hold the form's first two characters, in their order: a verse
+ * without them cannot hold the form, so only these are searched.
+ */
+const pairs = perLang(() => new Map<string, [string, string][]>());
+const withPair = (l: Lang, form: string): Iterable<[string, string]> => {
+  if (form.length < 2) return cited[l];
+  if (pairs[l].size === 0)
+    for (const verse of cited[l]) {
+      const text = verse[1];
+      const own = new Set<string>();
+      for (let i = 0; i + 2 <= text.length; i++) own.add(text.slice(i, i + 2));
+      for (const pair of own) {
+        const list = pairs[l].get(pair);
+        if (list) list.push(verse);
+        else pairs[l].set(pair, [verse]);
+      }
+    }
+  return pairs[l].get(form.slice(0, 2)) ?? [];
 };
 
 /** Who claims a form: places by their names, others by a shorter way of naming them, and

@@ -13,7 +13,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --check . --cache --cache-strategy content",
     "test": "vitest run",
     "data": "python3 -m pipeline.build_data && pnpm people && pnpm roads && node scripts/build-verses.ts && node scripts/build-content.ts && node scripts/build-photos.ts",
     "gate": "pnpm format:check && node scripts/spdx-headers.ts && pnpm lint && pnpm typecheck && pnpm test && pnpm test:pipeline && pnpm content && node scripts/check-links.ts && node scripts/check-pages.ts && pnpm build && node scripts/third-party-licenses.ts --check && node scripts/check-csp.ts && node scripts/check-budget.ts",

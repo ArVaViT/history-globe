@@ -57,7 +57,8 @@ function inside(p: Pt, rings: Pt[][]): boolean {
 function orient(rings: Pt[][]): Pt[][] {
   return rings.map((r, i) => {
     // A point just inside the ring's first edge stands for it: a vertex may lie on another ring.
-    const depth = rings.filter((o, j) => j !== i && pointInRing(probe(r), o)).length;
+    const at = probe(r);
+    const depth = rings.filter((o, j) => j !== i && pointInRing(at, o)).length;
     const ccw = signedArea2(r) > 0;
     return ccw === (depth % 2 === 0) ? r : [...r].reverse();
   });
@@ -133,12 +134,13 @@ function cutAll(sa: Seg[], sb: Seg[]): void {
     n = Math.max(n, y1);
   }
   const cell = Math.max((e - w) / 64, (n - s) / 64, 1e-6);
-  const grid = new Map<string, Seg[]>();
+  // Cells are numbered i * 1024 + j: at most 65 across and up (a 64th of the extent each).
+  const grid = new Map<number, Seg[]>();
   for (const g of sb) {
     const [x0, y0, x1, y1] = bbox(g);
     for (let i = Math.floor((x0 - w) / cell); i <= Math.floor((x1 - w) / cell); i++)
       for (let j = Math.floor((y0 - s) / cell); j <= Math.floor((y1 - s) / cell); j++) {
-        const k = `${String(i)}:${String(j)}`;
+        const k = i * 1024 + j;
         const list = grid.get(k) ?? [];
         list.push(g);
         grid.set(k, list);
@@ -149,7 +151,7 @@ function cutAll(sa: Seg[], sb: Seg[]): void {
     const seen = new Set<Seg>();
     for (let i = Math.floor((x0 - w) / cell); i <= Math.floor((x1 - w) / cell); i++)
       for (let j = Math.floor((y0 - s) / cell); j <= Math.floor((y1 - s) / cell); j++)
-        for (const h of grid.get(`${String(i)}:${String(j)}`) ?? []) {
+        for (const h of grid.get(i * 1024 + j) ?? []) {
           if (seen.has(h)) continue;
           seen.add(h);
           meet(g, h);
@@ -208,14 +210,75 @@ function pieces(segs: Seg[]): Piece[] {
  * Where a piece lies against the other shape: inside, outside, or on its border running the
  * same way as the other's edge there (both regions on one side) or the opposite way.
  */
-function where(p: Piece, other: Pt[][], otherSegs: Seg[]): "in" | "out" | "same" | "opposite" {
+function where(p: Piece, other: Pt[][], otherSegs: SegIndex): "in" | "out" | "same" | "opposite" {
   const mid: Pt = [(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2];
-  for (const s of otherSegs) {
-    if (toSegment(mid, s.a, s.b) > 1e-11) continue;
+  const s = otherSegs.firstOn(mid);
+  if (s) {
     const dot = (p.b[0] - p.a[0]) * (s.b[0] - s.a[0]) + (p.b[1] - p.a[1]) * (s.b[1] - s.a[1]);
     return dot > 0 ? "same" : "opposite";
   }
   return inside(mid, other) ? "in" : "out";
+}
+
+/** Within this of a segment, a point lies on it (`where`). */
+const ON = 1e-11;
+
+/**
+ * The segments of a shape in a grid of cells, each listed in every cell its box (grown by more
+ * than ON) touches, so that the segments a point lies on are all in the point's own cell.
+ */
+class SegIndex {
+  private readonly w: number;
+  private readonly s: number;
+  private readonly cell: number;
+  private readonly nx: number;
+  private readonly ny: number;
+  private readonly cells: number[][];
+  private readonly segs: Seg[];
+  constructor(segs: Seg[]) {
+    this.segs = segs;
+    const grow = 1e-9;
+    let w = Infinity;
+    let s = Infinity;
+    let e = -Infinity;
+    let n = -Infinity;
+    for (const g of segs) {
+      const [x0, y0, x1, y1] = bbox(g);
+      w = Math.min(w, x0 - grow);
+      s = Math.min(s, y0 - grow);
+      e = Math.max(e, x1 + grow);
+      n = Math.max(n, y1 + grow);
+    }
+    const side = Math.max(1, Math.min(256, Math.ceil(Math.sqrt(segs.length))));
+    this.w = w;
+    this.s = s;
+    this.cell = Math.max((e - w) / side, (n - s) / side, 1e-6);
+    this.nx = Math.max(1, Math.ceil((e - w) / this.cell) + 1);
+    this.ny = Math.max(1, Math.ceil((n - s) / this.cell) + 1);
+    this.cells = Array.from({ length: segs.length ? this.nx * this.ny : 0 }, () => []);
+    segs.forEach((g, k) => {
+      const [x0, y0, x1, y1] = bbox(g);
+      for (let i = this.ix(x0 - grow); i <= this.ix(x1 + grow); i++)
+        for (let j = this.iy(y0 - grow); j <= this.iy(y1 + grow); j++)
+          this.cells[i * this.ny + j]?.push(k);
+    });
+  }
+  private ix(x: number): number {
+    return Math.min(this.nx - 1, Math.max(0, Math.floor((x - this.w) / this.cell)));
+  }
+  private iy(y: number): number {
+    return Math.min(this.ny - 1, Math.max(0, Math.floor((y - this.s) / this.cell)));
+  }
+  /** The first segment, in the shape's order, that the point lies on. */
+  firstOn(p: Pt): Seg | undefined {
+    if (this.segs.length === 0) return undefined;
+    // A cell lists its segments in the shape's order, so the first hit is the first overall.
+    for (const k of this.cells[this.ix(p[0]) * this.ny + this.iy(p[1])] ?? []) {
+      const g = this.segs[k];
+      if (g && toSegment(p, g.a, g.b) <= ON) return g;
+    }
+    return undefined;
+  }
 }
 
 const key = (p: Pt) => `${String(p[0])},${String(p[1])}`;
@@ -285,15 +348,17 @@ export function booleanOp(a: Ring[], b: Ring[], op: Op): Ring[][] {
   cutAll(sa, sb);
   const pa = pieces(sa);
   const pb = pieces(sb);
+  const ia = new SegIndex(sa);
+  const ib = new SegIndex(sb);
   const kept: Piece[] = [];
   for (const p of pa) {
-    const w = where(p, rb, sb);
+    const w = where(p, rb, ib);
     if (op === "union" && (w === "out" || w === "same")) kept.push(p);
     if (op === "intersection" && (w === "in" || w === "same")) kept.push(p);
     if (op === "difference" && (w === "out" || w === "opposite")) kept.push(p);
   }
   for (const p of pb) {
-    const w = where(p, ra, sa);
+    const w = where(p, ra, ia);
     if (op === "union" && w === "out") kept.push(p);
     if (op === "intersection" && w === "in") kept.push(p);
     if (op === "difference" && w === "in") kept.push({ a: p.b, b: p.a });
@@ -323,7 +388,8 @@ export function selfCrossings(rings: Ring[]): Pt[] {
   const w = Math.min(...xs);
   const s = Math.min(...ys);
   const cell = Math.max((Math.max(...xs) - w) / 128, (Math.max(...ys) - s) / 128, 1e-6);
-  const grid = new Map<string, number[]>();
+  // Cells are numbered i * 1024 + j: at most 129 across and up.
+  const grid = new Map<number, number[]>();
   segs.forEach((g, k) => {
     const x0 = Math.floor((Math.min(g.a[0], g.b[0]) - w) / cell);
     const x1 = Math.floor((Math.max(g.a[0], g.b[0]) - w) / cell);
@@ -331,21 +397,22 @@ export function selfCrossings(rings: Ring[]): Pt[] {
     const y1 = Math.floor((Math.max(g.a[1], g.b[1]) - s) / cell);
     for (let i = x0; i <= x1; i++)
       for (let j = y0; j <= y1; j++) {
-        const id = `${String(i)}:${String(j)}`;
+        const id = i * 1024 + j;
         const list = grid.get(id) ?? [];
         list.push(k);
         grid.set(id, list);
       }
   });
   const found: Pt[] = [];
-  const done = new Set<string>();
+  // A pair of segments is numbered first * count + second.
+  const done = new Set<number>();
   for (const list of grid.values())
     for (let x = 0; x < list.length; x++)
       for (let y = x + 1; y < list.length; y++) {
         const p = segs[list[x] ?? 0];
         const q = segs[list[y] ?? 0];
         if (!p || !q) continue;
-        const id = `${String(list[x])}:${String(list[y])}`;
+        const id = (list[x] ?? 0) * segs.length + (list[y] ?? 0);
         if (done.has(id)) continue;
         done.add(id);
         // Neighbours in one ring share a vertex, which is no crossing.
