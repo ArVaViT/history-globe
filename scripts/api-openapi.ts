@@ -16,18 +16,27 @@ import { SITE_ORIGIN } from "../packages/model/src/site.ts";
 const LANGS = LOCALES;
 
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
-const json = (schema: object, description: string) => ({
+/** A file's media type, as the host serves it: GeoJSON is application/geo+json (RFC 7946). */
+const json = (schema: object, description: string, type = "application/json") => ({
   description,
-  content: { "application/json": { schema } },
+  content: { [type]: { schema } },
 });
-const get = (summary: string, description: string, schema: object, parameters?: object[]) => ({
+const get = (
+  summary: string,
+  description: string,
+  schema: object,
+  parameters?: object[],
+  type?: string,
+) => ({
   get: {
     summary,
     description,
     ...(parameters ? { parameters } : {}),
-    responses: { "200": json(schema, summary), "404": { description: "No such file" } },
+    responses: { "200": json(schema, summary, type), "404": { description: "No such file" } },
   },
 });
+const geojson = (summary: string, description: string, schema: object) =>
+  get(summary, description, schema, undefined, "application/geo+json");
 const book = {
   name: "book",
   in: "path",
@@ -106,22 +115,22 @@ export function openApi(version: string): object {
         ref("PlaceDetail"),
         [placeId],
       ),
-      "/places.geojson": get(
+      "/places.geojson": geojson(
         "Every place as GeoJSON",
         "The records of places.json as a GeoJSON FeatureCollection (RFC 7946), for maps and GIS: each a Point at lon, lat, its properties the record without them.",
         ref("PlacesGeoJson"),
       ),
-      "/events.geojson": get(
+      "/events.geojson": geojson(
         "Events as GeoJSON",
         "The events of events.json that have a place or an ancient site, as points there (RFC 7946); each feature's properties are the record as events.json gives it. An event told at no place is left out.",
         pointsOf("Event"),
       ),
-      "/battles.geojson": get(
+      "/battles.geojson": geojson(
         "Battles as GeoJSON",
         "The battles of battles.json as points at their place or ancient site (RFC 7946); each feature's properties are the record as battles.json gives it.",
         pointsOf("Battle"),
       ),
-      "/tours.geojson": get(
+      "/tours.geojson": geojson(
         "The tours as GeoJSON",
         "For maps and GIS (RFC 7946). A journey is a MultiLineString of its legs, stop to stop, by the points at sea a voyage keeps to, and `legs` names each leg's kind (land, sea, or untold: the text does not tell the way, the line is straight); a tour that is no journey (the churches a letter went to, the councils) is a MultiPoint of its stops. `stops` are the ids of places.json or of an ancient site (tours.json gives the site).",
         ref("ToursGeoJson"),
