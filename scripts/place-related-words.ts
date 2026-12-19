@@ -4,7 +4,7 @@
 /**
  * The words of the blocks place-related.ts adds to the static pages, in every language of
  * the site (ADR 0015): the nearby places, the map's alt text and the breadcrumb's label.
- * The map's caption reuses the app's own words (place.rulers, layers.borders).
+ * The map's caption reuses the app's own words (layers.borders).
  */
 import type { SiteLocale } from "../packages/model/src/locales.ts";
 

@@ -359,6 +359,25 @@ const withSiteName = (title: string, home = false) =>
  * stop does after a word of four letters or more ("…Jerusalem. The"), so that "v. Chr.",
  * "a. C." or "г." never end one, and in Vietnamese, whose syllables are short, of two.
  */
+/**
+ * Where a text leaves a quotation open at its end ("…from “Aroer"), the outermost open mark's
+ * index. The marks are paired by language: “…” (en), „…“ (de, cs, bg, sr), «…» (ru, fr), so
+ * “ opens after nothing and closes after „.
+ */
+const hanging = (t: string): number | undefined => {
+  const open: { at: number; mark: string }[] = [];
+  // By UTF-16 index, as slice() counts: the marks are all in the BMP.
+  for (let at = 0; at < t.length; at++) {
+    const c = t[at];
+    const top = open.at(-1)?.mark;
+    if (c === "„" || c === "«") open.push({ at, mark: c });
+    else if (c === "“") {
+      if (top === "„") open.pop();
+      else open.push({ at, mark: c });
+    } else if ((c === "”" && top === "“") || (c === "»" && top === "«")) open.pop();
+  }
+  return open[0]?.at;
+};
 const clip = (text: string, l: Lang, n = 160) => {
   const s = plain(text);
   if (s.length <= n) return s;
@@ -367,10 +386,18 @@ const clip = (text: string, l: Lang, n = 160) => {
     ...s.slice(0, n + 1).matchAll(/(\p{L}*)[»“”"’)]?[ \u00a0\u202f]?([.!?])[»“”"’)]? (?=\P{Ll})/gu),
   ]
     .filter((m) => m[2] !== "." || (m[1] ?? "").length >= shortest)
-    .map((m) => m.index + m[0].length - 1);
+    .map((m) => m.index + m[0].length - 1)
+    // Not inside a quotation of several sentences: "…in Alush. And they removed…”".
+    .filter((end) => hanging(s.slice(0, end)) === undefined);
+  // A whole sentence reads better than a cut one, even short: from 40 % of the length on.
   const sentence = ends.at(-1);
-  if (sentence !== undefined && sentence >= n * 0.6) return s.slice(0, sentence);
-  return `${s.slice(0, s.lastIndexOf(" ", n - 1)).replace(/[,;:.\s]+$/, "")}…`;
+  if (sentence !== undefined && sentence >= n * 0.4) return s.slice(0, sentence);
+  let cut = s.slice(0, s.lastIndexOf(" ", n - 1));
+  // A quotation opened and not closed in the cut ("…he smote them from “Aroer…") is cut
+  // before it, where that keeps half; a description is not a quotation left hanging.
+  const opened = hanging(cut);
+  if (opened !== undefined && opened >= n * 0.5) cut = cut.slice(0, opened);
+  return `${cut.replace(/[,;:.\s—–-]+$/, "")}…`;
 };
 
 /**
@@ -754,7 +781,10 @@ function titleNote(id: string, l: Lang): string | undefined {
     };
     for (const { properties: p } of shown) {
       const name = nameOf(p, l);
-      const where = whereOf(p.id, p.where, l);
+      // "Same place as Ramah in other verses" points at another record; it does not say
+      // where the place is, so it tells two Ramahs apart for no reader.
+      const crossRef = p.where_tpl === "same" || p.where_tpl === "same_name";
+      const where = crossRef ? "" : whereOf(p.id, p.where, l);
       notes.set(
         p.id,
         namesakes[p.id]?.[l] ??
@@ -922,7 +952,13 @@ function placePages(l: Lang): void {
     // "Same place as Bealoth" names another record of ours, not where the place is today:
     // a line of its own, not under "Today" nor in the page's description.
     const crossRef = p.where_tpl === "same" || p.where_tpl === "same_name";
-    const today = crossRef ? "" : shownLine;
+    const [lon, lat] = f.geometry.coordinates;
+    const candidatesBlock = candidates(p, l, [lon, lat]);
+    // A place not identified (disputed, or OpenBible's tentative) whose candidates are listed
+    // has no "Today": the list says which proposal the map's point stands on and why, and
+    // "Today Sahab" above "the site has not been identified" read as a contradiction.
+    const unsettled = ["disputed", "tentative"].includes(siteCertainty(p));
+    const today = crossRef || (unsettled && candidatesBlock) ? "" : shownLine;
     const otherRecord =
       crossRef && shownLine ? shownLine.charAt(0).toUpperCase() + shownLine.slice(1) : "";
     // A duplicate record ("same place as Beersheba") says nothing of its own certainty:
@@ -946,7 +982,6 @@ function placePages(l: Lang): void {
     const slug = slugOf.get(p.id) ?? p.id;
     const path = `${l}/place/${slug}`;
     if (art) articleSlugs.add(slug);
-    const [lon, lat] = f.geometry.coordinates;
     const desc = art?.body[l][0] ? clip(art.body[l][0], l) : T[l].desc(name, kind, p.verses);
     const body = `    <main id="main" class="page">
       ${related.crumbs}
@@ -957,7 +992,7 @@ function placePages(l: Lang): void {
       ${statusLine({ l, reviews: reviewed("article", art.id), checked: T[l].checked, up: "../../../", methodology: `${docsPath(l, "methodology")}#review` })}`
           : ""
       }
-      <ul class="facts">${today ? `<li><span>${T[l].today}</span> ${esc(today)}</li>` : ""}${otherRecord ? `<li>${esc(otherRecord)}</li>` : ""}${l !== "en" && name !== p.name ? `<li><span>${T[l].english}</span> <span lang="en">${esc(p.name)}</span></li>` : ""}${note ? `<li class="warn">${esc(note)}</li>` : ""}</ul>${candidates(p, l, [lon, lat])}
+      <ul class="facts">${today ? `<li><span>${T[l].today}</span> ${esc(today)}</li>` : ""}${otherRecord ? `<li>${esc(otherRecord)}</li>` : ""}${l !== "en" && name !== p.name ? `<li><span>${T[l].english}</span> <span lang="en">${esc(p.name)}</span></li>` : ""}${note ? `<li class="warn">${esc(note)}</li>` : ""}</ul>${candidatesBlock}
       <p class="actions"><a class="button" href="../../../?place=${p.id}&amp;locale=${l}">${T[l].open} →</a></p>
       ${photoHtml(p.id, name, l)}${related.map}
       ${lifeLine(content.life?.[p.id], l)}${
@@ -990,7 +1025,7 @@ function placePages(l: Lang): void {
       <h2>${T[l].article}</h2>
       ${related.article(art.body, art.id).join("\n      ")}
       <p class="note">${T[l].scripture}: ${art.scripture.map((r) => esc(refOf(r, l))).join("; ")}</p>
-      <details class="note"><summary>${T[l].sources}</summary><ul>${sourcesOf(art, l)
+      <details class="note"><summary>${T[l].sources}</summary><ul>${ownLast(art, l)
         .map((s) => `<li>${esc(s)}</li>`)
         .join("")}</ul></details>`
           : ""
@@ -1095,7 +1130,7 @@ function questionPages(l: Lang): void {
       ${related.answer(q.answer).join("\n      ")}
       <p class="actions"><a class="button" href="../../../?${esc(view.toString())}">${T[l].showMap} →</a></p>
       <p class="note">${T[l].scripture}: ${q.scripture.map((r) => esc(refOf(r, l))).join("; ")}</p>
-      <details class="note"><summary>${T[l].sources}</summary><ul>${sourcesOf(q, l)
+      <details class="note"><summary>${T[l].sources}</summary><ul>${ownLast(q, l)
         .map((s) => `<li>${esc(s)}</li>`)
         .join("")}</ul></details>
     </main>`;
@@ -1291,6 +1326,83 @@ function tourKm(t: Tour): number | null {
     if (a && b) km += wayKm(a, b, s?.by === "untold" ? [] : (s?.via ?? []));
   }
   return km >= 2 ? km : null;
+}
+
+/**
+ * A page at the plain slug of a name two places or more share (bethlehem, antioch), where
+ * none of them can stand: each namesake has its id in its slug (packages/model/src/slugs.ts),
+ * so "/en/place/bethlehem/" was a 404 for a reader or a link that guessed it. It lists the
+ * namesakes, the one with the most verses first, each told apart as its title is, and links
+ * to them. Out of search: it holds no text of its own (ADR 0023). No slug moves.
+ */
+function namesakePages(l: Lang): void {
+  const taken = new Set(slugOf.values());
+  const groups = new Map<string, Props[]>();
+  for (const { properties: p } of shown) {
+    if (p.dup) continue;
+    const slug = slugOf.get(p.id) ?? p.id;
+    const base = slug.endsWith(`-${p.id}`) ? slug.slice(0, -(p.id.length + 1)) : "";
+    if (base && !taken.has(base)) groups.set(base, [...(groups.get(base) ?? []), p]);
+  }
+  const n = new Intl.NumberFormat(l);
+  for (const [base, group] of groups) {
+    if (group.length < 2) continue;
+    group.sort((a, b) => b.verses - a.verses || a.id.localeCompare(b.id));
+    const name = nameOf(group[0] as Props, l);
+    const count = `${n.format(group.length)} ${LANDING[l].stats[0](group.length)}`;
+    const label = (p: Props) => articles[p.id]?.title[l] ?? nameOf(p, l);
+    // What tells each apart: its kind, then where it is today (as its page says it), else what
+    // its title adds, else a chapter that names it (as its title note does), so no two lines
+    // read the same.
+    const tellOf = (p: Props) => {
+      const crossRef = p.where_tpl === "same" || p.where_tpl === "same_name";
+      const today =
+        l === "en"
+          ? (content.where_en?.[p.id] ?? whereOf(p.id, p.where, l))
+          : whereOf(p.id, p.where, l);
+      const where = crossRef || !today || today === nameOf(p, l) ? "" : today;
+      const kind = ui[l].kind[p.kind] ?? p.kind;
+      const [book, chapter] = (p.osis[0] ?? "").split(".");
+      const first = book && chapter ? refOf(`${book}.${chapter}`, l) : "";
+      const note = where || titleNote(p.id, l) || first;
+      return [kind, note === kind ? "" : note].filter(Boolean).join(" · ");
+    };
+    const item = (p: Props) => {
+      const tell = tellOf(p);
+      return `<li${articles[p.id] ? ' class="art"' : ""}><a href="../${slugOf.get(p.id) ?? p.id}/">${esc(label(p))}</a>${tell ? ` <span class="note">(${esc(tell)})</span>` : ""}</li>`;
+    };
+    write(
+      `${l}/place/${base}`,
+      page({
+        l,
+        title: `${name}: ${count}`,
+        // The namesakes themselves, as the list names them: the title alone is no description.
+        desc: clip(group.map((p) => `${label(p)} (${tellOf(p)})`).join(" · "), l),
+        path: `${l}/place/${base}/`,
+        depth: 3,
+        noindex: true,
+        body: `    <main id="main" class="page list">
+      <h1>${esc(name)}</h1>
+      <p class="list-lead">${esc(count)}</p>
+      <ul class="names">${group.map(item).join("")}</ul>
+    </main>`,
+      }),
+      false,
+    );
+  }
+}
+
+/**
+ * A text's sources in the language, the scholarship first and the site's own work last (a
+ * line naming History Globe's layer, article or question, computed from or written on the
+ * map): read first, the atlas citing itself looked circular. The order among each kept.
+ */
+function ownLast(item: Parameters<typeof sourcesOf>[0], l: Lang): string[] {
+  const own = (i: number) => (item.sources[i] ?? "").startsWith("History Globe");
+  return sourcesOf(item, l)
+    .map((text, i) => ({ text, own: own(i) }))
+    .sort((a, b) => Number(a.own) - Number(b.own))
+    .map((x) => x.text);
 }
 
 /** The indexes: all places, by letter, and all tours, by testament. */
@@ -1530,6 +1642,7 @@ function reviewsIn(l: Lang): void {
 // In this order, as the sitemap lists them.
 for (const l of LANGS) {
   placePages(l);
+  namesakePages(l);
   questionPages(l);
   tourPages(l);
   indexPages(l);

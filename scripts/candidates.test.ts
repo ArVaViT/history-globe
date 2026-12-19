@@ -166,7 +166,7 @@ describe("distanceText", () => {
 });
 
 describe("candidateList", () => {
-  it("puts the map's candidate first, then the others with distances, votes and works", () => {
+  it("puts the map's candidate first, then the others with distances and works", () => {
     const list = candidateList(bethsaida, [araj, tell, mess, tabgha], "en", undefined, (ref) =>
       ref === "m00b3ac" ? ["R. S. Notley, 'Et-Tell Is Not Bethsaida' (2007)"] : [],
     );
@@ -177,8 +177,19 @@ describe("candidateList", () => {
       ["El Mess’adiyye", "7", false, "2.9\u00a0km from the map's point"],
       ["Tabgha", "5", false, "8.7\u00a0km from the map's point"],
     ]);
-    expect(list.rows[1]?.votes).toBe("OpenBible votes: 21");
+    // No vote count beside a share: 21 votes beside 24 % read as a contradiction.
+    expect(Object.keys(list.rows[1] ?? {})).not.toContain("votes");
     expect(list.rows[1]?.sources).toEqual(["R. S. Notley, 'Et-Tell Is Not Bethsaida' (2007)"]);
+  });
+
+  it("leaves out a rival rated 0 %, unless the article argues for it", () => {
+    const zero: Candidate = { label: "Nowhere", at: [35.6, 32.9], share: 0, ref: "m000zero" };
+    const plain = candidateList(bethsaida, [araj, tell, zero], "en", undefined);
+    expect(plain.rows.map((r) => r.label.text)).toEqual(["At Tell", "Al Araj"]);
+    const argued = candidateList(bethsaida, [araj, tell, zero], "en", undefined, (ref) =>
+      ref === "m000zero" ? ["A Work (2020)"] : [],
+    );
+    expect(argued.rows.map((r) => r.label.text)).toEqual(["At Tell", "Al Araj", "Nowhere"]);
   });
 
   it("names the candidates in the language, and marks an English one", () => {
@@ -252,7 +263,6 @@ describe("CANDIDATE_WORDS", () => {
     for (const l of LOCALES) {
       const w = CANDIDATE_WORDS[l];
       expect(w.km("7"), l).toContain("7");
-      expect(w.votes("18"), l).toContain("18");
       for (const hand of [w.hand("LEAD", "28", "15"), w.handClose("LEAD", "28", "15")])
         for (const part of ["LEAD", "28", "15"]) expect(hand, l).toContain(part);
       expect(w.sameAs("TARGET"), l).toContain("TARGET");
