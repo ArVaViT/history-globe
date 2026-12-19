@@ -37,7 +37,7 @@ const cache = join(root, "pipeline/.cache");
 /**
  * What the build reads from the cache: the pinned upstream files (pipeline/sources.json),
  * the Bibles (scripts/bible-text.ts), Wikidata's coordinates, Itiner-e's roads
- * (pipeline/roads/fetch.py), and the people and photos folders the build writes there.
+ * (pipeline/roads/fetch.py), ORBIS's tables (pipeline/orbis/build.py), and the people and photos folders the build writes there.
  */
 const pins = JSON.parse(readFileSync(join(root, "pipeline/sources.json"), "utf8")) as Record<
   string,
@@ -48,6 +48,9 @@ const KNOWN = new Set([
   ...Object.values(BIBLES).map((b) => b.file),
   "wikidata-coords.json",
   "itinere_roads.geojson",
+  // ORBIS's tables (pipeline/orbis/build.py), pinned by SHA-256 there.
+  "orbis/orbis_nodes_0514.csv",
+  "orbis/orbis_edges_0514.csv",
 ]);
 const isSource = (path: string) => KNOWN.has(path) || /^(people|photos)\//.test(path);
 

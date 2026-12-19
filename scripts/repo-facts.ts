@@ -104,6 +104,7 @@ export const SOURCE_NAMES: Readonly<Record<string, string>> = {
   itinere: "Itiner-e",
   riveratlas: "RiverATLAS",
   pleiades: "Pleiades",
+  orbis: "ORBIS",
 };
 
 /** A Bible edition as the credits know it: its code at eBible.org or CrossWire, or its page. */
